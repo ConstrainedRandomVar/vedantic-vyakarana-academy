@@ -121,8 +121,13 @@
       + '<div class="hint" style="margin:0 0 6px">Keep a safe copy of your bookmarks, highlights and notes in <b>your own</b> Google Drive. Worth it even on one device: browsers can clear a site’s stored data (clearing history, Safari after 7 days without a visit), and sync brings it all back. They also follow you to your other devices. They go into a hidden app folder only this site can use; we never receive them. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></div>'
       + '<div class="vvset-syncst"></div></div>';
     h += '<div class="sep"><span class="dv">संस्कृत-भाषा-व्यायाम-शाला</span> · Sanskrit gym</div>'
-      + '<div class="row"><label class="chk"><input type="checkbox" id="vvset-auto"> Auto-advance to the next question after answering</label></div>'
-      + '<div class="hint vvset-ver" style="margin:10px 0 6px"></div>'
+      + '<div class="row"><label class="chk"><input type="checkbox" id="vvset-auto"> Auto-advance to the next question after answering</label></div>';
+    // EXPERIMENTAL (Harsha 2026-11-29): features on trial — off by default, invisible until turned on here. Not on the sister site; a site profile
+    // can leave the whole section out (site-profiles.json omit "experimental" — prod does).
+    if (!sisterSite() && !(window.VV_PROFILE && (window.VV_PROFILE.omit || []).indexOf('experimental') >= 0)) h += '<div class="sep">🧪 Experimental <span class="hint" style="display:inline;font-weight:400">· on trial — may change or go away</span></div>'
+      + '<div class="row"><label class="chk"><input type="checkbox" id="vvset-xparse"> 🧩 Parse a bhāṣya sentence</label>'
+      + '<div class="hint">Select two or more words of one bhāṣya sentence (not across a daṇḍa), then right-click — or hold <b>Cmd/Ctrl</b> as you finish selecting; on a phone, long-press — and choose 🧩: the sentence’s clauses in prose order, the commentator’s glosses, the role of each word and the meaning, with a step-by-step practice. Trial texts: Kena, Kaṭha, Muṇḍaka, Īśa and Gītā 3, 6, 8, 11, 13, 15. Machine analysis, not yet reviewed. Off by default.</div></div>';
+    h += '<div class="hint vvset-ver" style="margin:10px 0 6px"></div>'
       + '<div class="done"><button type="button" id="vvset-done">Done</button></div>';
     return h;
   }
@@ -141,10 +146,14 @@
     var au = box.querySelector('#vvset-auto'); if (au) au.checked = get('vyakarana_auto_advance') !== '0';
     var rp = box.querySelector('#vvset-report'); if (rp) rp.checked = get('vv_show_report') !== '0';
     var sh = box.querySelector('#vvset-share'); if (sh) sh.checked = get('vv_show_share') === '1';
+    var xp = box.querySelector('#vvset-xparse'); if (xp) xp.checked = get('vv_x_parse') === '1';
   }
   function wire(ov, box) {
     ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
     box.querySelector('#vvset-done').addEventListener('click', close);
+    var xp = box.querySelector('#vvset-xparse'); if (xp) xp.addEventListener('change', function () {   // 🧪 experimental: 🧩 parse a bhāṣya sentence
+      if (xp.checked) { set('vv_x_parse', '1'); if (window.__vvLoadParse) window.__vvLoadParse(); } else { try { localStorage.removeItem('vv_x_parse'); } catch (e) {} }
+    });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov.classList.contains('on')) close(); });
     [].forEach.call(box.querySelectorAll('[data-size]'), function (b) { b.addEventListener('click', function () {
       set('vv_text_size', b.getAttribute('data-size')); if (window.__vvTextScale) window.__vvTextScale(parseFloat(b.getAttribute('data-size'))); reflect(box); }); });

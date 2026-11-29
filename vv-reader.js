@@ -315,6 +315,7 @@
       var at2 = selBtn; selBtn = null; collectPopover(bid, at2, true); at2.remove(); refreshStar();
     });
     document.body.appendChild(selBtn);
+    if (window.VVParse) window.VVParse.decorate(selBtn, range);   // EXPERIMENTAL 🧩 parse this sentence (vv-parse.js, ⚙ Experimental, off by default)
   }
   function onSelectionEnd(e) {
     var mouse = e && e.type === 'mouseup';
@@ -658,6 +659,9 @@
       document.body.appendChild(cr); }
     // in-text search (🔍 next to ☆ 📝, 2026-10-13) — vv-insearch.js shows itself only on texts the search site indexes
     var isrc = document.createElement('script'); isrc.src = 'vv-insearch.js'; isrc.async = true; document.head.appendChild(isrc);
+    // EXPERIMENTAL 🧩 parse a bhāṣya sentence (Harsha 2026-11-29): loaded ONLY when ⚙ Settings → Experimental turned it on (vv_x_parse = '1')
+    window.__vvLoadParse = function () { if (window.VVParse || document.getElementById('vvp-js')) return; var p = document.createElement('script'); p.id = 'vvp-js'; p.src = 'vv-parse.js'; p.async = true; document.head.appendChild(p); };
+    try { if (localStorage.getItem('vv_x_parse') === '1' && !(window.VV_PROFILE && (window.VV_PROFILE.omit || []).indexOf('experimental') >= 0)) window.__vvLoadParse(); } catch (x) {}
     // offline reading (vv-offline.js): register the service worker from reading pages too, and bring saved texts up to date
     var osrc = document.createElement('script'); osrc.src = 'vv-offline.js'; osrc.async = true;
     osrc.onload = function () { if (!window.VVOffline) return; VVOffline.register(); setTimeout(function () { VVOffline.refresh(); }, 4000); };

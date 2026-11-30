@@ -305,6 +305,19 @@ var GROUPS = [
   { t: 'everything said at the <b>lips</b> — <span class="dv">उपूपध्मानीयानामोष्ठौ</span> (simple vowels and consonants)', f: function (c) { return c.pl === 'o'; } },
   { t: 'all <b>14 it-letters</b>', f: function (c) { return c.it; }, its: 1 }
 ];
+// the pratyāhāra(s) whose letters are exactly this set of sounds (by sound, so the two ह count once)
+function pratFor(cells) {
+  var key = function (a) { var u = []; a.forEach(function (c) { if (u.indexOf(c.snd) < 0) u.push(c.snd); }); return u.sort().join(' '); }, k = key(cells), seen = {};
+  return PRAT.filter(function (p) { if (seen[p.n + p.no] || key(walkList(p.s, p.e)) !== k) return false; seen[p.n + p.no] = 1; return true; });
+}
+function pratNote(ps) {
+  if (!ps.length) return '';
+  var names = []; ps.forEach(function (p) { if (names.indexOf(p.n) < 0) names.push(p.n); });
+  var p = ps[0];
+  ps.forEach(function (q) { cellEl[q.e].classList.add('ask'); });   // ring the it-letter where the walk stops
+  return '<div class="lsk">= the pratyāhāra <b class="dv" style="font-size:18px">' + names.join(' / ') + '</b>: from <span class="dv">' + SEQ[p.s].snd + '</span> to the it-letter <span class="dv">' + SEQ[p.e].ch +
+    '</span> (sūtra' + (SEQ[p.s].sutra === SEQ[p.e].sutra ? ' ' + SEQ[p.s].sutra : 's ' + SEQ[p.s].sutra + '–' + SEQ[p.e].sutra) + ', ringed on the grid) — used in ' + ps.map(function (q) { return (q.src ? q.src + ' ' : '') + q.no + ' <span class="dv">' + q.su + '</span>'; }).join('; ') + '.</div>';
+}
 function qFind() {
   var g = pick(GROUPS), want = SEQ.filter(function (c) { return g.its ? c.it : (!c.it && g.f(c)); });
   $('prompt').innerHTML = 'Tap ' + g.t + ', then <b>Check</b>.';
@@ -322,7 +335,7 @@ function qFind() {
     var ok = !missed && !extra;
     if (scoreIt) score(ok);
     say((ok ? '✓ All ' + want.length + ' — ' : (scoreIt ? '✗ ' : '') + (missed ? missed + ' missed (red ring)' : '') + (missed && extra ? ', ' : '') + (extra ? extra + ' extra' : '') + (missed || extra ? ' — ' : '')) +
-      '<span class="dv">' + (g.its ? want.map(function (c) { return c.ch; }).join(' ') : sndList(want.filter(function (c, k, a) { return a.findIndex(function (z) { return z.ch === c.ch; }) === k; }))) + '</span>' + nextBtn(), ok ? 'ok' : 'no');
+      '<span class="dv">' + (g.its ? want.map(function (c) { return c.ch; }).join(' ') : sndList(want.filter(function (c, k, a) { return a.findIndex(function (z) { return z.ch === c.ch; }) === k; }))) + '</span>' + nextBtn() + (g.its ? '' : pratNote(pratFor(want))), ok ? 'ok' : 'no');
     $('extra').innerHTML = ''; bindNext();
   }
   $('chk').onclick = function () { reveal(true); };

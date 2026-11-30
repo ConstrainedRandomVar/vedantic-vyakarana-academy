@@ -1546,6 +1546,7 @@ function renderDashboard() {
       <div class="readgrid modegrid">
         <a class="rcard modecard" href="tool-shivasutra.html"><div class="rtitle">🟩 माहेश्वर-सूत्राणि</div><div class="modetag">walk a pratyāhāra</div><div class="modedesc">The 14 Śiva-sūtras as a grid of sound classes: learn the rows, the nasals, sibilants, semivowels, hard and soft, the 14 it-letters — then walk any pratyāhāra from its first letter to its it-letter.</div></a>
         <a class="rcard modecard" href="tool-it-pratyaya.html"><div class="rtitle">✂️ प्रत्ययानाम् इत्-संज्ञा</div><div class="modetag">which letters fall off, and why</div><div class="modedesc">For 82 pratyayas taught in sūtras 3.1.7–3.4.18 (sanādi, vikaraṇa, kṛtya, kṛt): mark each it-letter and the rule that makes it one (1.3.2–1.3.8), say what is left after 1.3.9, and whether it is sārvadhātuka or ārdhadhātuka.</div></a>
+        <a class="rcard modecard" href="tool-krdanta.html"><div class="rtitle">🔨 कृदन्त-रूपाणि</div><div class="modetag">build the forms</div><div class="modedesc">About 360 common dhātus with ल्युट्, अनीयर्, ण्वुल्, तुमुन्, तव्य, तृच्, क्त and क्तवतु: type the form (ITRANS is fine), name the pratyaya or the dhātu behind a form, fill a dhātu’s whole row, tell seṭ from aniṭ.</div></a>
       </div>
     </div>`}   <!-- gym nodes for letters (Harsha 2026-11-30); standalone pages, not counted in the nodes-mastered total -->
     <div class="dash-lane">

@@ -108,6 +108,12 @@ body.view-both .ardha-int{display:none}
 .sad-ab-verse-l{text-align:center;margin:.15em 0;color:var(--moola,#2a2a2a);font-size:15px}
 .sad-ab-verse-tr{font-family:system-ui,sans-serif;font-size:13px;font-style:italic;color:var(--muted,#5a5245);line-height:1.6;margin:.5em 0 0}
 
+/* अन्वयः (prose-order) layer — Devanāgarī, hidden by default, revealed by the अन्वयः knob (AB only for now) */
+.anvaya{font-family:"Noto Serif Devanagari","Kohinoor Devanagari","Devanagari MT",serif;color:var(--moola);opacity:.92;font-size:17px;line-height:1.95;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
+.anvaya::before{content:"अन्वयः";display:block;font-family:-apple-system,sans-serif;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);opacity:.8;margin-bottom:3px}
+.anvaya .sup{color:var(--mng);font-style:italic;opacity:.9}
+.anvaya .dnd{color:var(--muted);font-weight:400;padding:0 .15em}
+body:not(.anvaya-on) .anvaya-layer{display:none}
 .secband .st-en{color:var(--muted);font-size:12.5px;font-weight:400}
 .spk{font-family:"Noto Serif Devanagari",serif;font-size:13px;font-weight:600;color:var(--muted);text-align:left;margin:4px 0 0;letter-spacing:.02em}
 .spk::after{content:" —"}
@@ -140,7 +146,7 @@ body.mode-sandhi .vpada .spk{display:none}</style><link rel="icon" type="image/p
 .v{scroll-margin-top:78px}
 @keyframes navflash{0%{background:rgba(120,120,180,.28)}100%{background:transparent}}
 .v.navhit{animation:navflash 1.6s ease-out}</style>
-<div id="reading-nav"><div class="rn-tools"><div class="modebar" role="radiogroup" aria-label="verse rendering"><button data-mode="sandhi" role="radio">सन्धि · verse</button><button data-mode="pada" role="radio">पद · split</button></div></div><div class="rn-picker" id="reading-nav-picker"></div></div>
+<div id="reading-nav"><div class="rn-tools"><div class="modebar" role="radiogroup" aria-label="verse rendering"><button data-mode="sandhi" role="radio">सन्धि · verse</button><button data-mode="pada" role="radio">पद · split</button></div><button class="tglbtn" id="anvtog" aria-pressed="false" title="अन्वयः दर्शय / गोपय">अन्वयः</button></div><div class="rn-picker" id="reading-nav-picker"></div></div>
 <script>'use strict';
 /*
  * reading-nav.js — THE ONE shared cascading verse-navigator for the whole app.
@@ -334,7 +340,7 @@ body.mode-sandhi .vpada .spk{display:none}</style><link rel="icon" type="image/p
 (function(){var K='vvMetMode';function set(m){document.body.classList.remove('mode-sandhi','mode-pada');document.body.classList.add('mode-'+m);document.querySelectorAll('.modebar button').forEach(function(b){b.classList.toggle('on',b.dataset.mode===m);});try{localStorage.setItem(K,m);}catch(e){}}
 document.querySelectorAll('.modebar button').forEach(function(b){b.addEventListener('click',function(){set(b.dataset.mode);});});
 var init='sandhi';try{init=localStorage.getItem(K)||'sandhi';}catch(e){}set(init);})();
-(function(){var K='vvTransMode';var btn=document.getElementById('transtog');if(!btn)return;function set(on){document.body.classList.toggle('trans-on',on);btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',on?'true':'false');try{localStorage.setItem(K,on?'1':'0');}catch(e){}}btn.addEventListener('click',function(){set(!document.body.classList.contains('trans-on'));});var it=false;try{it=localStorage.getItem(K)==='1';}catch(e){}set(it);})();
+(function(){var K='vvTransMode';var btn=document.getElementById('transtog');if(!btn)return;function set(on){document.body.classList.toggle('trans-on',on);btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',on?'true':'false');try{localStorage.setItem(K,on?'1':'0');}catch(e){}}btn.addEventListener('click',function(){set(!document.body.classList.contains('trans-on'));});var it=false;try{it=localStorage.getItem(K)==='1';}catch(e){}set(it);})();(function(){var K='vvAnvMode';var btn=document.getElementById('anvtog');if(!btn)return;function set(on){document.body.classList.toggle('anvaya-on',on);btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',on?'true':'false');try{localStorage.setItem(K,on?'1':'0');}catch(e){}}btn.addEventListener('click',function(){set(!document.body.classList.contains('anvaya-on'));});var it=false;try{it=localStorage.getItem(K)==='1';}catch(e){}set(it);})();
 function html(d){return VVCard.text(d,{kv:''});}   // the ONE card shell (app/vv-card.js, #9b): plain-text values (escaped there); ⚑ note row wherever the data has one (round 8 stage S)
 // anchor the tip to the tapped word: centred below it, flipped above when near the viewport bottom,
 // clamped to the screen width — so it never lands off-screen / needs scrolling (esp. mobile, right column).

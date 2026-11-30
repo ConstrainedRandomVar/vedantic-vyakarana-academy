@@ -140,6 +140,7 @@
   function tOf(n) { return S.T[n - 1]; }
   function verbless(t) { var c = S.clauses.filter(function (c) { return c.words.indexOf(t.n) >= 0; })[0]; return c && !c.verb; }
   function tagOf(t) {
+    if (t.off) return '';   // the model mis-read this word (echo ≠ print): its analysis is not shown
     if (t.role === 'अभिहितकर्ता') return 'क्रिया';
     if (t.refute) return 'निषेधः · “no”';
     if (t.negTo && tOf(t.negTo)) return 'न → ' + tOf(t.negTo).w;   // what this न negates, when that word is not right after it
@@ -151,7 +152,7 @@
   function word(t, o) {
     o = o || {}; var lab = o.role ? o.role(t) : '';
     var cls = (t.quote ? ' q' : '') + (t.gloss ? ' g' : '') + (o.st && t.grp ? ' g' + (((t.grp - 1) % 4) + 1) : '') + (o.st && S.kv && S.kv[t.n] ? ' kv' : '');
-    return '<span class="xw' + cls + '" data-k="' + esc(t.k) + '" data-n="' + t.n + '">' + esc(t.w) + (lab ? '<span class="rt">' + esc(lab) + '</span>' : '') + '</span>';
+    return '<span class="xw' + cls + '" data-k="' + esc(t.k) + '" data-n="' + t.n + '"' + (t.off ? ' title="analysis not shown for this word"' : '') + '>' + esc(t.w) + (lab ? '<span class="rt">' + esc(lab) + '</span>' : '') + '</span>';
   }
   function slotHtml(t, o) {
     var gl = S.T.filter(function (x) { return x.gloss && x.slot === t.n; }); if (!gl.length) return word(t, o);
@@ -229,7 +230,8 @@
       var ws = c.words.map(tOf).filter(function (t) { return t && !t.gloss && PART.indexOf(t.role) < 0 && ['ह', 'वै', 'एव', 'इव', 'इति'].indexOf(t.w) < 0; });
       var v = c.verb ? tOf(c.verb) : null, neg = v && c.neg && c.neg.length ? 'न ' : '';
       h += '<div class="ask"><div class="lab">clause ' + c.id + '</div><div>' + line(c.words, true) + '</div>';
-      if (v) h += '<div class="qq">Which word is the kriyā (verb)?</div>' + ws.map(function (t) { return '<button type="button" class="opt" data-ok="' + (t.n === v.n) + '">' + esc(t.n === v.n ? neg + t.w : t.w) + '</button>'; }).join('') + (neg ? '<div class="hint">न belongs to the kriyā: the clause says this does NOT happen.</div>' : '');
+      if (c.verbHidden) h += '<div class="hint">(the analysis of this clause’s verb is not shown — the machine mis-read the word)</div>';
+      else if (v) h += '<div class="qq">Which word is the kriyā (verb)?</div>' + ws.map(function (t) { return '<button type="button" class="opt" data-ok="' + (t.n === v.n) + '">' + esc(t.n === v.n ? neg + t.w : t.w) + '</button>'; }).join('') + (neg ? '<div class="hint">न belongs to the kriyā: the clause says this does NOT happen.</div>' : '');
       else h += '<div class="qq">No finite verb here — what is understood? <span class="elided">' + esc(c.elided.join(', ') || 'अस्ति') + '</span></div>';
       if (!verbOnly) c.qs.forEach(function (n) {
         var t = tOf(n), q = (t.q || '').replace(/\?$/, ''); if (!q) return;

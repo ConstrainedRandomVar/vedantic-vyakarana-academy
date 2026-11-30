@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="sa">
+<head><script data-vv-theme>(function(){var d=document.documentElement,K="vv_theme",m=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)"),last=null;function pref(){try{var t=localStorage.getItem(K);return t==="light"||t==="dark"?t:""}catch(e){return ""}}function apply(){last=pref()||(m&&m.matches?"dark":"light");d.setAttribute("data-theme",last)}apply();if(m&&m.addEventListener)m.addEventListener("change",function(){if(!pref())apply()});window.addEventListener("storage",function(e){if(e.key===K)apply()});try{new MutationObserver(function(){var v=d.getAttribute("data-theme");if(v!==last&&(v==="light"||v==="dark")){last=v;try{localStorage.setItem(K,v)}catch(e){}}}).observe(d,{attributes:true,attributeFilter:["data-theme"]})}catch(e){}window.__vvTheme={get:pref,set:function(v){try{v?localStorage.setItem(K,v):localStorage.removeItem(K)}catch(e){}apply()}}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>प्रत्ययानाम् इत्-संज्ञा · It-letters of the pratyayas — अध्ययन-सहकारी</title>
+<!-- Gym node: for a pratyaya taught in a sūtra (3.1.7 – 3.4.18: sanādi, vikaraṇa, kṛtya, kṛt), mark which letters are
+     it-letters and by which rule (1.3.2 – 1.3.8), which stay, and which are there only for pronunciation; then say what is
+     left after 1.3.9 तस्य लोपः, and whether the affix is sārvadhātuka or ārdhadhātuka (3.4.113/114).
+     The rule for each letter is DERIVED here from the rules themselves (a pratyaya: 1.3.3 a consonant at the very end; 1.3.6/1.3.7/1.3.8
+     first letter; 1.3.2 a nasal vowel — marked ँ, as the tradition teaches them). The only hand-set facts are the nasal
+     vowels (ँ) and the vowels said by the commentaries to be uccāraṇārtha (*), each with its source in the item's note.
+     Checked by work/it-grid/check_pratyaya.js against ashtadhyayi-data (sūtra text + the kṛt-pratyaya table). -->
+<style>
+:root{--bg:#fbfaf7;--card:#fff;--ink:#20242c;--muted:#5f6670;--line:#e6e2da;--brand:#d97706;--it:#c6dfb4;--itink:#1f3d12;
+  --onbrand:#fff;--ok:#15803d;--okbg:#dcfce7;--no:#b91c1c;--nobg:#fee2e2;--sel:#dbeafe;--selb:#2563eb;--u:#ede9fe;--uink:#5b21b6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14161a;--card:#1c1f26;--ink:#e6e8ec;--muted:#bcc2cb;--line:#2b2f38;--brand:#f5b544;--it:#35502a;--itink:#dff3d2;
+  --onbrand:#1a1a1a;--ok:#4ade80;--okbg:#14321f;--no:#f87171;--nobg:#3b1717;--sel:#1e3a5f;--selb:#60a5fa;--u:#2e1f52;--uink:#d8ccff}}
+:root[data-theme=dark]{--bg:#14161a;--card:#1c1f26;--ink:#e6e8ec;--muted:#bcc2cb;--line:#2b2f38;--brand:#f5b544;--it:#35502a;--itink:#dff3d2;
+  --onbrand:#1a1a1a;--ok:#4ade80;--okbg:#14321f;--no:#f87171;--nobg:#3b1717;--sel:#1e3a5f;--selb:#60a5fa;--u:#2e1f52;--uink:#d8ccff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.dv{font-family:"Noto Serif Devanagari","Noto Sans Devanagari",serif}
+.topbar{display:flex;align-items:center;gap:12px;padding:8px 16px;position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.vvbrand{color:var(--brand);font-weight:800;font-family:"Noto Serif Devanagari",serif;text-decoration:none;font-size:16px}.vvbrand:hover{text-decoration:underline}
+.vvbrand .bs{display:none}@media(max-width:640px){.vvbrand .bl{display:none}.vvbrand .bs{display:inline}}
+.topbar .sp{flex:1}
+.topbar a.nav{color:var(--muted);font-size:13px;text-decoration:none}.topbar a.nav:hover{color:var(--brand)}
+#tog{background:none;border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--muted);cursor:pointer;font:inherit}
+.wrap{max-width:820px;margin:0 auto;padding:10px 14px 60px}
+h1{font-size:21px;margin:8px 0 2px}
+.sub{color:var(--muted);margin:0 0 10px;font-size:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:13px;color:var(--muted);margin:8px 0}
+select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:3px 6px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0}
+.sutra{font-size:15px;color:var(--muted)}.sutra .dv{font-size:19px;color:var(--ink)}
+.pr{font-size:34px;margin:6px 0 2px;font-weight:600}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tile{min-width:58px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:6px 8px 4px;text-align:center;cursor:pointer;color:var(--ink)}
+.tile .l{font:600 28px/1.1 "Noto Serif Devanagari","Noto Sans Devanagari",serif}
+.tile .a{font-size:11.5px;color:var(--muted);min-height:1.3em;margin-top:2px}
+.tile.cur{border-color:var(--selb);box-shadow:0 0 0 2px var(--sel)}
+.tile.ok{border-color:var(--ok);background:var(--okbg)}.tile.no{border-color:var(--no);background:var(--nobg)}
+.tile.isit .l{color:var(--itink)}.tile.isit{background:var(--it)}
+.tile.isu{background:var(--u)}.tile.isu .l{color:var(--uink)}
+.tile.gone .l{text-decoration:line-through;text-decoration-thickness:2px}
+.choices{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.ch{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;font-size:13.5px}
+.ch:hover{border-color:var(--brand)}.ch b{font-weight:600}
+.ch.ok{background:var(--okbg);border-color:var(--ok)}.ch.no{background:var(--nobg);border-color:var(--no)}
+.btn{border:1px solid var(--brand);background:var(--brand);color:var(--onbrand);border-radius:8px;padding:6px 14px;cursor:pointer;font:inherit}
+.btn.sec{background:none;color:var(--brand)}
+.btn:disabled{opacity:.45;cursor:default}
+.msg{min-height:1.4em;font-size:14px;margin-top:6px}.msg.ok{color:var(--ok)}.msg.no{color:var(--no)}
+.step{font-size:14.5px;margin:10px 0 2px}
+.out{margin-top:10px;font-size:14px;border-top:1px solid var(--line);padding-top:8px}
+.out p{margin:5px 0}
+.big{font-size:22px}
+.note{color:var(--muted);font-size:13.5px}
+.sc{font-size:12.5px;color:var(--muted)}
+details.about{margin-top:14px;font-size:13.5px;color:var(--muted)}details.about p,details.about li{margin:5px 0}
+details.about summary{cursor:pointer;color:var(--ink)}
+table.fn{border-collapse:collapse;font-size:13px;margin-top:6px}table.fn td{border-top:1px solid var(--line);padding:3px 8px 3px 0;vertical-align:top}
+</style>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head>
+<body>
+<div class="topbar">
+  <a data-vv-brand data-vv-brand-pinned data-short="अध्य·सहकारी" href="index.html" class="vvbrand"><span class="bl">अध्ययन-सहकारी</span><span class="bs">अध्य·सहकारी</span><img class="vv-logo" src="diya-40.png" alt="" aria-hidden="true" style="height:1.3em;width:auto;vertical-align:-.28em;margin-left:5px"></a>
+  <span class="sp"></span>
+  <a class="nav" href="tool-shivasutra.html" title="the Śiva-sūtra grid node">← Śiva-sūtra grid</a>
+  <button id="tog" title="light / dark">◐</button>
+</div>
+<div class="wrap">
+<h1><span class="dv">प्रत्ययानाम् इत्-संज्ञा</span> · It-letters of the pratyayas</h1>
+<p class="sub">A sūtra teaches a pratyaya with extra letters (अनुबन्धाः) that only carry information. Mark each letter: an <b>it</b>-letter (and by which rule), a letter that <b>stays</b>, or one that is <b>neither</b>: not an it-letter, yet not part of the affix (उच्चारणार्थः “for pronunciation”, or there only so that a rule such as 6.1.67 can name the affix). Then say what is left after <span class="dv">तस्य लोपः</span> (1.3.9).</p>
+
+<div class="ctl">
+  <label>Pratyayas: <select id="grp"><option value="all">all</option><option value="sanadi">सनादि (3.1.7–30)</option><option value="vik">विकरण (3.1.33–81)</option><option value="krtya">कृत्य (3.1.96–124)</option><option value="krt">other कृत् (3.1.133 –)</option></select></label>
+  <label>Order: <select id="ord"><option value="rnd">shuffled</option><option value="seq">sūtra order</option></select></label>
+  <span class="sc" id="score"></span>
+</div>
+
+<div class="panel" id="panel"></div>
+
+<details class="about"><summary>The rules, and what each it-letter is for</summary>
+<p><b>Which letters of a pratyaya are it</b> (the it-saṃjñā sūtras; 1.3.9 <span class="dv">तस्य लोपः</span> then removes them):</p>
+<ul>
+<li><b>1.3.2</b> <span class="dv">उपदेशेऽजनुनासिक इत्</span> — a nasal vowel (written here with ँ, as the tradition teaches it: the sūtra-pāṭha does not mark nasality).</li>
+<li><b>1.3.3</b> <span class="dv">हलन्त्यम्</span> — a consonant at the very end of the affix (if the affix ends in a vowel, its last consonant is not an it — e.g. the स् of तासि). (1.3.4 <span class="dv">न विभक्तौ तुस्माः</span> stops this for t-varga, स्, म् in a case/verb ending — none of the affixes here is one.)</li>
+<li><b>1.3.5</b> <span class="dv">आदिर्ञिटुडवः</span> — initial ञि, टु, डु: of a <i>dhātu</i> only, never of a pratyaya.</li>
+<li><b>1.3.6</b> <span class="dv">षः प्रत्ययस्य</span> — an initial ष् of a pratyaya.</li>
+<li><b>1.3.7</b> <span class="dv">चुटू</span> — an initial च-varga or ट-varga letter of a pratyaya.</li>
+<li><b>1.3.8</b> <span class="dv">लशक्वतद्धिते</span> — an initial ल्, श्, or क-varga letter of a pratyaya that is not a taddhita.</li>
+</ul>
+<p>A vowel the commentaries call <b>उच्चारणार्थः</b> (“for pronunciation”) — or <span class="dv">विशेषणार्थः / सामान्यग्रहणार्थः</span>, there so that a rule can name the affix — is not an it-letter, but it is not part of the affix either (e.g. Kāśikā on 3.1.43: <span class="dv">इकार उच्चारणार्थः, चकारः स्वरार्थः</span>). The source for each such vowel is given in the item’s note.</p>
+<table class="fn">
+<tr><td class="dv">कित् · ङित्</td><td>no guṇa / vṛddhi of the stem — 1.1.5 <span class="dv">क्ङिति च</span>; ङित् on a sanādi affix also makes the new dhātu ātmanepadī — 1.3.12</td></tr>
+<tr><td class="dv">ञित् · णित्</td><td>vṛddhi — 7.2.115 <span class="dv">अचो ञ्णिति</span>, 7.2.116 <span class="dv">अत उपधायाः</span></td></tr>
+<tr><td class="dv">शित्</td><td>sārvadhātuka — 3.4.113 <span class="dv">तिङ्शित्सार्वधातुकम्</span> (every other affix after a dhātu is ārdhadhātuka — 3.4.114 <span class="dv">आर्धधातुकं शेषः</span>)</td></tr>
+<tr><td class="dv">पित्</td><td>anudātta — 3.1.4; after a short vowel, तुक् — 6.1.71 <span class="dv">ह्रस्वस्य पिति कृति तुक्</span></td></tr>
+<tr><td class="dv">चित् · तित् · नित् · लित् · रित्</td><td>accent — 6.1.163 <span class="dv">चितः</span>, 6.1.185 <span class="dv">तित्स्वरितम्</span>, 6.1.197 <span class="dv">ञ्नित्यादिर्नित्यम्</span>, 6.1.193 <span class="dv">लिति</span>; रित् — Kāśikā on 3.1.96: <span class="dv">तकाररेफौ स्वरार्थौ</span></td></tr>
+<tr><td class="dv">मित्</td><td>goes in after the last vowel — 1.1.47 <span class="dv">मिदचोऽन्त्यात्परः</span> (श्नम्)</td></tr>
+<tr><td class="dv">षित् · टित्</td><td>feminine in ङीष् / ङीप् — 4.1.41, 4.1.15</td></tr>
+<tr><td class="dv">उदित् · ऋदित्</td><td>(उगित्) नुम् — 7.1.70 <span class="dv">उगिदचां सर्वनामस्थानेऽधातोः</span>; feminine ङीप् — 4.1.6</td></tr>
+<tr><td class="dv">खित्</td><td>मुम् — Kāśikā on 3.2.28: <span class="dv">खकारो मुमर्थः</span> (6.3.67)</td></tr>
+<tr><td class="dv">डित्</td><td>टि-lopa — Kāśikā on 3.2.48: <span class="dv">डकारः टिलोपार्थः</span> (6.4.143)</td></tr>
+<tr><td class="dv">घित्</td><td>kutva — 7.3.52 <span class="dv">चजोः कु घिण्ण्यतोः</span></td></tr>
+</table>
+<p>Not included yet, pending a ruling: <span class="dv">आम्</span> (3.1.35 — its म् stays in ईहाञ्चक्रे) and <span class="dv">तुमुन्</span> (3.3.167 — the status of its उ).</p>
+</details>
+</div>
+
+<script type="application/json" id="ip-data">[
+ ["3.1.7","sanadi","स् अ न्"],
+ ["3.1.22","sanadi","य् अ ङ्"],
+ ["3.1.25","sanadi","ण् इ च्"],
+ ["3.1.27","sanadi","य् अ क्"],
+ ["3.1.28","sanadi","आ य् अ"],
+ ["3.1.29","sanadi","ई य् अ ङ्"],
+ ["3.1.30","sanadi","ण् इ ङ्"],
+ ["3.1.33","vik","स् य् अ"],
+ ["3.1.33","vik","त् आ स् इ*|ँ","Two views. Vāmana (Kāśikā on 7.1.58: तासिसिचोरिदित्कार्यं नास्तीत्युच्चारणार्थो निरनुनासिक इकारः पठ्यते) and the Bālamanoramā (तासेरिकार उच्चारणार्थः): the इ is only for pronunciation. Jayāditya (Kāśikā on 3.1.33: इदित्करणमनुनासिकलोपप्रतिबन्धार्थम्। मन्ता।): it is an it (इदित्). Either answer is accepted; तास् is left either way."],
+ ["3.1.43","vik","च् ल् इ*","Kāśikā: इकार उच्चारणार्थः, चकारः स्वरार्थः. च्लि is then replaced by सिच् etc. (3.1.44 च्लेः सिच्)."],
+ ["3.1.67","vik","य् अ क्"],
+ ["3.1.68","vik","श् अ प्"],
+ ["3.1.69","vik","श् य् अ न्"],
+ ["3.1.73","vik","श् न् उ"],
+ ["3.1.77","vik","श् अ"],
+ ["3.1.78","vik","श् न् अ म्","मित्: न goes in after the root's last vowel (1.1.47) — रुणद्धि."],
+ ["3.1.79","vik","उ"],
+ ["3.1.81","vik","श् न् आ"],
+ ["3.1.96","krtya","त् अ व् य् अ त्"],
+ ["3.1.96","krtya","त् अ व् य् अ"],
+ ["3.1.96","krtya","अ न् ई य् अ र्"],
+ ["3.1.97","krtya","य् अ त्"],
+ ["3.1.106","krtya","क् य् अ प्"],
+ ["3.1.124","krtya","ण् य् अ त्"],
+ ["3.1.133","krt","ण् व् उ ल्","Then वु → अक by 7.1.1 युवोरनाकौ (पाठकः)."],
+ ["3.1.133","krt","त् ऋ च्"],
+ ["3.1.134","krt","ल् य् उ","Then यु → अन by 7.1.1 युवोरनाकौ (नन्दनः)."],
+ ["3.1.134","krt","ण् इ न् इ*","Bālamanoramā: नकारादिकार उच्चारणार्थः; Nyāsa (on 3.2.78): the last इ saves न् from being an it (हलन्त्यम्). Leaves इन् (ग्राही)."],
+ ["3.1.134","krt","अ च्"],
+ ["3.1.135","krt","क् अ"],
+ ["3.1.137","krt","श् अ"],
+ ["3.1.140","krt","ण् अ"],
+ ["3.1.145","krt","ष् व् उ न्","Then वु → अक by 7.1.1 युवोरनाकौ (नर्तकः; षित् → नर्तकी, 4.1.41)."],
+ ["3.2.1","krt","अ ण्"],
+ ["3.2.3","krt","क् अ"],
+ ["3.2.16","krt","ट् अ"],
+ ["3.2.28","krt","ख् अ श्"],
+ ["3.2.38","krt","ख् अ च्"],
+ ["3.2.48","krt","ड् अ"],
+ ["3.2.52","krt","ट् अ क्"],
+ ["3.2.58","krt","क् व् इ* न्","Padamañjarī: इकारः ‘वेरपृक्तस्य’ इति विशेषणार्थः. The lone व् left is then dropped by 6.1.67 वेरपृक्तस्य."],
+ ["3.2.62","krt","ण् व् इ*","Nyāsa: इकारः ‘वेरपृक्तस्य’ इति सामान्यग्रहणार्थः. The lone व् left is then dropped by 6.1.67 वेरपृक्तस्य."],
+ ["3.2.65","krt","ञ् य् उ ट्","Then यु → अन by 7.1.1 युवोरनाकौ."],
+ ["3.2.67","krt","व् इ* ट्","On 6.1.67 वेरपृक्तस्य — Kāśikā: वेरिति क्विबादयो विशेषाननुबन्धानुत्सृज्य सामान्येन गृह्यन्ते; Padamañjarī: अपृक्तग्रहणाद्वकारमात्रस्येदं ग्रहणम्, इकार उच्चारणार्थः. So of वि only the व् is the affix; the lone व् is then dropped by 6.1.67. (Kāśikā here: टकारः सामान्यग्रहणाविघातार्थो ‘वेरपृक्तस्य’ इति.)"],
+ ["3.2.76","krt","क् व् इ* प्","Bālamanoramā (on 7.3.116): क्विप् चेति कर्तरि क्विप्। कपावितौ। इकार उच्चारणार्थः. The lone व् left is then dropped by 6.1.67 वेरपृक्तस्य."],
+ ["3.2.94","krt","क् व् अ न् इ* प्","Nyāsa (on 3.2.74): क्वनिब्वनिपोः … इकार उच्चारणार्थः."],
+ ["3.2.97","krt","ड् अ"],
+ ["3.2.102","krt","क् त् अ"],
+ ["3.2.102","krt","क् त् अ व् अ त् उँ","Padamañjarī: उकार उगित्कार्यार्थः — कृतवान्, कृतवती (7.1.70, 4.1.6)."],
+ ["3.2.103","krt","ङ् व् अ न् इ* प्","Padamañjarī: ङकारः सुनोतेर्गुणप्रतिषेधार्थः, इकार उच्चारणार्थः, पकारः स्वरार्थस्तुगर्थश्च."],
+ ["3.2.104","krt","अ त् ऋँ न्","Bālamanoramā: ऋकारनकारावितौ … उगित्त्वान्नुम् — जरन्, जरन्तौ (7.1.70)."],
+ ["3.2.106","krt","क् आ न् अ च्"],
+ ["3.2.107","krt","क् व् अ स् उँ","Bālamanoramā: उगित्त्वान्नुम् — तस्थिवांसम् (Kāśikā: जक्षिवान्, पपिवान्)."],
+ ["3.2.124","krt","श् अ त् ऋँ","Bālamanoramā: शतृप्रत्यये शकारऋकारावितौ — पचन्, पचन्ती."],
+ ["3.2.124","krt","श् आ न् अ च्"],
+ ["3.2.136","krt","इ ष् ण् उ च्"],
+ ["3.2.141","krt","घ् इ न् उ* ण्","Kāśikā: घकार उत्तरत्र कुत्वार्थः। उकार उच्चारणार्थः। णकारो वृद्ध्यर्थः."],
+ ["3.2.148","krt","य् उ च्","Then यु → अन by 7.1.1 युवोरनाकौ (चलनः)."],
+ ["3.2.154","krt","उ क् अ ञ्"],
+ ["3.2.155","krt","ष् आ क् अ न्"],
+ ["3.2.156","krt","इ न् इ*","Bālamanoramā: नकारादिकार उच्चारणार्थः; Nyāsa: इकारो नकारस्येत्संज्ञापरित्राणार्थः."],
+ ["3.2.158","krt","आ ल् उ च्"],
+ ["3.2.159","krt","र् उ"],
+ ["3.2.160","krt","क् म् अ र् अ च्"],
+ ["3.2.161","krt","घ् उ र् अ च्"],
+ ["3.2.162","krt","क् उ र् अ च्"],
+ ["3.2.163","krt","क् व् अ र् अ प्"],
+ ["3.2.168","krt","उ"],
+ ["3.2.175","krt","व् अ र् अ च्"],
+ ["3.2.181","krt","ष् ट् र् अ न्","Bālamanoramā: ष्टुत्वसंपन्नटकारेण निर्देशः, षस्य इत्संज्ञायां लोपे सति ष्टुत्वसंपन्नस्य टस्य निवृत्तिः — the ट् is त् made retroflex by the ष्; with ष् gone it is त् again: त्र (धात्री).","त्र"],
+ ["3.3.16","krt","घ् अ ञ्"],
+ ["3.3.56","krt","अ च्"],
+ ["3.3.57","krt","अ प्"],
+ ["3.3.92","krt","क् इ"],
+ ["3.3.94","krt","क् त् इ न्"],
+ ["3.3.104","krt","अ ङ्"],
+ ["3.3.107","krt","य् उ च्","Then यु → अन by 7.1.1 युवोरनाकौ (कारणा)."],
+ ["3.3.108","krt","ण् व् उ ल्","Then वु → अक by 7.1.1 युवोरनाकौ."],
+ ["3.3.115","krt","ल् य् उ ट्","Then यु → अन by 7.1.1 युवोरनाकौ (हसनम्)."],
+ ["3.3.126","krt","ख् अ ल्"],
+ ["3.3.128","krt","य् उ च्","Then यु → अन by 7.1.1 युवोरनाकौ."],
+ ["3.4.18","krt","क् त् व् आ"]
+]</script>
+<script type="application/json" id="ip-sutra">{"3.1.7":"धातोः कर्मणः समानकर्तृकादिच्छायां वा","3.1.22":"धातोरेकाचो हलादेः क्रियासमभिहारे यङ्","3.1.25":"सत्यापपाशरूपवीणातूलश्लोकसेनालोमत्वचवर्मवर्णचूर्णचुरादिभ्यो णिच्","3.1.27":"कण्ड्वादिभ्यो यक्","3.1.28":"गुपूधूपविच्छिपणिपनिभ्य आयः","3.1.29":"ऋतेरीयङ्","3.1.30":"कमेर्णिङ्","3.1.33":"स्यतासी लृलुटोः","3.1.43":"च्लि लुङि","3.1.67":"सार्वधातुके यक्","3.1.68":"कर्तरि शप्","3.1.69":"दिवादिभ्यः श्यन्","3.1.73":"स्वादिभ्यः श्नुः","3.1.77":"तुदादिभ्यः शः","3.1.78":"रुधादिभ्यः श्नम्","3.1.79":"तनादिकृञ्भ्य उः","3.1.81":"क्र्यादिभ्यः श्ना","3.1.96":"तव्यत्तव्यानीयरः","3.1.97":"अचो यत्","3.1.106":"वदः सुपि क्यप् च","3.1.124":"ऋहलोर्ण्यत्","3.1.133":"ण्वुल्तृचौ","3.1.134":"नन्दिग्रहिपचादिभ्यो ल्युणिन्यचः","3.1.135":"इगुपधज्ञाप्रीकिरः कः","3.1.137":"पाघ्राध्माधेट्दृशः शः","3.1.140":"ज्वलितिकसन्तेभ्यो णः","3.1.145":"शिल्पिनि ष्वुन्","3.2.1":"कर्मण्यण्","3.2.3":"आतोऽनुपसर्गे कः","3.2.16":"चरेष्टः","3.2.28":"एजेः खश्","3.2.38":"प्रियवशे वदः खच्","3.2.48":"अन्तात्यन्ताध्वदूरपारसर्वानन्तेषु डः","3.2.52":"लक्षणे जायापत्योष्टक्","3.2.58":"स्पृशोऽनुदके क्विन्","3.2.62":"भजो ण्विः","3.2.65":"कव्यपुरीषपुरीष्येषु ञ्युट्","3.2.67":"जनसनखनक्रमगमो विट्","3.2.76":"क्विप् च","3.2.94":"दृशेः क्वनिप्","3.2.97":"सप्तम्यां जनेर्डः","3.2.102":"निष्ठा","3.2.103":"सुयजोर्ङ्वनिप्","3.2.104":"जीर्यतेरतृन्","3.2.106":"लिटः कानज्वा","3.2.107":"क्वसुश्च","3.2.124":"लटः शतृशानचावप्रथमासमानाधिकरणे","3.2.136":"अलंकृञ्निराकृञ्प्रजनोत्पचोत्पतोन्मदरुच्यपत्रपवृतुवृधुसहचर इष्णुच्","3.2.141":"शमित्यष्टाभ्यो घिनुण्","3.2.148":"चलनशब्दार्थादकर्मकाद्युच्","3.2.154":"लषपतपदस्थाभूवृषहनकमगमशॄभ्य उकञ्","3.2.155":"जल्पभिक्षकुट्टलुण्टवृङः षाकन्","3.2.156":"प्रजोरिनिः","3.2.158":"स्पृहिगृहिपतिदयिनिद्रातन्द्राश्रद्धाभ्य आलुच्","3.2.159":"दाधेट्सिशदसदो रुः","3.2.160":"सृघस्यदः क्मरच्","3.2.161":"भञ्जभासमिदो घुरच्","3.2.162":"विदिभिदिच्छिदेः कुरच्","3.2.163":"इण्नश्जिसर्त्तिभ्यः क्वरप्","3.2.168":"सनाशंसभिक्ष उः","3.2.175":"स्थेशभासपिसकसो वरच्","3.2.181":"धः कर्मणि ष्ट्रन्","3.3.16":"पदरुजविशस्पृशो घञ्","3.3.56":"एरच्","3.3.57":"ॠदोरप्","3.3.92":"उपसर्गे घोः किः","3.3.94":"स्त्रियां क्तिन्","3.3.104":"षिद्भिदादिभ्योऽङ्","3.3.107":"ण्यासश्रन्थो युच्","3.3.108":"रोगाख्यायां ण्वुल् बहुलम्","3.3.115":"ल्युट् च","3.3.126":"ईषद्दुःसुषु कृच्छ्राकृच्छ्रार्थेषु खल्","3.3.128":"आतो युच्","3.4.18":"अलङ्खल्वोः प्रतिषेधयोः प्राचां क्त्वा"}</script>
+<script src="vv-store.js"></script>
+<script id="ip-engine">
+// the it-saṃjñā engine (also run by work/it-grid/check_pratyaya.js)
+var IP_ENGINE = (function () {
+'use strict';
+var CU = 'चछजझञ', TU = 'टठडढण', KU = 'कखगघङ';
+
+// ---------- the engine: the status of every letter of a (non-taddhita, non-vibhakti) pratyaya ----------
+function analyse(row) {
+  var ph = row[2].split(' ').map(function (t) {
+    var alt = /\|ँ$/.test(t) ? '1.3.2' : null; t = t.replace('|ँ', '');   // two views in the sources: both answers accepted
+    var u = /\*$/.test(t), nas = /ँ/.test(t), l = t.replace('*', '');
+    return { l: l, base: l.replace('ँ', ''), cons: /्$/.test(l), u: u, nas: nas, alt: alt };
+  });
+  ph.forEach(function (p, i) {
+    var c = p.base.replace('्', '');
+    if (p.u) p.st = 'u';
+    else if (!p.cons) p.st = p.nas ? '1.3.2' : 'keep';
+    else if (i === ph.length - 1 && ph.length > 1) p.st = '1.3.3';
+    else if (i === 0 && c === 'ष') p.st = '1.3.6';
+    else if (i === 0 && (CU.indexOf(c) >= 0 || TU.indexOf(c) >= 0)) p.st = '1.3.7';
+    else if (i === 0 && (c === 'ल' || c === 'श' || KU.indexOf(c) >= 0)) p.st = '1.3.8';
+    else p.st = 'keep';
+  });
+  var name = join(ph.map(function (p) { return p.base; }));
+  var left = row[4] || join(ph.filter(function (p) { return p.st === 'keep'; }).map(function (p) { return p.base; }));
+  var its = ph.filter(function (p) { return /^1\.3/.test(p.st); });
+  var itn = its.map(function (p) { return p.cons ? p.base.replace('्', '') + 'ित्' : p.base + 'दित्'; });
+  var sarva = its.some(function (p) { return p.base === 'श्'; });
+  return { ph: ph, upadesha: join(ph.map(function (p) { return p.l; })), disp: name, left: left || '—', itn: itn, sarva: sarva, no: row[0], grp: row[1], note: row[3] || '' };
+}
+// join phonemes into a written form: consonant+vowel → consonant with mātrā
+var MATRA = { 'अ': '', 'आ': 'ा', 'इ': 'ि', 'ई': 'ी', 'उ': 'ु', 'ऊ': 'ू', 'ऋ': 'ृ', 'ॠ': 'ॄ', 'ऌ': 'ॢ', 'ए': 'े', 'ऐ': 'ै', 'ओ': 'ो', 'औ': 'ौ' };
+function join(ps) {
+  var s = '';
+  ps.forEach(function (p) {
+    var v = p.replace('ँ', ''), nas = p !== v;
+    if (MATRA[v] !== undefined && /्$/.test(s)) s = s.slice(0, -1) + MATRA[v] + (nas ? 'ँ' : '');
+    else s += p;
+  });
+  return s;
+}
+return { analyse: analyse, join: join, CU: CU, TU: TU, KU: KU };
+})();
+</script>
+<script>
+(function () {
+'use strict';
+var E = IP_ENGINE;
+var R = document.documentElement;
+document.getElementById('tog').onclick = function () {
+  var c = R.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
+  R.setAttribute('data-theme', c === 'dark' ? 'light' : 'dark');
+};
+var $ = function (id) { return document.getElementById(id); };
+var SUTRA = JSON.parse($('ip-sutra').textContent);
+var RULES = {
+  '1.3.2': 'उपदेशेऽजनुनासिक इत्', '1.3.3': 'हलन्त्यम्', '1.3.5': 'आदिर्ञिटुडवः', '1.3.6': 'षः प्रत्ययस्य', '1.3.7': 'चुटू', '1.3.8': 'लशक्वतद्धिते'
+};
+var CHOICES = [['keep', 'stays'], ['1.3.2', '1.3.2 <span class="dv">उपदेशेऽजनुनासिक इत्</span>'], ['1.3.3', '1.3.3 <span class="dv">हलन्त्यम्</span>'], ['1.3.5', '1.3.5 <span class="dv">आदिर्ञिटुडवः</span>'],
+  ['1.3.6', '1.3.6 <span class="dv">षः प्रत्ययस्य</span>'], ['1.3.7', '1.3.7 <span class="dv">चुटू</span>'], ['1.3.8', '1.3.8 <span class="dv">लशक्वतद्धिते</span>'], ['u', 'neither — not an it, not part of the affix (उच्चारणार्थः …)']];
+var CU = E.CU, TU = E.TU, join = E.join;
+var DATA = JSON.parse($('ip-data').textContent).map(E.analyse);
+
+// ---------- score + options (kept in this browser) ----------
+var KEY = 'gym:it-pratyaya';
+function loadAll() { try { return (window.VVStore && VVStore.prefs.get(KEY, null)) || (JSON.parse(localStorage.getItem('vvd1:prefs') || '{}') || {})[KEY] || {}; } catch (e) { return {}; } }
+var ST = loadAll();
+function save(k, v) { ST[k] = v; try { if (window.VVStore) VVStore.prefs.set(KEY, ST); else { var P = JSON.parse(localStorage.getItem('vvd1:prefs') || '{}') || {}; P[KEY] = ST; localStorage.setItem('vvd1:prefs', JSON.stringify(P)); } } catch (e) {} }
+function showScore() { var s = ST.sc || [0, 0]; $('score').textContent = s[0] + s[1] ? '✓ ' + s[0] + ' clean · ✗ ' + s[1] + ' with slips' : ''; }
+function score(ok) { var s = ST.sc || [0, 0]; s[ok ? 0 : 1]++; save('sc', s); showScore(); }
+$('grp').value = ST.grp || 'all'; $('ord').value = ST.ord || 'rnd';
+$('grp').onchange = function () { save('grp', this.value); save('pos', -1); next(); };
+$('ord').onchange = function () { save('ord', this.value); save('pos', -1); next(); };
+
+function pool() { var g = $('grp').value; return DATA.filter(function (d) { return g === 'all' || d.grp === g; }); }
+function pickItem() {
+  var P = pool();
+  if ($('ord').value === 'seq') { var i = ((ST.pos == null ? -1 : ST.pos) + 1) % P.length; save('pos', i); return P[i]; }
+  var last = ST.last, d; do { d = P[Math.floor(Math.random() * P.length)]; } while (P.length > 1 && d.no + d.disp === last);
+  save('last', d.no + d.disp); return d;
+}
+
+// ---------- one item ----------
+var cur, ans, sel, stage, slips;
+function next() {
+  cur = pickItem(); ans = cur.ph.map(function () { return null; }); sel = 0; stage = 'mark'; slips = 0;
+  render();
+}
+function render() {
+  var d = cur, sut = SUTRA[d.no] || '';
+  var h = '<div class="sutra">' + d.no + ' <span class="dv">' + sut + '</span></div>';
+  h += '<div class="pr dv">' + d.upadesha + '</div>';
+  h += '<div class="step" id="stepline"></div>';
+  h += '<div class="tiles" id="tiles">' + d.ph.map(function (p, i) { return '<div class="tile" data-i="' + i + '"><div class="l">' + p.l + '</div><div class="a" id="a' + i + '"></div></div>'; }).join('') + '</div>';
+  h += '<div class="choices" id="choices">' + CHOICES.map(function (c) { return '<button class="ch" data-v="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>';
+  h += '<div><button class="btn" id="check" disabled>Check</button> <button class="btn sec" id="show">Show me</button></div>';
+  h += '<div class="msg" id="msg"></div><div id="after"></div>';
+  $('panel').innerHTML = h;
+  $('panel').querySelectorAll('.tile').forEach(function (t) { t.onclick = function () { if (stage !== 'mark') return; sel = +t.dataset.i; paint(); }; });
+  $('panel').querySelectorAll('.ch').forEach(function (b) {
+    b.onclick = function () {
+      if (stage !== 'mark') return;
+      ans[sel] = b.dataset.v;
+      var nx = ans.indexOf(null); if (nx >= 0) sel = nx;
+      paint();
+    };
+  });
+  $('check').onclick = function () { grade(false); };
+  $('show').onclick = function () { grade(true); };
+  paint();
+}
+function label(v) { return v === 'keep' ? 'stays' : v === 'u' ? 'neither' : v ? v : ''; }
+function paint() {
+  cur.ph.forEach(function (p, i) {
+    var t = $('tiles').children[i]; t.classList.toggle('cur', stage === 'mark' && i === sel);
+    $('a' + i).textContent = label(ans[i]);
+  });
+  if ($('stepline')) $('stepline').innerHTML = stage === 'mark' ? 'Tap a letter, then choose what it is. <span class="note">(' + (ans.filter(function (a) { return a; }).length) + ' / ' + ans.length + ' marked)</span>' : '';
+  if ($('check')) $('check').disabled = ans.indexOf(null) >= 0;
+}
+function why(p, i, n) {
+  var c = p.base.replace('्', '');
+  switch (p.st) {
+    case 'keep': return p.cons ? (i === 0 ? 'a first ' + c + ' is not ष्, च/ट-varga, ल्, श् or क-varga' : 'not the last letter, not the first') : 'a plain (non-nasal) vowel';
+    case 'u': return 'not an it-letter and not part of the affix — see the note';
+    case '1.3.2': return 'a nasal vowel';
+    case '1.3.3': return 'a consonant at the very end of the affix';
+    case '1.3.6': return 'initial ष् of a pratyaya';
+    case '1.3.7': return 'initial ' + (CU.indexOf(c) >= 0 ? 'च' : 'ट') + '-varga letter of a pratyaya';
+    case '1.3.8': return 'initial ' + (c === 'ल' ? 'ल्' : c === 'श' ? 'श्' : 'क-varga letter') + ' of a pratyaya (not a taddhita)';
+  }
+}
+function grade(shown) {
+  stage = 'left';
+  var bad = 0;
+  cur.ph.forEach(function (p, i) {
+    var t = $('tiles').children[i], ok = ans[i] === p.st || (p.alt && ans[i] === p.alt);
+    if (!shown) { t.classList.add(ok ? 'ok' : 'no'); if (!ok) bad++; }
+    if (/^1\.3/.test(p.st)) t.classList.add('isit', 'gone'); else if (p.st === 'u') t.classList.add('isu', 'gone');
+    $('a' + i).innerHTML = (shown || ok ? '' : '<s>' + label(ans[i]) + '</s> ') + '<b>' + label(p.st) + (p.alt ? ' / ' + p.alt : '') + '</b>';
+    t.title = why(p, i, cur.ph.length);
+  });
+  slips = shown ? 1 : bad;
+  $('choices').remove(); $('check').parentNode.remove(); paint();
+  var expl = cur.ph.map(function (p, i) { return '<span class="dv">' + p.l + '</span> — ' + (/^1\.3/.test(p.st) ? '<b>it</b> by ' + p.st + ' <span class="dv">' + RULES[p.st] + '</span> (' + why(p, i) + ')' : why(p, i)) + (p.alt ? ' — or, on the other view, <b>it</b> by ' + p.alt + ' (both accepted; see the note)' : ''); }).join('<br>');
+  $('msg').innerHTML = shown ? '' : (bad ? '✗ ' + bad + ' letter' + (bad > 1 ? 's' : '') + ' wrong (struck out above).' : '✓ All letters right.');
+  $('msg').className = 'msg ' + (shown ? '' : bad ? 'no' : 'ok');
+  // step 2: what is left after 1.3.9?
+  var opts = leftOptions(cur);
+  $('after').innerHTML = '<p class="note" style="margin:6px 0">' + expl + '</p><div class="step">What is left after <span class="dv">तस्य लोपः</span> (1.3.9)?</div><div class="choices" id="lc">' +
+    opts.map(function (o) { return '<button class="ch dv big" data-v="' + o + '">' + o + '</button>'; }).join('') + '</div><div id="after2"></div>';
+  $('lc').querySelectorAll('.ch').forEach(function (b) {
+    b.onclick = function () {
+      if (stage !== 'left' || b.classList.contains('no')) return;
+      if (b.dataset.v === cur.left) { b.classList.add('ok'); stage = 'sarva'; askSarva(); }
+      else { b.classList.add('no'); slips++; }
+    };
+  });
+}
+function leftOptions(d) {
+  var o = [], keepBases = d.ph.map(function (p) { return p.base; });
+  var literal = join(d.ph.filter(function (q) { return q.st === 'keep'; }).map(function (q) { return q.base; }));
+  if (literal && literal !== d.left) o.push(literal);                // e.g. ट्र for ष्ट्रन्
+  // plausible wrong answers: keep one it-letter / pronunciation vowel, or drop one letter that stays
+  d.ph.forEach(function (p, i) {
+    var alt = join(d.ph.filter(function (q, j) { return j === i ? q.st !== 'keep' : q.st === 'keep'; }).map(function (q) { return q.base; }));
+    if (alt && o.indexOf(alt) < 0) o.push(alt);
+  });
+  if (o.indexOf(join(keepBases)) < 0) o.push(join(keepBases));
+  o = o.filter(function (x) { return x !== d.left; });
+  var lit = o.indexOf(literal) === 0 ? [o.shift()] : [];
+  for (var k = o.length - 1; k > 0; k--) { var r = Math.floor(Math.random() * (k + 1)), tt = o[k]; o[k] = o[r]; o[r] = tt; }
+  o = [d.left].concat(lit, o).slice(0, 4);
+  for (var i = o.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = o[i]; o[i] = o[j]; o[j] = t; }
+  return o;
+}
+function askSarva() {
+  $('after2').innerHTML = '<div class="step">Sārvadhātuka or ārdhadhātuka?</div><div class="choices" id="sc2"><button class="ch" data-v="S">सार्वधातुकम्</button><button class="ch" data-v="A">आर्धधातुकम्</button></div><div id="after3"></div>';
+  $('sc2').querySelectorAll('.ch').forEach(function (b) {
+    b.onclick = function () {
+      if (stage !== 'sarva' || b.classList.contains('no')) return;
+      var ok = (b.dataset.v === 'S') === cur.sarva;
+      if (!ok) { b.classList.add('no'); slips++; return; }
+      b.classList.add('ok'); stage = 'done'; finish();
+    };
+  });
+}
+function finish() {
+  score(!slips);
+  var d = cur;
+  var h = '<div class="out"><p><b class="dv big">' + d.upadesha + '</b> → <b class="dv big">' + d.left + '</b>' + (d.itn.length ? ' · <span class="dv">' + d.itn.join(', ') + '</span>' : ' · no it-letters') +
+    ' · ' + (d.sarva ? 'sārvadhātuka (शित् — 3.4.113)' : 'ārdhadhātuka (3.4.114 <span class="dv">आर्धधातुकं शेषः</span>)') + '</p>' +
+    (d.note ? '<p class="note dv">' + d.note + '</p>' : '') +
+    '<p>' + (slips ? '✗ done with ' + slips + ' slip' + (slips > 1 ? 's' : '') : '✓ clean') + ' &nbsp; <button class="btn" id="nx">Next →</button></p></div>';
+  $('after3').innerHTML = h; $('nx').onclick = next; $('nx').focus();
+}
+document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && $('nx') && document.activeElement !== $('nx')) { e.preventDefault(); next(); } });
+showScore(); next();
+})();
+</script>
+</body>
+</html>

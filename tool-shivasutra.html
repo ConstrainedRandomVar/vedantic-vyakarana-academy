@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="sa">
+<head><script data-vv-theme>(function(){var d=document.documentElement,K="vv_theme",m=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)"),last=null;function pref(){try{var t=localStorage.getItem(K);return t==="light"||t==="dark"?t:""}catch(e){return ""}}function apply(){last=pref()||(m&&m.matches?"dark":"light");d.setAttribute("data-theme",last)}apply();if(m&&m.addEventListener)m.addEventListener("change",function(){if(!pref())apply()});window.addEventListener("storage",function(e){if(e.key===K)apply()});try{new MutationObserver(function(){var v=d.getAttribute("data-theme");if(v!==last&&(v==="light"||v==="dark")){last=v;try{localStorage.setItem(K,v)}catch(e){}}}).observe(d,{attributes:true,attributeFilter:["data-theme"]})}catch(e){}window.__vvTheme={get:pref,set:function(v){try{v?localStorage.setItem(K,v):localStorage.removeItem(K)}catch(e){}apply()}}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>माहेश्वर-सूत्राणि · Śiva-sūtra grid, it-letters &amp; pratyāhāras — अध्ययन-सहकारी</title>
+<!-- Gym node: the 14 Śiva-sūtras laid out as a grid of rows by sound class (the layout Harsha studies from), with drills
+     that build up to walking a pratyāhāra from its first letter to its it-letter (1.1.71 आदिरन्त्येन सहेता).
+     Sound facts come from the Laghu-siddhānta-kaumudī (sthāna list + bāhya-prayatna), vendored in ashtadhyayi-data.
+     The pratyāhāra table (ss-prat) is GENERATED + verified against ashtadhyayi-data/pratyahara/data.txt by
+     work/it-grid/gen_data.js — do not edit it by hand. -->
+<style>
+:root{--bg:#fbfaf7;--card:#fff;--ink:#20242c;--muted:#5f6670;--line:#e6e2da;--brand:#d97706;--it:#c6dfb4;--itink:#1f3d12;--cellb:#2b2f38;
+  --onbrand:#fff;--ok:#15803d;--okbg:#dcfce7;--no:#b91c1c;--nobg:#fee2e2;--walk:#fde7c4;--walkb:#d97706;--sel:#dbeafe;--selb:#2563eb;--band:#f3f1ec}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14161a;--card:#1c1f26;--ink:#e6e8ec;--muted:#bcc2cb;--line:#2b2f38;--brand:#f5b544;--it:#35502a;--itink:#dff3d2;--cellb:#9aa3b2;
+  --onbrand:#1a1a1a;--ok:#4ade80;--okbg:#14321f;--no:#f87171;--nobg:#3b1717;--walk:#4a3512;--walkb:#f5b544;--sel:#1e3a5f;--selb:#60a5fa;--band:#20232b}}
+:root[data-theme=dark]{--bg:#14161a;--card:#1c1f26;--ink:#e6e8ec;--muted:#bcc2cb;--line:#2b2f38;--brand:#f5b544;--it:#35502a;--itink:#dff3d2;--cellb:#9aa3b2;
+  --onbrand:#1a1a1a;--ok:#4ade80;--okbg:#14321f;--no:#f87171;--nobg:#3b1717;--walk:#4a3512;--walkb:#f5b544;--sel:#1e3a5f;--selb:#60a5fa;--band:#20232b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.dv{font-family:"Noto Serif Devanagari","Noto Sans Devanagari",serif}
+.topbar{display:flex;align-items:center;gap:12px;padding:8px 16px;position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.vvbrand{color:var(--brand);font-weight:800;font-family:"Noto Serif Devanagari",serif;text-decoration:none;font-size:16px}.vvbrand:hover{text-decoration:underline}
+.vvbrand .bs{display:none}@media(max-width:640px){.vvbrand .bl{display:none}.vvbrand .bs{display:inline}}
+.topbar .sp{flex:1}
+.topbar a.nav{color:var(--muted);font-size:13px;text-decoration:none}.topbar a.nav:hover{color:var(--brand)}
+#tog{background:none;border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--muted);cursor:pointer;font:inherit}
+.wrap{max-width:900px;margin:0 auto;padding:10px 14px 60px}
+h1{font-size:21px;margin:8px 0 2px}
+.sub{color:var(--muted);margin:0 0 10px;font-size:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:5px 12px;cursor:pointer;font:inherit;font-size:14px}
+.tab.on{background:var(--brand);border-color:var(--brand);color:var(--onbrand)}
+.tab .sc{font-size:11px;opacity:.85;margin-left:4px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}
+.prompt{font-size:17px;margin:2px 0 6px;min-height:1.5em}
+.prompt b.dv,.big{font-size:22px}
+.msg{min-height:1.5em;font-size:14px;margin-top:6px}
+.msg.ok{color:var(--ok)}.msg.no{color:var(--no)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.opt{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer;font:inherit}
+.opt:hover{border-color:var(--brand)}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.no{background:var(--nobg);border-color:var(--no)}
+.btn{border:1px solid var(--brand);background:var(--brand);color:var(--onbrand);border-radius:8px;padding:6px 14px;cursor:pointer;font:inherit}
+.btn.sec{background:none;color:var(--brand)}
+.ctl{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:13px;color:var(--muted);margin-top:8px}
+.ctl label{display:flex;gap:5px;align-items:center;cursor:pointer}
+.trail{font-size:20px;margin-top:6px;min-height:1.6em;word-spacing:4px}
+.trail .x{color:var(--muted);font-size:15px}
+/* ---- the grid (layout of the reference image: 9 visual rows, 8 cells, it-letters green) ---- */
+.gridwrap{overflow-x:auto;margin:8px 0;padding-bottom:4px}
+.ssgrid{display:grid;grid-template-columns:22px 22px minmax(92px,128px) repeat(8,var(--cw));gap:5px 0;align-items:stretch;--cw:clamp(30px,8.4vw,58px);min-width:max-content}
+.band{display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;text-orientation:upright;font:700 11px/1 system-ui,sans-serif;letter-spacing:1px;color:var(--muted);background:var(--band);border-radius:4px;margin-right:3px;cursor:default}
+.band.soft,.band.hard{font-size:10px}
+.rlabel{display:flex;align-items:center;font:600 12.5px/1.2 system-ui,sans-serif;padding:0 8px;cursor:pointer;border-radius:6px;color:var(--ink)}
+.rlabel:hover{background:var(--band)}
+.cell{height:calc(var(--cw)*.9);display:flex;align-items:center;justify-content:center;font:600 clamp(16px,4.2vw,25px)/1 "Noto Serif Devanagari","Noto Sans Devanagari",serif;
+  border-top:2.5px solid var(--cellb);border-bottom:2.5px solid var(--cellb);border-left:1px solid var(--line);cursor:pointer;position:relative;user-select:none;background:var(--card)}
+.cell.first{border-left:2.5px solid var(--cellb)}.cell.last{border-right:2.5px solid var(--cellb)}
+.cell.cont{border-right:2px dashed var(--cellb)}
+.cell.it{background:var(--it);color:var(--itink)}
+.hide-it .cell.it{background:var(--card);color:var(--ink)}
+.hide-letters .cell .t{visibility:hidden}.hide-letters .cell.walked .t,.hide-letters .cell.revealed .t{visibility:visible}
+.hide-labels .rlabel .t,.hide-labels .band .t{visibility:hidden}
+.cell.sel{background:var(--sel);box-shadow:inset 0 0 0 2px var(--selb)}
+.cell.walked{background:var(--walk);box-shadow:inset 0 0 0 2px var(--walkb)}
+.cell.good{background:var(--okbg);box-shadow:inset 0 0 0 2px var(--ok)}
+.cell.miss{box-shadow:inset 0 0 0 3px var(--no)}
+.cell.flash{animation:fl .5s}
+@keyframes fl{0%,100%{}40%{background:var(--nobg);box-shadow:inset 0 0 0 3px var(--no)}}
+.cell.ask{box-shadow:inset 0 0 0 3px var(--selb)}
+.cell .n{position:absolute;top:1px;right:3px;font:600 9px/1 system-ui,sans-serif;color:var(--muted)}
+.cell .mk{position:absolute;bottom:1px;right:3px;font:700 10px/1 system-ui,sans-serif;color:var(--brand)}
+.rlabel.good{background:var(--okbg)}.rlabel.flash{animation:fl .5s}
+.gap{border:none}
+@media(max-width:480px){.wrap{padding:10px 8px 60px}.ssgrid{grid-template-columns:14px 14px minmax(50px,62px) repeat(8,var(--cw));--cw:clamp(27px,8.2vw,40px)}.rlabel{font-size:9.5px;padding:0 3px;line-height:1.1}.band{font-size:9px;letter-spacing:0}.band.soft,.band.hard{font-size:8px}}
+.cell.extra{box-shadow:inset 0 0 0 3px var(--no);background:var(--nobg)}
+.contmark{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px}
+details.about{margin-top:14px;font-size:13.5px;color:var(--muted)}details.about p{margin:6px 0}
+details.about summary{cursor:pointer;color:var(--ink)}
+.legend{font-size:12.5px;color:var(--muted);margin-top:4px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:3px;border:1px solid var(--line)}
+.lsk{font-size:13px;color:var(--muted);margin-top:4px}
+</style>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head>
+<body>
+<div class="topbar">
+  <a data-vv-brand data-vv-brand-pinned data-short="अध्य·सहकारी" href="index.html" class="vvbrand"><span class="bl">अध्ययन-सहकारी</span><span class="bs">अध्य·सहकारी</span><img class="vv-logo" src="diya-40.png" alt="" aria-hidden="true" style="height:1.3em;width:auto;vertical-align:-.28em;margin-left:5px"></a>
+  <span class="sp"></span>
+  <a class="nav" href="tool-it-pratyaya.html" title="the next node: it-letters of the pratyayas">it-letters in pratyayas →</a>
+  <button id="tog" title="light / dark">◐</button>
+</div>
+<div class="wrap">
+<h1><span class="dv">माहेश्वर-सूत्राणि</span> · Śiva-sūtras, it-letters &amp; pratyāhāras</h1>
+<p class="sub">Learn where every sound sits in the grid, then walk a pratyāhāra: find the row of its first letter and walk forward, skipping the it-letters, until you reach its own it-letter (<span class="dv">आदिरन्त्येन सहेता</span> 1.1.71). Work through the tabs in order.</p>
+
+<div class="tabs" id="tabs"></div>
+<div class="panel" id="panel">
+  <div class="prompt" id="prompt"></div>
+  <div id="extra"></div>
+  <div class="msg" id="msg"></div>
+</div>
+
+<div id="gridctl" class="ctl">
+  <label><input type="checkbox" id="hLabels"> hide row names</label>
+  <label><input type="checkbox" id="hIt"> hide it-letter colour</label>
+  <label><input type="checkbox" id="hLetters"> hide letters (walk from memory)</label>
+</div>
+<div class="gridwrap"><div class="ssgrid" id="grid"></div></div>
+<div class="legend"><span class="sw" style="background:var(--it)"></span>it-letter (an अनुबन्ध — marks the end of a sūtra; never part of a pratyāhāra) &nbsp; ⋯ = sūtra 11 continues on the next row &nbsp; <span class="mk">•</span> = ह is still a soft sound; it is taught a second time so that the pratyāhāras that need it include it — Kāśikā on हल्: झल्ग्रहणेषु च हकारस्य ग्रहणं यथा स्यात्</div>
+
+<details class="about"><summary>About this grid and the answer key</summary>
+<p>The 14 Śiva-sūtras (<span class="dv">अइउण् । ऋऌक् । एओङ् । ऐऔच् । हयवरट् । लण् । ञमङणनम् । झभञ् । घढधष् । जबगडदश् । खफछठथचटतव् । कपय् । शषसर् । हल्</span>) are laid out by sound class: each row is one class, the sūtras run top to bottom in order, and only sūtra 11 is split over two rows (Class 2, then Class 1). The <span class="dv">अ</span> of <span class="dv">लँ</span> in sūtra 6 is nasal: that is the it of the pratyāhāra <span class="dv">र</span> (= र्, ल्) of 1.1.51 <span class="dv">उरण् रपरः</span>.</p>
+<p>Sound facts follow the Laghu-siddhānta-kaumudī: places — <span class="dv">अकुहविसर्जनीयानां कण्ठः। इचुयशानां तालु। ऋटुरषाणां मूर्धा। ऌतुलसानां दन्ताः। उपूपध्मानीयानामोष्ठौ। ञमङणनानां नासिका च। एदैतोः कण्ठतालु। ओदौतोः कण्ठोष्ठम्। वकारस्य दन्तोष्ठम्।</span> Soft / hard and aspiration — <span class="dv">खरो विवाराः श्वासा अघोषाश्च। हशः संवारा नादा घोषाश्च। वर्गाणां प्रथमतृतीयपञ्चमा यणश्चाल्पप्राणाः। वर्गाणां द्वितीयचतुर्थौ शलश्च महाप्राणाः। कादयो मावसानाः स्पर्शाः। यणोऽन्तःस्थाः। शल ऊष्माणः। अचः स्वराः।</span> So "hard" is exactly <span class="dv">खर्</span> and "soft" is <span class="dv">हश्</span> (ह is soft wherever it sits); "Class 5" are the nasals <span class="dv">ञम्</span>.</p>
+<p>The pratyāhāras offered are the 43 of the ashtadhyayi.com list that are made from the Śiva-sūtras — 41 used in Pāṇini’s sūtras, plus <span class="dv">ञम्</span> (used in an uṇādi-sūtra) and <span class="dv">चय्</span> (used in a vārttika on 8.4.48) — each shown with a sūtra that uses it; the walk for each one is checked against that list's letters. <span class="dv">अण्</span> is used with the first <span class="dv">ण्</span> (e.g. 6.3.111) and, in 1.1.69, with the second; <span class="dv">इण्</span> always reaches the second.</p>
+</details>
+</div>
+
+<script src="vv-store.js"></script>
+<script type="application/json" id="ss-rows">[
+ {"id":"sv","band":"V","label":"Simple vowels","segs":[[0,1,"अ इ उ ण्"],[5,2,"ऋ ऌ क्"]]},
+ {"id":"dp","band":"V","label":"Diph\u00adthongs","segs":[[0,3,"ए ओ ङ्"],[4,4,"ऐ औ च्"]]},
+ {"id":"hs","band":"S","label":"ह + Semi\u00advowels","segs":[[0,5,"ह य व र ट्"],[6,6,"लँ ण्"]]},
+ {"id":"c5","band":"S","label":"Class 5 (nasals)","segs":[[0,7,"ञ म ङ ण न म्"]]},
+ {"id":"c4","band":"S","label":"Class 4","segs":[[0,8,"झ भ ञ्"],[4,9,"घ ढ ध ष्"]]},
+ {"id":"c3","band":"S","label":"Class 3","segs":[[0,10,"ज ब ग ड द श्"]]},
+ {"id":"c2","band":"H","label":"Class 2","segs":[[0,11,"ख फ छ ठ थ"]]},
+ {"id":"c1","band":"H","label":"Class 1","segs":[[0,11,"च ट त व्"],[5,12,"क प य्"]]},
+ {"id":"sb","band":"H","label":"Sibilants + ह","segs":[[0,13,"श ष स र्"],[5,14,"ह ल्"]]}
+]</script>
+<script type="application/json" id="ss-prat">[{"n":"अण्","s":0,"e":3,"su":"ढ्रलोपे पूर्वस्य दीर्घोऽणः","no":"6.3.111"},{"n":"अक्","s":0,"e":6,"su":"अकः सवर्णे दीर्घः","no":"6.1.101"},{"n":"इक्","s":1,"e":6,"su":"इको यणचि","no":"6.1.77"},{"n":"उक्","s":2,"e":6,"su":"उगिदचां सर्वनामस्थानेऽधातो","no":"7.1.70"},{"n":"एङ्","s":7,"e":9,"su":"एङः पदान्तादति","no":"6.1.109"},{"n":"अच्","s":0,"e":12,"su":"इको यणचि","no":"6.1.77"},{"n":"इच्","s":1,"e":12,"su":"नादिचि","no":"6.1.104"},{"n":"एच्","s":7,"e":12,"su":"एचोऽयवायावः","no":"6.1.78"},{"n":"ऐच्","s":10,"e":12,"su":"वृद्धिरादैच्","no":"1.1.1"},{"n":"अट्","s":0,"e":17,"su":"अट्कुप्वाङ्नुम्व्यवायेऽपि","no":"8.4.2"},{"n":"अण्","s":0,"e":19,"su":"अणुदित् सवर्णस्य चाप्रत्ययः","no":"1.1.69"},{"n":"इण्","s":1,"e":19,"su":"इण्कोः","no":"8.3.57"},{"n":"यण्","s":14,"e":19,"su":"इको यणचि","no":"6.1.77"},{"n":"अम्","s":0,"e":25,"su":"पुमः खय्यम्परे","no":"8.3.6"},{"n":"यम्","s":14,"e":25,"su":"हलो यमां यमि लोपः","no":"8.4.64"},{"n":"ङम्","s":22,"e":25,"su":"ङमो ह्रस्वादचि ङमुण् नित्यम्","no":"8.3.32"},{"n":"ञम्","s":20,"e":25,"su":"ञमन्ताड्डः","no":"1.111","src":"uṇādi-sūtra"},{"n":"यञ्","s":14,"e":28,"su":"अतो दीर्घो यञि","no":"7.3.101"},{"n":"झष्","s":26,"e":32,"su":"एकाचो बशो भष् झषन्तस्य स्ध्वोः","no":"8.2.37"},{"n":"भष्","s":27,"e":32,"su":"एकाचो बशो भष् झषन्तस्य स्ध्वोः","no":"8.2.37"},{"n":"अश्","s":0,"e":38,"su":"भोभगोअघोअपूर्वस्य योऽशि","no":"8.3.17"},{"n":"हश्","s":13,"e":38,"su":"हशि च","no":"6.1.114"},{"n":"वश्","s":15,"e":38,"su":"नेड् वशि कृति","no":"7.2.8"},{"n":"झश्","s":26,"e":38,"su":"झलां जश् झशि","no":"8.4.53"},{"n":"जश्","s":33,"e":38,"su":"झलां जश् झशि","no":"8.4.53"},{"n":"बश्","s":34,"e":38,"su":"एकाचो बशो भष् झषन्तस्य स्ध्वोः","no":"8.2.37"},{"n":"छव्","s":41,"e":47,"su":"नश्छव्यप्रशान्","no":"8.3.7"},{"n":"यय्","s":14,"e":50,"su":"अनुस्वारस्य ययि परसवर्णः","no":"8.4.58"},{"n":"मय्","s":21,"e":50,"su":"मय उञो वो वा","no":"8.3.33"},{"n":"झय्","s":26,"e":50,"su":"झयो होऽन्यतरस्याम्","no":"8.4.62"},{"n":"खय्","s":39,"e":50,"su":"पुमः खय्यम्परे","no":"8.3.6"},{"n":"चय्","s":44,"e":50,"su":"चयो द्वितीयाः शरि पौष्करसादेरिति वाच्यम्","no":"8.4.48","src":"vārttika on"},{"n":"यर्","s":14,"e":54,"su":"यरोऽनुनासिकेऽनुनासिको वा","no":"8.4.45"},{"n":"झर्","s":26,"e":54,"su":"झरो झरि सवर्णे","no":"8.4.65"},{"n":"खर्","s":39,"e":54,"su":"खरि च","no":"8.4.55"},{"n":"चर्","s":44,"e":54,"su":"अभ्यासे चर्च","no":"8.4.54"},{"n":"शर्","s":51,"e":54,"su":"वा शरि","no":"8.3.36"},{"n":"अल्","s":0,"e":56,"su":"अलोऽन्त्यस्य","no":"1.1.52"},{"n":"हल्","s":13,"e":56,"su":"हलन्त्यम्","no":"1.3.3"},{"n":"वल्","s":15,"e":56,"su":"आर्धधातुकस्येड् वलादेः","no":"7.2.35"},{"n":"रल्","s":16,"e":56,"su":"रलो व्युपधाद्धलादेः संश्च","no":"1.2.26"},{"n":"झल्","s":26,"e":56,"su":"झलां जशोऽन्ते","no":"8.2.39"},{"n":"शल्","s":51,"e":56,"su":"शल इगुपधादनिटः क्सः","no":"3.1.45"}]</script>
+<script>
+(function () {
+'use strict';
+var R = document.documentElement;
+document.getElementById('tog').onclick = function () {
+  var c = R.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
+  R.setAttribute('data-theme', c === 'dark' ? 'light' : 'dark');
+};
+var ROWS = JSON.parse(document.getElementById('ss-rows').textContent);
+var PRAT = JSON.parse(document.getElementById('ss-prat').textContent);
+var $ = function (id) { return document.getElementById(id); };
+function rnd(n) { return Math.floor(Math.random() * n); }
+function pick(a) { return a[rnd(a.length)]; }
+function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = rnd(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+// ---------- the sounds ----------
+var PLACE = { k: 'throat · कण्ठः', t: 'palate · तालु', m: 'roof, retroflex · मूर्धा', d: 'teeth · दन्ताः', o: 'lips · ओष्ठौ',
+  dO: 'teeth + lips · दन्तोष्ठम्', kt: 'throat + palate · कण्ठतालु', kO: 'throat + lips · कण्ठोष्ठम्' };
+var PL = {}; function setPl(p, s) { s.split(' ').forEach(function (c) { PL[c] = p; }); }
+setPl('k', 'अ ह क ख ग घ ङ'); setPl('t', 'इ य श च छ ज झ ञ'); setPl('m', 'ऋ र ष ट ठ ड ढ ण'); setPl('d', 'ऌ ल स त थ द ध न');
+setPl('o', 'उ प फ ब भ म'); setPl('dO', 'व'); setPl('kt', 'ए ऐ'); setPl('kO', 'ओ औ');
+var KIND = { sv: 'simple vowel', dp: 'diphthong', c5: 'nasal', c4: 'stop', c3: 'stop', c2: 'stop', c1: 'stop' };
+var SEQ = [];   // every cell in sūtra order
+ROWS.forEach(function (r, ri) {
+  r.segs.forEach(function (sg) {
+    var L = sg[2].split(' ');
+    L.forEach(function (ch, k) {
+      var it = /्$/.test(ch), snd = ch.replace('ँ', ''), c = { i: SEQ.length, ch: ch, it: it, snd: snd, row: r.id, ri: ri, col: sg[0] + k, sutra: sg[1], first: k === 0, last: k === L.length - 1, cont: sg[1] === 11 && r.id === 'c2' && k === L.length - 1 };
+      if (!it) {
+        c.kind = KIND[r.id] || (snd === 'ह' ? 'ha' : /[यवरल]/.test(snd) ? 'semivowel' : 'sibilant');
+        c.vowel = r.band === 'V';
+        if (!c.vowel) {
+          c.soft = r.id === 'hs' || r.id === 'c5' || r.id === 'c4' || r.id === 'c3' || snd === 'ह';
+          c.asp = r.id === 'c2' || r.id === 'c4' || c.kind === 'sibilant' || snd === 'ह';   // महाप्राणाः = वर्ग 2nd/4th + शल्
+        }
+        if (/^c\d$/.test(r.id)) c.cls = +r.id[1];
+        c.pl = PL[snd];
+      }
+      SEQ.push(c);
+    });
+  });
+});
+var SOUNDS = SEQ.filter(function (c) { return !c.it; }), ITS = SEQ.filter(function (c) { return c.it; });
+var CONS = SOUNDS.filter(function (c) { return !c.vowel; });
+function rowOf(id) { for (var i = 0; i < ROWS.length; i++) if (ROWS[i].id === id) return ROWS[i]; }
+function walkList(s, e) { return SEQ.slice(s, e).filter(function (c) { return !c.it; }); }
+function nameOf(s, e) { return SEQ[s].snd + SEQ[e].ch; }
+function sndList(cs) { return cs.map(function (c) { return c.snd; }).join(' '); }
+
+// ---------- grid ----------
+var cellEl = [], labelEl = {};
+function buildGrid() {
+  var g = $('grid'), html = [], line = 1;
+  var bandSpan = { V: [1, 2], S: [3, 6], H: [7, 9] };
+  html.push('<div class="band" style="grid-column:1;grid-row:1/3"><span class="t">VOWELS</span></div>');
+  html.push('<div class="band" style="grid-column:1;grid-row:3/10"><span class="t">CONSONANTS</span></div>');
+  html.push('<div class="band soft" style="grid-column:2;grid-row:3/7"><span class="t">SOFT</span></div>');
+  html.push('<div class="band hard" style="grid-column:2;grid-row:7/10"><span class="t">HARD</span></div>');
+  ROWS.forEach(function (r, ri) {
+    var row = ri + 1;
+    html.push('<div class="rlabel" data-row="' + r.id + '" style="grid-column:3;grid-row:' + row + '"><span class="t">' + r.label + '</span></div>');
+    var used = {};
+    SEQ.filter(function (c) { return c.row === r.id; }).forEach(function (c) {
+      used[c.col] = 1;
+      var cls = 'cell' + (c.it ? ' it' : '') + (c.first ? ' first' : '') + (c.last && !c.cont ? ' last' : '') + (c.cont ? ' cont' : '');
+      var mk = (c.row === 'sb' && c.snd === 'ह') ? '<span class="mk" title="ह is still a soft sound; it is taught a second time so that the pratyāhāras that need it include it — Kāśikā on हल्: झल्ग्रहणेषु च हकारस्य ग्रहणं यथा स्यात्">•</span>' : '';
+      html.push('<div class="' + cls + '" data-i="' + c.i + '" style="grid-column:' + (4 + c.col) + ';grid-row:' + row + '"><span class="t">' + c.ch + '</span>' + mk + '</div>');
+    });
+    if (r.id === 'c2') html.push('<div class="contmark" style="grid-column:' + (4 + 5) + ';grid-row:' + row + '" title="sūtra 11 continues on the next row">⋯↓</div>');
+  });
+  g.innerHTML = html.join('');
+  g.querySelectorAll('.cell').forEach(function (el) { cellEl[+el.dataset.i] = el; el.onclick = function () { onCell(SEQ[+el.dataset.i], el); }; });
+  g.querySelectorAll('.rlabel').forEach(function (el) { labelEl[el.dataset.row] = el; el.onclick = function () { onRow(el.dataset.row, el); }; });
+}
+function clearMarks() {
+  cellEl.forEach(function (el) { el.classList.remove('sel', 'walked', 'good', 'miss', 'extra', 'ask', 'revealed'); var n = el.querySelector('.n'); if (n) n.remove(); });
+  Object.keys(labelEl).forEach(function (k) { labelEl[k].classList.remove('good'); });
+}
+function flash(el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+['hLabels', 'hIt', 'hLetters'].forEach(function (id) {
+  var cls = { hLabels: 'hide-labels', hIt: 'hide-it', hLetters: 'hide-letters' }[id];
+  $(id).onchange = function () { $('grid').classList.toggle(cls, this.checked); save('opt:' + id, this.checked); };
+});
+
+// ---------- score (kept in this browser, with the reader's other site data) ----------
+var STORE_KEY = 'gym:shivasutra';
+function loadAll() { try { return (window.VVStore && VVStore.prefs.get(STORE_KEY, null)) || (JSON.parse(localStorage.getItem('vvd1:prefs') || '{}') || {})[STORE_KEY] || {}; } catch (e) { return {}; } }
+var ST = loadAll();
+function save(k, v) { ST[k] = v; try { if (window.VVStore) VVStore.prefs.set(STORE_KEY, ST); else { var P = JSON.parse(localStorage.getItem('vvd1:prefs') || '{}') || {}; P[STORE_KEY] = ST; localStorage.setItem('vvd1:prefs', JSON.stringify(P)); } } catch (e) {} }
+function score(ok) { var k = 'sc:' + mode, s = ST[k] || [0, 0]; s[ok ? 0 : 1]++; save(k, s); renderTabs(); }
+
+// ---------- modes ----------
+var MODES = [
+  { id: 'rows', label: '1 · Rows' },
+  { id: 'find', label: '2 · Find the group' },
+  { id: 'facts', label: '3 · Sound facts' },
+  { id: 'its', label: '4 · It-letters' },
+  { id: 'walk', label: '5 · Walk a pratyāhāra' },
+  { id: 'name', label: '6 · Name it' }
+];
+var mode = ST.mode || 'rows', Q = null;
+function renderTabs() {
+  $('tabs').innerHTML = MODES.map(function (m) {
+    var s = ST['sc:' + m.id];
+    return '<button class="tab' + (m.id === mode ? ' on' : '') + '" data-m="' + m.id + '">' + m.label + (s ? '<span class="sc">✓' + s[0] + ' ✗' + s[1] + '</span>' : '') + '</button>';
+  }).join('');
+  $('tabs').querySelectorAll('.tab').forEach(function (b) { b.onclick = function () { mode = b.dataset.m; save('mode', mode); renderTabs(); next(); }; });
+}
+function say(t, cls) { var m = $('msg'); m.innerHTML = t || ''; m.className = 'msg' + (cls ? ' ' + cls : ''); }
+function nextBtn(label) { return ' <button class="btn" id="nx">' + (label || 'Next →') + '</button>'; }
+function bindNext() { var b = $('nx'); if (b) { b.onclick = next; b.focus(); } }
+document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && $('nx') && document.activeElement !== $('nx')) { e.preventDefault(); next(); } });
+
+function next() {
+  clearMarks(); say(''); $('extra').innerHTML = '';
+  ({ rows: qRows, find: qFind, facts: qFacts, its: qIts, walk: qWalk, name: qName })[mode]();
+}
+function onCell(c, el) { if (Q && Q.cell) Q.cell(c, el); }
+function onRow(id, el) { if (Q && Q.row) Q.row(id, el); }
+
+// 1 · Rows — where does this letter live? (and the order of the rows)
+function qRows() {
+  if (Math.random() < .3) {   // row order
+    var ri = rnd(ROWS.length - 1), r = ROWS[ri], nx = ROWS[ri + 1];
+    $('prompt').innerHTML = 'Which row comes right <b>after</b> “' + r.label + '”? <span class="x">(tap its name)</span>';
+    labelEl[r.id].classList.add('good');
+    Q = { row: function (id, el) {
+      if (Q.done) return;
+      if (id === nx.id) { Q.done = 1; el.classList.add('good'); say('✓ ' + nx.label + nextBtn(), Q.miss ? 'no' : 'ok'); score(!Q.miss); bindNext(); }
+      else { flash(el); say('Not that one — the rows run top to bottom in sūtra order.', 'no'); Q.miss = 1; }
+    } };
+    return;
+  }
+  var c = pick(SEQ.filter(function (x) { return !(x.row === 'sb' && x.snd === 'ह'); }));
+  var rows = SEQ.filter(function (x) { return x.ch === c.ch; }).map(function (x) { return x.row; });
+  $('prompt').innerHTML = 'Which row is <b class="dv big">' + c.ch + '</b> in?' + (c.it ? ' <span class="x">(an it-letter)</span>' : '') + ' <span class="x">— tap the row name or any cell in it</span>';
+  function answer(id, el) {
+    if (Q.done) return;
+    if (rows.indexOf(id) >= 0) {
+      Q.done = 1; labelEl[id].classList.add('good');
+      SEQ.forEach(function (x) { if (x.ch === c.ch && x.row === id) cellEl[x.i].classList.add('good', 'revealed'); });
+      var r = rowOf(id), both = rows.length > 1 ? ' (it is in ' + rows.map(function (q) { return rowOf(q).label; }).join(' and ') + ')' : '';
+      say('✓ ' + r.label + ' — sūtra ' + SEQ.filter(function (x) { return x.ch === c.ch && x.row === id; })[0].sutra + both + nextBtn(), Q.miss ? 'no' : 'ok'); score(!Q.miss); bindNext();
+    } else { flash(el); say('No — that is ' + rowOf(id).label + '.', 'no'); Q.miss = 1; }
+  }
+  Q = { row: answer, cell: function (x, el) { answer(x.row, el); } };
+}
+
+// 2 · Find the group — tap every member, then Check
+var GROUPS = [
+  { t: 'all the <b>vowels</b> — स्वराः = <span class="dv">अच्</span>', f: function (c) { return c.vowel; } },
+  { t: 'the <b>simple vowels</b> — <span class="dv">अक्</span>', f: function (c) { return c.kind === 'simple vowel'; } },
+  { t: 'the <b>diphthongs</b> — <span class="dv">एच्</span>', f: function (c) { return c.kind === 'diphthong'; } },
+  { t: 'the <b>semivowels</b> — अन्तःस्थाः = <span class="dv">यण्</span>', f: function (c) { return c.kind === 'semivowel'; } },
+  { t: 'the <b>nasals</b> — <span class="dv">ञम्</span>', f: function (c) { return c.kind === 'nasal'; } },
+  { t: 'the <b>sibilants</b> श ष स — <span class="dv">शर्</span>', f: function (c) { return c.kind === 'sibilant'; } },
+  { t: 'the <b>ūṣman</b> sounds — <span class="dv">शल्</span> (श ष स ह; tap ह wherever it sits)', f: function (c) { return c.kind === 'sibilant' || c.snd === 'ह'; } },
+  { t: 'every place <b>ह</b> appears', f: function (c) { return c.snd === 'ह'; } },
+  { t: 'the <b>stops</b> — स्पर्शाः, <span class="dv">कादयो मावसानाः</span> (क to म, nasals included)', f: function (c) { return !!c.cls; } },
+  { t: 'the <b>hard</b> consonants — <span class="dv">खर्</span>', f: function (c) { return !c.vowel && !c.soft; } },
+  { t: 'the <b>soft</b> consonants — <span class="dv">हश्</span> (ह is soft wherever it sits)', f: function (c) { return !c.vowel && c.soft; } },
+  { t: 'the <b>aspirated</b> consonants — महाप्राणाः (2nd + 4th of each class, and <span class="dv">शल्</span>; tap ह wherever it sits)', f: function (c) { return !c.vowel && c.asp; } },
+  { t: 'the <b>unaspirated</b> consonants — अल्पप्राणाः (1st, 3rd, 5th of each class, and <span class="dv">यण्</span>)', f: function (c) { return !c.vowel && !c.asp; } },
+  { t: '<b>Class 1</b> — first of each varga, <span class="dv">चय्</span>', f: function (c) { return c.cls === 1; } },
+  { t: '<b>Class 2</b> — second of each varga', f: function (c) { return c.cls === 2; } },
+  { t: '<b>Class 3</b> — third of each varga, <span class="dv">जश्</span>', f: function (c) { return c.cls === 3; } },
+  { t: '<b>Class 4</b> — fourth of each varga, <span class="dv">झष्</span>', f: function (c) { return c.cls === 4; } },
+  { t: 'everything said at the <b>throat</b> — <span class="dv">अकुहविसर्जनीयानां कण्ठः</span> (tap ह wherever it sits)', f: function (c) { return c.pl === 'k'; } },
+  { t: 'everything said at the <b>palate</b> — <span class="dv">इचुयशानां तालु</span>', f: function (c) { return c.pl === 't'; } },
+  { t: 'everything said at the <b>roof (retroflex)</b> — <span class="dv">ऋटुरषाणां मूर्धा</span>', f: function (c) { return c.pl === 'm'; } },
+  { t: 'everything said at the <b>teeth</b> — <span class="dv">ऌतुलसानां दन्ताः</span>', f: function (c) { return c.pl === 'd'; } },
+  { t: 'everything said at the <b>lips</b> — <span class="dv">उपूपध्मानीयानामोष्ठौ</span> (simple vowels and consonants)', f: function (c) { return c.pl === 'o'; } },
+  { t: 'all <b>14 it-letters</b>', f: function (c) { return c.it; }, its: 1 }
+];
+function qFind() {
+  var g = pick(GROUPS), want = SEQ.filter(function (c) { return g.its ? c.it : (!c.it && g.f(c)); });
+  $('prompt').innerHTML = 'Tap ' + g.t + ', then <b>Check</b>.';
+  $('extra').innerHTML = '<button class="btn" id="chk">Check</button> <button class="btn sec" id="skip">Show me</button>';
+  var sel = {};
+  Q = { cell: function (c, el) { if (Q.done) return; sel[c.i] = !sel[c.i]; el.classList.toggle('sel', !!sel[c.i]); } };
+  function reveal(scoreIt) {
+    Q.done = 1;
+    var missed = 0, extra = 0;
+    SEQ.forEach(function (c) {
+      var w = want.indexOf(c) >= 0, s = !!sel[c.i], el = cellEl[c.i]; el.classList.remove('sel');
+      if (w) el.classList.add('revealed');
+      if (w && s) el.classList.add('good'); else if (w) { el.classList.add('miss'); missed++; } else if (s) { el.classList.add('extra'); extra++; }
+    });
+    var ok = !missed && !extra;
+    if (scoreIt) score(ok);
+    say((ok ? '✓ All ' + want.length + ' — ' : (scoreIt ? '✗ ' : '') + (missed ? missed + ' missed (red ring)' : '') + (missed && extra ? ', ' : '') + (extra ? extra + ' extra' : '') + (missed || extra ? ' — ' : '')) +
+      '<span class="dv">' + (g.its ? want.map(function (c) { return c.ch; }).join(' ') : sndList(want.filter(function (c, k, a) { return a.findIndex(function (z) { return z.ch === c.ch; }) === k; }))) + '</span>' + nextBtn(), ok ? 'ok' : 'no');
+    $('extra').innerHTML = ''; bindNext();
+  }
+  $('chk').onclick = function () { reveal(true); };
+  $('skip').onclick = function () { reveal(false); };
+}
+
+// 3 · Sound facts — kind, soft/hard, aspiration, class, place
+var KLABEL = { 'simple vowel': 'simple vowel', 'diphthong': 'diphthong', 'semivowel': 'semivowel (अन्तःस्था, यण्)', 'nasal': 'nasal stop (Class 5, ञम्)', 'stop': 'oral stop (classes 1–4)', 'sibilant': 'ūṣman (श ष स ह — शल्)', 'ha': 'ūṣman (श ष स ह — शल्)' };
+function qFacts() {
+  var kinds = ['kind', 'kind', 'soft', 'asp', 'cls', 'place', 'place'], k = pick(kinds), c, opts, ans, why = '';
+  if (k === 'kind') { c = pick(SOUNDS); opts = []; Object.keys(KLABEL).forEach(function (x) { if (opts.indexOf(KLABEL[x]) < 0) opts.push(KLABEL[x]); }); ans = KLABEL[c.kind]; }
+  else if (k === 'soft') { c = pick(CONS); opts = ['soft (घोष, हश्)', 'hard (अघोष, खर्)']; ans = opts[c.soft ? 0 : 1]; if (c.snd === 'ह') why = 'ह is soft — even the second ह, in the hard band: it is taught again only so that pratyāhāras like झल् include it.'; }
+  else if (k === 'asp') { c = pick(CONS); opts = ['aspirated (महाप्राण)', 'unaspirated (अल्पप्राण)']; ans = opts[c.asp ? 0 : 1]; why = c.asp ? (c.cls ? 'the ' + (c.cls === 2 ? '2nd' : '4th') + ' of its varga' : 'शल् are aspirated') : (c.cls ? 'the ' + ['', '1st', '', '3rd', '', '5th'][c.cls] + ' of its varga' : 'यण् are unaspirated'); }
+  else if (k === 'cls') { c = pick(SOUNDS.filter(function (x) { return x.cls; })); opts = ['Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5 (nasal)']; ans = opts[c.cls - 1]; }
+  else { c = pick(SOUNDS); opts = Object.keys(PLACE).map(function (x) { return PLACE[x]; }); ans = PLACE[c.pl]; if (c.kind === 'nasal') why = 'and the nose as well — ञमङणनानां नासिका च'; }
+  var q = { kind: 'What kind of sound is', soft: 'Soft or hard:', asp: 'Aspirated or not:', cls: 'Which class is', place: 'Where is it said —' }[k];
+  $('prompt').innerHTML = q + ' <b class="dv big">' + c.ch + '</b> ?';
+  cellEl[c.i].classList.add('ask');
+  $('extra').innerHTML = '<div class="opts">' + opts.map(function (o) { return '<button class="opt">' + o + '</button>'; }).join('') + '</div>';
+  Q = { done: 0 };
+  $('extra').querySelectorAll('.opt').forEach(function (b) {
+    b.onclick = function () {
+      if (Q.done) return;
+      if (b.textContent === ans) { Q.done = 1; b.classList.add('ok'); say('✓ ' + (why ? '<span class="dv">' + why + '</span>' : '') + nextBtn(), 'ok'); score(!Q.miss); bindNext(); }
+      else { b.classList.add('no'); if (!Q.miss) { Q.miss = 1; } say('Not quite — try again.', 'no'); }
+    };
+  });
+}
+
+// 4 · It-letters — tap all 14 in order
+function qIts() {
+  $('prompt').innerHTML = 'Tap the <b>14 it-letters in order</b>, from the first sūtra to the last. <span class="x">(Tip: tick “hide it-letter colour” to test yourself.)</span>';
+  var k = 0, miss = 0;
+  Q = { cell: function (c, el) {
+    if (Q.done) return;
+    if (c.i === ITS[k].i) {
+      el.classList.add('walked'); el.insertAdjacentHTML('beforeend', '<span class="n">' + (k + 1) + '</span>'); k++;
+      say('<span class="dv">' + ITS.slice(0, k).map(function (x) { return x.ch; }).join(' ') + '</span>', '');
+      if (k === ITS.length) { Q.done = 1; score(!miss); say('✓ All 14' + (miss ? ' (' + miss + ' slip' + (miss > 1 ? 's' : '') + ')' : '') + ': <span class="dv">' + ITS.map(function (x) { return x.ch; }).join(' ') + '</span>' + nextBtn('Again'), miss ? 'no' : 'ok'); bindNext(); }
+    } else { flash(el); miss++; say(c.it ? 'That is an it-letter, but not the next one.' : 'That is a sound, not an it-letter.', 'no'); }
+  } };
+}
+
+// 5 · Walk — locate the row, walk the sounds (skipping it-letters), stop at the it-letter
+function makeWalk() {
+  var src = $('wsrc') ? $('wsrc').value : (ST.wsrc || 'real');
+  if (src === 'real' && PRAT.length) { var p = pick(PRAT); return { s: p.s, e: p.e, p: p }; }
+  for (;;) {   // any start sound + any later it-letter whose name is unambiguous
+    var s = pick(SOUNDS).i; if (SEQ[s].row === 'sb' && SEQ[s].snd === 'ह') continue;
+    var later = ITS.filter(function (x) { return x.i > s; }); if (!later.length) continue;
+    var e = pick(later).i;
+    if (ITS.some(function (x) { return x.i > s && x.i < e && x.ch === SEQ[e].ch; })) continue;   // a nearer ण् of the same name
+    if (walkList(s, e).length < 2) continue;
+    var real = PRAT.filter(function (p) { return p.s === s && p.e === e; })[0];
+    return { s: s, e: e, p: real };
+  }
+}
+function whichIt(w) {   // "the second ण्" when the name's it-letter occurs twice after the start
+  var same = ITS.filter(function (x) { return x.ch === SEQ[w.e].ch && x.i > w.s; });
+  if (same.length < 2) return '';
+  return ' — with the <b>' + (same[0].i === w.e ? 'first' : 'second') + ' <span class="dv">' + SEQ[w.e].ch + '</span></b> after it';
+}
+function qWalk() {
+  var w = makeWalk(), list = walkList(w.s, w.e), start = SEQ[w.s], name = nameOf(w.s, w.e), phase = 'row', k = 0, miss = 0;
+  $('prompt').innerHTML = 'Walk <b class="dv big">' + name + '</b>' + whichIt(w) + (w.p ? ' <span class="x">(used in ' + (w.p.src ? w.p.src + ' ' : '') + w.p.no + ' <span class="dv">' + w.p.su + '</span>)</span>' : ' <span class="x">(practice walk — not a pratyāhāra Pāṇini uses)</span>');
+  $('extra').innerHTML = '<div class="ctl"><label>Walk: <select id="wsrc"><option value="real">pratyāhāras of the sūtras</option><option value="any">any letter → any it-letter</option></select></label></div><div id="step" style="margin-top:6px"></div><div class="trail" id="trail"></div>';
+  $('wsrc').value = ST.wsrc || 'real';
+  $('wsrc').onchange = function () { save('wsrc', this.value); next(); };
+  function step(t) { $('step').innerHTML = t; }
+  step('<b>Step 1.</b> Which row is <b class="dv">' + start.snd + '</b> in? Tap the row (name or any cell).');
+  function trail() { $('trail').innerHTML = '<span class="dv">' + list.slice(0, k).map(function (c) { return c.snd; }).join(' ') + '</span>' + (phase === 'end' ? ' <span class="x">→ ?</span>' : ''); }
+  function slip(el, t) { flash(el); miss++; say(t, 'no'); }
+  function rowPick(id, el) {
+    if (id === start.row) {
+      labelEl[id].classList.add('good'); phase = 'walk'; say('');
+      step('<b>Step 2.</b> Tap each sound in order, starting with <b class="dv">' + start.snd + '</b>. Skip the it-letters.');
+    } else slip(el, 'Not that row — <span class="dv">' + start.snd + '</span> is in ' + rowOf(start.row).label + '.');
+  }
+  Q = {
+    row: function (id, el) { if (phase === 'row') rowPick(id, el); },
+    cell: function (c, el) {
+      if (phase === 'row') return rowPick(c.row, el);
+      if (phase === 'walk') {
+        if (c.i === list[k].i) {
+          el.classList.add('walked'); k++; trail(); say('');
+          if (k === list.length) { phase = 'end'; trail(); step('<b>Step 3.</b> Now tap the it-letter where <b class="dv">' + name + '</b> stops.'); }
+        } else if (c.it) slip(el, 'Skip the it-letters — <span class="dv">' + c.ch + '</span> only marks the end of a sūtra.');
+        else if (k && c.i < list[k - 1].i) slip(el, 'Already behind you — keep walking forward.');
+        else slip(el, 'Not the next sound.' + (c.snd === list[k].snd ? ' Same letter, wrong place — look just after the last one you tapped.' : ''));
+        return;
+      }
+      if (phase === 'end') {
+        if (c.i === w.e) {
+          phase = 'done'; el.classList.add('good'); score(!miss);
+          say((miss ? '✓ Done, with ' + miss + ' slip' + (miss > 1 ? 's' : '') : '✓ Clean walk') + ': <b class="dv">' + name + '</b> = <span class="dv">' + sndList(list) + '</span> (' + list.length + ' sounds)' + nextBtn(), miss ? 'no' : 'ok'); bindNext();
+          step('');
+        } else if (c.it && c.ch === SEQ[w.e].ch) slip(el, 'Right letter, wrong one — the walk stops at the first <span class="dv">' + c.ch + '</span> it reaches.');
+        else if (c.it) slip(el, 'Not this it-letter — <b class="dv">' + name + '</b> ends in <span class="dv">' + SEQ[w.e].ch + '</span>.');
+        else slip(el, 'The walk is over — now find the closing it-letter.');
+      }
+    }
+  };
+}
+
+// 6 · Name it — which pratyāhāra is this set of sounds?
+function qName() {
+  var p = pick(PRAT), list = walkList(p.s, p.e), names = [];
+  PRAT.forEach(function (x) { if (names.indexOf(x.n) < 0) names.push(x.n); });
+  var wrong = shuffle(names.filter(function (n) { return n !== p.n; })).slice(0, 3), opts = shuffle(wrong.concat(p.n));
+  $('prompt').innerHTML = 'Which pratyāhāra is <span class="dv big">' + sndList(list) + '</span> ?';
+  $('extra').innerHTML = '<div class="opts">' + opts.map(function (o) { return '<button class="opt dv" style="font-size:19px">' + o + '</button>'; }).join('') + '</div>';
+  Q = { done: 0 };
+  $('extra').querySelectorAll('.opt').forEach(function (b) {
+    b.onclick = function () {
+      if (Q.done) return;
+      if (b.textContent === p.n) {
+        Q.done = 1; b.classList.add('ok'); list.forEach(function (c) { cellEl[c.i].classList.add('walked'); }); cellEl[p.e].classList.add('good');
+        say('✓ <b class="dv">' + p.n + '</b> — used in ' + (p.src ? p.src + ' ' : '') + p.no + ' <span class="dv">' + p.su + '</span>' + nextBtn(), 'ok'); score(!Q.miss); bindNext();
+      } else { b.classList.add('no'); Q.miss = 1; say('No — walk it on the grid: where does it start, where does it stop?', 'no'); }
+    };
+  });
+}
+
+buildGrid();
+[['hLabels', 'hide-labels'], ['hIt', 'hide-it'], ['hLetters', 'hide-letters']].forEach(function (a) { if (ST['opt:' + a[0]]) { $(a[0]).checked = true; $('grid').classList.add(a[1]); } });
+if (!MODES.some(function (m) { return m.id === mode; })) mode = 'rows';
+renderTabs(); next();
+})();
+</script>
+</body>
+</html>

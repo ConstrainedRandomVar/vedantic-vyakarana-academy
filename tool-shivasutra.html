@@ -111,7 +111,7 @@ details.about summary{cursor:pointer;color:var(--ink)}
 
 <details class="about"><summary>About this grid and the answer key</summary>
 <p>The 14 Śiva-sūtras (<span class="dv">अइउण् । ऋऌक् । एओङ् । ऐऔच् । हयवरट् । लण् । ञमङणनम् । झभञ् । घढधष् । जबगडदश् । खफछठथचटतव् । कपय् । शषसर् । हल्</span>) are laid out by sound class: each row is one class, the sūtras run top to bottom in order, and only sūtra 11 is split over two rows (Class 2, then Class 1). The <span class="dv">अ</span> of <span class="dv">लँ</span> in sūtra 6 is nasal: that is the it of the pratyāhāra <span class="dv">र</span> (= र्, ल्) of 1.1.51 <span class="dv">उरण् रपरः</span>.</p>
-<p>Sound facts follow the Laghu-siddhānta-kaumudī: places — <span class="dv">अकुहविसर्जनीयानां कण्ठः। इचुयशानां तालु। ऋटुरषाणां मूर्धा। ऌतुलसानां दन्ताः। उपूपध्मानीयानामोष्ठौ। ञमङणनानां नासिका च। एदैतोः कण्ठतालु। ओदौतोः कण्ठोष्ठम्। वकारस्य दन्तोष्ठम्।</span> Soft / hard and aspiration — <span class="dv">खरो विवाराः श्वासा अघोषाश्च। हशः संवारा नादा घोषाश्च। वर्गाणां प्रथमतृतीयपञ्चमा यणश्चाल्पप्राणाः। वर्गाणां द्वितीयचतुर्थौ शलश्च महाप्राणाः। कादयो मावसानाः स्पर्शाः। यणोऽन्तःस्थाः। शल ऊष्माणः। अचः स्वराः।</span> So "hard" is exactly <span class="dv">खर्</span> and "soft" is <span class="dv">हश्</span> (ह is soft wherever it sits); "Class 5" are the nasals <span class="dv">ञम्</span>.</p>
+<p>Sound facts follow the Laghu-siddhānta-kaumudī: places — <span class="dv">अकुहविसर्जनीयानां कण्ठः। इचुयशानां तालु। ऋटुरषाणां मूर्धा। ऌतुलसानां दन्ताः। उपूपध्मानीयानामोष्ठौ। ञमङणनानां नासिका च। एदैतोः कण्ठतालु। ओदौतोः कण्ठोष्ठम्। वकारस्य दन्तोष्ठम्।</span> Soft / hard and aspiration — <span class="dv">खरो विवाराः श्वासा अघोषाश्च। हशः संवारा नादा घोषाश्च। वर्गाणां प्रथमतृतीयपञ्चमा यणश्चाल्पप्राणाः। वर्गाणां द्वितीयचतुर्थौ शलश्च महाप्राणाः। कादयो मावसानाः स्पर्शाः। यणोऽन्तःस्थाः। शल ऊष्माणः। अचः स्वराः।</span> So "hard" is exactly <span class="dv">खर्</span> and "soft" is <span class="dv">हश्</span> (ह is soft wherever it sits); "Class 5" are the nasals <span class="dv">ञम्</span>. Pāṇini never says "hard" or "soft": his sūtras name these sets — <span class="dv">खरि च</span> 8.4.55, <span class="dv">हशि च</span> 6.1.114 (and parts of them: <span class="dv">झश्</span>, the 3rd and 4th of each class, in <span class="dv">झलां जश् झशि</span> 8.4.53) — and <span class="dv">स्थानेऽन्तरतमः</span> 1.1.50 picks, from the set a sūtra prescribes, the substitute nearest to the original: by place, meaning, quality or length (Kāśikā: <span class="dv">स्थानार्थगुणप्रमाणतः</span>), place first (<span class="dv">स्थानत एवान्तर्यं बलीयो यथा स्यात्</span>). Tabs 7 and 8 drill these on the Kāśikā's own examples.</p>
 <p>The pratyāhāras offered are the 43 of the ashtadhyayi.com list that are made from the Śiva-sūtras — 41 used in Pāṇini’s sūtras, plus <span class="dv">ञम्</span> (used in an uṇādi-sūtra) and <span class="dv">चय्</span> (used in a vārttika on 8.4.48) — each shown with a sūtra that uses it; the walk for each one is checked against that list's letters. <span class="dv">अण्</span> is used with the first <span class="dv">ण्</span> (e.g. 6.3.111) and, in 1.1.69, with the second; <span class="dv">इण्</span> always reaches the second.</p>
 </details>
 </div>
@@ -227,7 +227,9 @@ var MODES = [
   { id: 'facts', label: '3 · Sound facts' },
   { id: 'its', label: '4 · It-letters' },
   { id: 'walk', label: '5 · Walk a pratyāhāra' },
-  { id: 'name', label: '6 · Name it' }
+  { id: 'name', label: '6 · Name it' },
+  { id: 'sh', label: '7 · Soft or hard' },
+  { id: 'ant', label: '8 · स्थानेऽन्तरतमः' }
 ];
 var mode = ST.mode || 'rows', Q = null;
 function renderTabs() {
@@ -244,7 +246,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && $('
 
 function next() {
   clearMarks(); say(''); $('extra').innerHTML = '';
-  ({ rows: qRows, find: qFind, facts: qFacts, its: qIts, walk: qWalk, name: qName })[mode]();
+  ({ rows: qRows, find: qFind, facts: qFacts, its: qIts, walk: qWalk, name: qName, sh: qSoft, ant: qAnt })[mode]();
 }
 function onCell(c, el) { if (Q && Q.cell) Q.cell(c, el); }
 function onRow(id, el) { if (Q && Q.row) Q.row(id, el); }
@@ -442,6 +444,109 @@ function qName() {
       } else { b.classList.add('no'); Q.miss = 1; say('No — walk it on the grid: where does it start, where does it stop?', 'no'); }
     };
   });
+}
+
+
+// shared: a multiple-choice question in the panel (one score per question; a wrong pick only marks)
+function mcq(prompt, opts, right, why, onRight) {
+  $('prompt').innerHTML = prompt;
+  $('extra').innerHTML = '<div class="opts">' + opts.map(function (o) { return '<button class="opt">' + o + '</button>'; }).join('') + '</div>';
+  Q = { done: 0 };
+  $('extra').querySelectorAll('.opt').forEach(function (b, i) {
+    b.onclick = function () {
+      if (Q.done || b.classList.contains('no')) return;
+      if (opts[i] === right) { Q.done = 1; b.classList.add('ok'); score(!Q.miss); say('✓ ' + why + nextBtn(), 'ok'); if (onRight) onRight(); bindNext(); }
+      else { b.classList.add('no'); Q.miss = 1; say('Not quite — try again.', 'no'); }
+    };
+  });
+}
+function dv(t) { return '<span class="dv">' + t + '</span>'; }
+
+// 7 · Soft or hard — the sets as Pāṇini names them (LSK: खरो विवाराः श्वासा अघोषाश्च। हशः संवारा नादा घोषाश्च।) and the sūtras that use them
+var SUTRA4 = { '8.4.55': '8.4.55 खरि च', '8.4.53': '8.4.53 झलां जश् झशि', '8.2.39': '8.2.39 झलां जशोऽन्ते', '6.1.114': '6.1.114 हशि च' };
+var SA = [   // the Kāśikā's own examples under each sūtra
+  { ctx: 'भेद् + ता', f: 'द्', a: '8.4.55', res: 'भेत्ता', why: 'the next sound त is in खर् (hard), so the झल् द् becomes the चर् of its own place: त्' },
+  { ctx: 'युयुध् + सते', f: 'ध्', a: '8.4.55', res: 'युयुत्सते', why: 'स is in खर्, so ध् becomes त्' },
+  { ctx: 'आ + रिभ् + सते', f: 'भ्', a: '8.4.55', res: 'आरिप्सते', why: 'स is in खर्, so भ् becomes प् (रभ् → रिभ् by 7.4.54 सनि मीमाघुरभलभशकपतपदामच इस्)' },
+  { ctx: 'दद् + तः', f: 'द्', a: '8.4.55', res: 'दत्तः', why: 'त is in खर् — and not in झश् (Kāśikā on 8.4.53: झशीति किम्? दत्तः) — so द् becomes त्' },
+  { ctx: 'लभ् + धा', f: 'भ्', a: '8.4.53', res: 'लब्धा', why: 'ध (made from त by 8.2.40 झषस्तथोर्धोऽधः) is in झश् — the 3rd and 4th of each class — so the झल् भ् becomes the जश् of its own place: ब्' },
+  { ctx: 'बोध् + धा', f: 'ध्', a: '8.4.53', res: 'बोद्धा', why: 'ध (from त, 8.2.40) is in झश्, so ध् becomes द्' },
+  { ctx: 'वाक् + अत्र', f: 'क्', a: '8.2.39', res: 'वागत्र', why: 'क् (from वाच् by 8.2.30) ends a word (pada), so the झल् becomes the जश् of its place: ग्' },
+  { ctx: 'अग्निचित् + अत्र', f: 'त्', a: '8.2.39', res: 'अग्निचिदत्र', why: 'word-final त् becomes द्' },
+  { ctx: 'त्रिष्टुभ् + अत्र', f: 'भ्', a: '8.2.39', res: 'त्रिष्टुबत्र', why: 'word-final भ् becomes ब्' },
+  { ctx: 'पुरुष + रु + याति (पुरुषः)', f: 'रु', a: '6.1.114', res: 'पुरुषो याति', why: 'य is in हश् (soft) and रु follows a short अ (अतः, from 6.1.113): रु becomes उ, and अ + उ gives ओ (6.1.87 आद्गुणः)' },
+  { ctx: 'पुरुष + रु + हसति (पुरुषः)', f: 'रु', a: '6.1.114', res: 'पुरुषो हसति', why: 'ह is in हश् — soft, even though it also stands in the hard band of the grid' },
+  { ctx: 'पुरुष + रु + ददाति (पुरुषः)', f: 'रु', a: '6.1.114', res: 'पुरुषो ददाति', why: 'द is in हश्' }
+];
+function qSoft() {
+  var k = pick(['letter', 'letter', 'letter', 'name', 'sutra', 'sutra']);
+  if (k === 'letter') {
+    var pool = CONS.concat(SEQ.filter(function (c) { return c.snd === 'ह'; })), c = pick(pool);   // the two ह-s weighted up
+    cellEl[c.i].classList.add('ask');
+    var S = 'soft — in हश्', H = 'hard — in खर्';
+    return mcq('Soft or hard: <b class="dv big">' + c.ch + '</b> ?', [S, H], c.soft ? S : H,
+      c.snd === 'ह' && c.row === 'sb' ? 'ह is soft (in हश्) even here in the hard band; it is taught again in हल् only so that pratyāhāras like झल् include it.' : (c.soft ? 'soft (घोष) — in हश्' : 'hard (अघोष) — in खर्'),
+      function () { SEQ.forEach(function (x) { if (!x.it && !x.vowel && x.soft === c.soft) cellEl[x.i].classList.add('revealed', 'walked'); }); });
+  }
+  if (k === 'name') {
+    var hard = Math.random() < .5, opts = shuffle(['खर्', 'हश्', 'झल्', 'झश्', 'चर्', 'जश्']).map(function (x) { return '<span class="dv" style="font-size:19px">' + x + '</span>'; });
+    return mcq('Pāṇini’s name for <b>all the ' + (hard ? 'hard' : 'soft') + ' consonants</b>?', opts, '<span class="dv" style="font-size:19px">' + (hard ? 'खर्' : 'हश्') + '</span>',
+      dv(hard ? 'खर्' : 'हश्') + ' — LSK: ' + dv(hard ? 'खरो विवाराः श्वासा अघोषाश्च' : 'हशः संवारा नादा घोषाश्च') + '. (' + dv('झल्') + ' = consonants other than nasals and semivowels; ' + dv('झश्') + ' = the 3rd and 4th of each class; ' + dv('चर्') + ' = the 1st of each class and श ष स; ' + dv('जश्') + ' = the 3rd of each class.)',
+      function () { SEQ.forEach(function (x) { if (!x.it && !x.vowel && x.soft === !hard) cellEl[x.i].classList.add('walked'); }); });
+  }
+  var q = pick(SA), opts2 = shuffle(Object.keys(SUTRA4).map(function (n) { return dv(SUTRA4[n]); }));
+  mcq('<span class="dv big">' + q.ctx + '</span> — which sūtra changes <b class="dv">' + q.f + '</b> here?', opts2, dv(SUTRA4[q.a]), dv(SUTRA4[q.a]) + ': ' + q.why.replace(/([ऀ-ॿ][ऀ-ॿ्]*)/g, '<span class="dv">$1</span>') + ' → <b class="dv">' + q.res + '</b>.');
+}
+
+// 8 · स्थानेऽन्तरतमः (1.1.50) — the nearest substitute, by place, meaning, quality or length (Kāśikā: स्थानार्थगुणप्रमाणतः)
+var GROUND = { 'स्थान': 'place', 'गुण': 'quality — the effort: contact, voice, breath (BM: गुणशब्देन प्रयत्नः)', 'प्रमाण': 'length', 'अर्थ': 'meaning' };
+var GOPTS = ['स्थान — place', 'गुण — quality', 'प्रमाण — length', 'अर्थ — meaning'];
+var KA = [   // the Kāśikā's examples (on 1.1.50 and on the sūtras named)
+  { q: 'दण्ड + अग्रम्', r: '6.1.101 अकः सवर्णे दीर्घः makes the two अ-s one long vowel. Which?', o: ['आ', 'ई', 'ऊ', 'ॠ'], a: 'आ', g: 'स्थान', why: 'Kāśikā on 1.1.50: द्वयोरकारयोः कण्ठ्य एव दीर्घ आकारो भवति — दण्डाग्रम्' },
+  { q: 'दधि + इन्द्रः', r: '6.1.101 makes one long vowel. Which?', o: ['आ', 'ई', 'ऊ', 'ॠ'], a: 'ई', g: 'स्थान', why: 'the long vowel of the same place, the palate — दधीन्द्रः (Kāśikā on 6.1.101)' },
+  { q: 'मधु + उदके', r: '6.1.101 makes one long vowel. Which?', o: ['आ', 'ई', 'ऊ', 'ॠ'], a: 'ऊ', g: 'स्थान', why: 'the long vowel of the same place, the lips — मधूदके (Kāśikā on 6.1.101)' },
+  { q: 'दधि + अत्र', r: '6.1.77 इको यणचि: which यण् replaces इ?', o: ['य', 'व', 'र', 'ल'], a: 'य', g: 'स्थान', why: 'इ and य are both said at the palate (इचुयशानां तालु) — दध्यत्र' },
+  { q: 'मधु + अत्र', r: '6.1.77: which यण् replaces उ?', o: ['य', 'व', 'र', 'ल'], a: 'व', g: 'स्थान', why: 'Mahābhāṣya on 1.1.50: इको यणचि। दध्यत्र। मध्वत्र। तालुस्थानस्य तालुस्थानः। ओष्ठस्थानस्य ओष्ठस्थानो यथा स्यादिति — उ is said at the lips, and of the यण् only व uses the lips (LSK: वकारस्य दन्तोष्ठम्)' },
+  { q: 'कर्तृ + अर्थम्', r: '6.1.77: which यण् replaces ऋ?', o: ['य', 'व', 'र', 'ल'], a: 'र', g: 'स्थान', why: 'ऋ and र are both said at the roof (ऋटुरषाणां मूर्धा) — कर्त्रर्थम्' },
+  { q: 'ऌ + आकृतिः', r: '6.1.77: which यण् replaces ऌ?', o: ['य', 'व', 'र', 'ल'], a: 'ल', g: 'स्थान', why: 'ऌ and ल are both said at the teeth (ऌतुलसानां दन्ताः) — लाकृतिः' },
+  { q: 'पच् + घञ् → पाकः', r: '7.3.52 चजोः कु घिण्ण्यतोः: which क-class letter replaces च?', o: ['क', 'ख', 'ग', 'घ', 'ङ'], a: 'क', g: 'गुण', why: 'Kāśikā on 1.1.50: चकारस्याल्पप्राणस्याघोषस्य तादृश एव ककारो भवति — च is unvoiced and unaspirated, and so is क' },
+  { q: 'रञ्ज् + घञ् → रागः', r: '7.3.52: which क-class letter replaces ज?', o: ['क', 'ख', 'ग', 'घ', 'ङ'], a: 'ग', g: 'गुण', why: 'Kāśikā on 1.1.50: जकारस्य घोषवतोऽल्पप्राणस्य तादृश एव गकारः — ज is voiced and unaspirated, and so is ग' },
+  { q: 'चि + ता', r: 'guṇa of इ (7.3.84). The guṇa vowels are अ, ए, ओ. Which?', o: ['अ', 'ए', 'ओ'], a: 'ए', g: 'स्थान', why: 'by length the short अ would be nearest, but place is stronger — Kāśikā on 1.1.50: प्रमाणतोऽकारो गुणः प्राप्तः, तत्र स्थानत आन्तर्यादेकारौकारौ भवतः — चेता' },
+  { q: 'स्तु + ता', r: 'guṇa of उ (7.3.84). Which of अ, ए, ओ?', o: ['अ', 'ए', 'ओ'], a: 'ओ', g: 'स्थान', why: 'place beats length (स्थानत एवान्तर्यं बलीयो यथा स्यात्) — स्तोता' },
+  { q: 'वाग् + हसति', r: '8.4.62 झयो होऽन्यतरस्याम् optionally turns ह into a letter of the क-class. Which?', o: ['क', 'ख', 'ग', 'घ', 'ङ'], a: 'घ', g: 'गुण', why: 'Kāśikā on 1.1.50: breathy like ह (सोष्मणः सोष्माणः) would give the 2nd, voiced like ह (नादवतो नादवन्तः) the 3rd; the nearest (-तम) is both — the 4th: वाग्घसति' },
+  { q: 'अग्निचिद् + हसति', r: 'by 8.4.62 (optionally) ह becomes which त-class letter?', o: ['त', 'थ', 'द', 'ध', 'न'], a: 'ध', g: 'गुण', why: 'the 4th — breathy and voiced, like ह: अग्निचिद्धसति (Kāśikā on 8.4.62)' },
+  { q: 'त्रिष्टुब् + हसति', r: 'by 8.4.62 (optionally) ह becomes which प-class letter?', o: ['प', 'फ', 'ब', 'भ', 'म'], a: 'भ', g: 'गुण', why: 'the 4th — त्रिष्टुब्भसति (Kāśikā on 8.4.62)' },
+  { q: 'अमुष्मै / अमूभ्याम्', r: '8.2.80 puts उ-vowels in अदस्: a short vowel gets उ, a long one ऊ. Which ground of nearness is this?', o: GOPTS, a: 'प्रमाण — length', g: 'प्रमाण', why: 'Kāśikā on 1.1.50: प्रमाणतः — अमुष्मै। अमूभ्याम्। … ह्रस्वस्य ह्रस्वः, दीर्घस्य दीर्घः' }
+];
+function dvAll(t) { return t.replace(/([ऀ-ॿ][ऀ-ॿ्ऽ।]*(?: [ऀ-ॿ][ऀ-ॿ्ऽ।]*)*)/g, '<span class="dv">$1</span>'); }
+var STOPS = SOUNDS.filter(function (c) { return c.cls && c.cls <= 4; });
+function qAnt() {
+  if (Math.random() < .45) {   // car / jaś: tap the substitute on the grid
+    var toCar = Math.random() < .5, set = toCar ? 1 : 3, j8239 = !toCar && Math.random() < .5;
+    var c = pick(STOPS.filter(function (x) { return x.cls !== set && !(j8239 && x.pl === 't'); }));   // no letter that maps to itself; palatals never reach 8.2.39 (8.2.30/36 come first)
+    var tgt = SOUNDS.filter(function (x) { return x.cls === set && x.pl === c.pl; })[0];
+    var sut = toCar ? '8.4.55 ' + dv('खरि च') + ' (before a hard consonant) turns a झल् into a <b class="dv">चर्</b> (च ट त क प श ष स)'
+      : (!j8239 ? '8.4.53 ' + dv('झलां जश् झशि') + ' (before a झश् — a 3rd or 4th of a class)' : '8.2.39 ' + dv('झलां जशोऽन्ते') + ' (at the end of a word)') + ' turns a झल् into a <b class="dv">जश्</b> (ज ब ग ड द)';
+    cellEl[c.i].classList.add('ask');
+    $('prompt').innerHTML = sut + '. Which one replaces <b class="dv big">' + c.ch + '</b>? <span class="x">— tap it on the grid</span>';
+    Q = { cell: function (x, el) {
+      if (Q.done) return;
+      if (x.i === tgt.i) { Q.done = 1; el.classList.add('good'); score(!Q.miss);
+        var sib = toCar ? SOUNDS.filter(function (x) { return x.kind === 'sibilant' && x.pl === c.pl; })[0] : null;
+        say('✓ <b class="dv">' + c.ch + ' → ' + tgt.ch + '</b>: ' + (sib
+          ? 'of the चर्, both ' + dv(tgt.ch) + ' and the sibilant ' + dv(sib.ch) + ' are said at the same place (' + PLACE[c.pl].split(' · ')[0] + '); ' + dv(tgt.ch) + ' is a stop, made with full contact (स्पृष्ट) like ' + dv(c.ch) + ', while ' + dv(sib.ch) + ' is ईषद्विवृत (LSK: ' + dv('तत्र स्पृष्टं प्रयतनं स्पर्शानाम्। … ईषद्विवृतमूष्मणाम्।') + ') — place, then effort (SK: ' + dv('स्थानप्रयत्नाभ्यामन्तरतमे') + ')'
+          : 'of the ' + (toCar ? 'चर्' : 'जश्') + ', only ' + dv(tgt.ch) + ' is said at the same place (' + PLACE[c.pl].split(' · ')[0] + ') — Kāśikā on 1.1.50: ' + dv('स्थानत एवान्तर्यं बलीयो यथा स्यात्')) + ' — 1.1.50 ' + dv('स्थानेऽन्तरतमः') + '.' + nextBtn(), 'ok'); bindNext(); }
+      else { flash(el); Q.miss = 1;
+        say(toCar && x.kind === 'sibilant' ? 'That is a चर्, and ' + (x.pl === c.pl ? 'even of the same place — but a sibilant (ईषद्विवृत); ' + dv(c.ch) + ' is a stop (स्पृष्ट).' : 'a sibilant; look at the place of ' + dv(c.ch) + '.')
+          : x.cls === set ? 'That is a ' + (toCar ? 'चर्' : 'जश्') + ', but not the nearest — look at the place of ' + dv(c.ch) + '.' : 'Not a ' + (toCar ? 'चर् (the 1st of a class, or श ष स)' : 'जश् (the 3rd of a class)') + '.', 'no'); }
+    } };
+    return;
+  }
+  var it = pick(KA);
+  if (Math.random() < .3 && it.g !== 'प्रमाण') {   // which ground decides it?
+    return mcq(dv(it.q) + ' — ' + dv(it.a) + ' is the nearest. On which ground?', GOPTS.map(dvAll), dvAll(GOPTS.filter(function (o) { return o.indexOf(it.g) === 0; })[0]), dvAll(it.why));
+  }
+  mcq('<span class="dv big">' + it.q + '</span> — ' + dvAll(it.r), (it.g === 'प्रमाण' ? it.o : it.o.length > 3 ? shuffle(it.o) : it.o).map(dvAll), dvAll(it.a), dvAll(it.why) + ' <span class="x">(ground: ' + it.g + ' — ' + GROUND[it.g] + ')</span>');
 }
 
 buildGrid();

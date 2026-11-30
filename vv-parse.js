@@ -4,7 +4,7 @@
 // The 🧩 item appears ONLY when the selection covers ≥ 2 padas (a joined printed word counts its पद pieces) of bhāṣya, inside one
 // sentence (never across a daṇḍa — a .bhd span or a plain-text । / ॥). An analysed sentence opens the panel; an un-analysed one shows a
 // disabled "not analysed yet" (trial feedback). Data: parse-<page-base>.json (build_bhasya_parse.js — fidelity-checked against this page).
-// Panel = ONE-SCREEN explanation (clauses in prose order, glosses folded, Sanskrit role tags, meaning — the English line is a running
+// Panel = ONE-SCREEN explanation (clauses AS PRINTED with word groups / governor / न-scope shown in place — 2026-11-30, the machine prose order is retired, glosses folded, Sanskrit role tags, meaning — the English line is a running
 // translation, class vv-anuvada, hidden on the public site) + the step-by-step practice behind "practise". Tapping a word pins the page's
 // own word card (the ONE card, CLAUDE.md #9b). Colours only from the page's named tokens (#9c), so light/dark follow the site theme (#9l).
 (function () {
@@ -66,11 +66,17 @@
     + '#vvp .cl.main{border-color:var(--brand)}#vvp .cl.quotation{border-color:var(--cite)}#vvp .cl.nominal{border-color:var(--sid)}#vvp .cl.relative,#vvp .cl.correlative{border-color:var(--sam)}'
     + '#vvp .tag{font:11px system-ui;color:var(--card,#fff);background:var(--muted);border-radius:4px;padding:0 .35rem;margin-right:.4rem}'
     + '#vvp .cl.main .tag{background:var(--brand)}#vvp .cl.quotation .tag{background:var(--cite)}#vvp .cl.nominal .tag{background:var(--sid)}#vvp .cl.relative .tag,#vvp .cl.correlative .tag{background:var(--sam)}'
-    + '#vvp .xw{display:inline-block;padding:0 .12em;border-radius:4px;cursor:pointer}#vvp .xw.q{color:var(--mula);font-weight:600}#vvp .xw.g{color:var(--import)}#vvp .ordsw{white-space:nowrap}#vvp .ordsw a{cursor:pointer;text-decoration:underline;color:var(--brand)}#vvp .ordsw a.on{text-decoration:none;font-weight:700;color:var(--ink)}#vvp .eqm{color:var(--import);font-weight:700;padding:0 .1em 0 .2em}#vvp .eqof{font-weight:400;font-size:.8em}#vvp .xw.hot{background:var(--tipacc)}'
+    + '#vvp .xw{display:inline-block;padding:0 .12em;border-radius:4px;cursor:pointer}#vvp .xw.q{color:var(--mula);font-weight:600}#vvp .xw.g{color:var(--import)}#vvp .eqm{color:var(--import);font-weight:700;padding:0 .1em 0 .2em}#vvp .eqof{font-weight:400;font-size:.8em}#vvp .xw.hot{background:var(--tipacc)}'
     + '#vvp .rt{font:11px system-ui;color:var(--card,#fff);background:var(--role);border-radius:4px;padding:0 .3rem;vertical-align:super;margin-left:.1em}'
     + '#vvp .slot{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;margin:0 .15em}#vvp .slot .sub{font-size:.75em;color:var(--import);line-height:1.2}'
     + '#vvp .elided{font:13px system-ui;color:var(--sid);border:1px dashed var(--sid);border-radius:4px;padding:0 .3rem;margin-left:.3rem}'
     + '#vvp .en{font:14px/1.5 system-ui,sans-serif;color:var(--muted)}#vvp .prose{line-height:2.5}'
+    // structure in place (2026-11-30): one underline colour per word group, the kriyā in brand bold, hover = group + governor
+    + '#vvp{--grp1:#4f46e5;--grp2:#db2777;--grp3:#65a30d;--grp4:#7c4a1e}'
+    + '@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #vvp{--grp1:#a5b4fc;--grp2:#f9a8d4;--grp3:#bef264;--grp4:#e0b48a}}:root[data-theme=dark] #vvp{--grp1:#a5b4fc;--grp2:#f9a8d4;--grp3:#bef264;--grp4:#e0b48a}'
+    + '#vvp .xw.g1{border-bottom:2px solid var(--grp1)}#vvp .xw.g2{border-bottom:2px solid var(--grp2)}#vvp .xw.g3{border-bottom:2px solid var(--grp3)}#vvp .xw.g4{border-bottom:2px solid var(--grp4)}'
+    + '#vvp .xw.kv{font-weight:700;color:var(--brand)}#vvp .xw.gh{background:var(--tipacc)}#vvp .xw.gv{outline:2px dashed var(--brand);outline-offset:1px}'
+    + '#vvp .gl{font:12px/1.4 system-ui,sans-serif;color:var(--muted);margin:.15rem 0 .4rem}#vvp .gl .xw{cursor:default;padding:0 .2em}'
     + '#vvp .steps{display:flex;gap:.3rem;flex-wrap:wrap;margin:.4rem 0}#vvp .steps button{font:13px system-ui;border:1px solid var(--line);background:none;color:inherit;border-radius:999px;padding:.15rem .7rem;cursor:pointer}'
     + '#vvp .steps button.on{background:var(--brand);color:var(--card,#fff);border-color:var(--brand)}'
     + '#vvp .ask{border:1px solid var(--line);border-radius:8px;padding:.5rem .8rem;margin:.5rem 0}#vvp .qq{font-weight:600;margin-top:.35rem}'
@@ -94,13 +100,13 @@
     panel.querySelector('.rep').addEventListener('click', report);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && panel.classList.contains('open')) close(); });
     // panel word ⇄ page word (shared data-k)
-    panel.addEventListener('mouseover', function (e) { var x = e.target.closest('.xw[data-k]'); hot(x ? x.getAttribute('data-k') : null); });
-    panel.addEventListener('mouseout', function (e) { if (e.target.closest('.xw[data-k]')) hot(null); });
+    panel.addEventListener('mouseover', function (e) { var x = e.target.closest('.xw[data-k]'); hot(x ? x.getAttribute('data-k') : null); structHot(x && x.closest('.prose') ? +x.getAttribute('data-n') : 0); });
+    panel.addEventListener('mouseout', function (e) { if (e.target.closest('.xw[data-k]')) { hot(null); structHot(0); } });
     document.addEventListener('mouseover', function (e) { if (!panel.classList.contains('open')) return; var w = e.target.closest && e.target.closest('.w[data-k]');
       [].forEach.call(panel.querySelectorAll('.xw.hot'), function (x) { x.classList.remove('hot'); });
       if (w && cur && cur.keys.indexOf(w.dataset.k) >= 0) [].forEach.call(panel.querySelectorAll('.xw[data-k="' + w.dataset.k + '"]'), function (x) { x.classList.add('hot'); }); });
     // tap a panel word → pin the page's own card for that word (the ONE card, #9b)
-    panel.addEventListener('click', function (e) { var x = e.target.closest('.xw[data-k]'); if (!x) return; var w = pageWord(x.getAttribute('data-k')); if (!w) return;
+    panel.addEventListener('click', function (e) { var x = e.target.closest('.xw[data-k]'); if (!x) return; if (x.closest('.prose')) structHot(+x.getAttribute('data-n')); var w = pageWord(x.getAttribute('data-k')); if (!w) return;
       var r = w.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 40) w.scrollIntoView({ block: 'center' }); setTimeout(function () { w.click(); }, 60); });
     return panel;
   }
@@ -136,6 +142,7 @@
   function tagOf(t) {
     if (t.role === 'अभिहितकर्ता') return 'क्रिया';
     if (t.refute) return 'निषेधः · “no”';
+    if (t.negTo && tOf(t.negTo)) return 'न → ' + tOf(t.negTo).w;   // what this न negates, when that word is not right after it
     if (t.role === 'उपपदम्') return 'उपपदम्' + (UPA[t.w] ? ' · ' + UPA[t.w] : '');
     if (t.role === 'कर्ता' && verbless(t)) return 'उद्देश्यम्';
     return TAGGED[t.role] ? t.role : '';
@@ -143,36 +150,45 @@
   function bandIdx() { var seen = {}, out = {}, k = 0; S.T.forEach(function (t) { if (!t.gloss) seen[t.band] = (seen[t.band] || 0) + 1; }); Object.keys(seen).forEach(function (b) { if (seen[b] > 1) out[b] = (k++ % 4) + 1; }); return out; }
   function word(t, o) {
     o = o || {}; var lab = o.role ? o.role(t) : '';
-    return '<span class="xw' + (t.quote ? ' q' : '') + (t.gloss ? ' g' : '') + '" data-k="' + esc(t.k) + '">' + esc(t.w) + (lab ? '<span class="rt">' + esc(lab) + '</span>' : '') + '</span>';
+    var cls = (t.quote ? ' q' : '') + (t.gloss ? ' g' : '') + (o.st && t.grp ? ' g' + (((t.grp - 1) % 4) + 1) : '') + (o.st && S.kv && S.kv[t.n] ? ' kv' : '');
+    return '<span class="xw' + cls + '" data-k="' + esc(t.k) + '" data-n="' + t.n + '">' + esc(t.w) + (lab ? '<span class="rt">' + esc(lab) + '</span>' : '') + '</span>';
   }
   function slotHtml(t, o) {
     var gl = S.T.filter(function (x) { return x.gloss && x.slot === t.n; }); if (!gl.length) return word(t, o);
     return '<span class="slot"><span>' + word(t, o) + '</span><span class="sub">= ' + gl.map(function (g) { return esc(g.w); }).join(' = ') + '</span></span>';
   }
   function line(ns, fold, o) { return ns.map(tOf).filter(Boolean).filter(function (t) { return !(fold && t.gloss); }).map(function (t) { return fold ? slotHtml(t, o) : word(t, o); }).join(' '); }
-  function ordMode() { try { return localStorage.getItem('vv_x_parse_order') === 'prose' ? 'prose' : 'print'; } catch (e) { return 'print'; } }   // default AS PRINTED; prose order is opt-in (review 3)
-  function orderOf(c, mode) { return mode === 'print' || !c.prose || !c.prose.length ? c.words.slice().sort(function (a, b) { return a - b; }) : c.prose; }
+  function asPrinted(c) { return c.words.slice().sort(function (a, b) { return a - b; }); }   // always printed order (prose re-ordering retired 2026-11-30)
+  function kvSet(s) { var o = {}; s.clauses.forEach(function (c) { if (c.verb) { o[c.verb] = 1; (c.neg || []).forEach(function (n) { o[n] = 1; }); } }); return o; }
+  // hover / tap a panel word: light its word group and outline the word it depends on (its governor)
+  function structHot(n) {
+    if (!panel) return; [].forEach.call(panel.querySelectorAll('.prose .xw.gh,.prose .xw.gv'), function (x) { x.classList.remove('gh', 'gv'); });
+    var t = n && S && tOf(n); if (!t) return;
+    var mark = function (m, c) { [].forEach.call(panel.querySelectorAll('.bd .prose .xw[data-n="' + m + '"]'), function (x) { x.classList.add(c); }); };
+    if (t.grp) S.T.forEach(function (u) { if (u.grp === t.grp) mark(u.n, 'gh'); }); else mark(t.n, 'gh');
+    if (t.gov > 0) mark(t.gov, 'gv');
+  }
   // glosses inline: «= gloss» only when the word it explains is the word shown right before it (or an earlier gloss of that word);
   // otherwise the chip names the word it glosses — «=(X) gloss» — so «=» never points at the wrong word (review 3)
   function printed(ns) {
     var ts = ns.map(tOf).filter(Boolean);
     return ts.map(function (t, i) {
-      if (!t.gloss) return word(t, { role: tagOf });
+      if (!t.gloss) return word(t, { role: tagOf, st: true });
       var prev = i > 0 ? ts[i - 1] : null, adj = prev && (prev.n === t.slot || prev.n === t.gov || (prev.gloss && prev.slot === t.slot));
       var head = tOf(t.slot) || tOf(t.gov);
-      return '<span class="eqm">=' + (adj || !head ? '' : '<span class="eqof">(' + esc(head.w) + ')</span>') + '</span>' + word(t);
+      return '<span class="eqm">=' + (adj || !head ? '' : '<span class="eqof">(' + esc(head.w) + ')</span>') + '</span>' + word(t, { st: true });
     }).join(' ');
   }
   function clauseBox(c, inner, en) { return '<div class="cl ' + esc(c.type) + '"><span class="tag">' + esc(c.type) + (c.sub ? ' → ' + c.sub : '') + '</span>' + inner + (c.elided.length ? '<span class="elided">+ ' + esc(c.elided.join(', ')) + '</span>' : '') + (en && c.gloss ? '<div class="en vv-anuvada">' + esc(c.gloss) + '</div>' : '') + '</div>'; }
 
   function explain(s) {
     S = s; var bd = panel.querySelector('.bd'), h = '';
-    // ORDER: prose order (printed order + ONE checked move — the kriyā to the end; bhasya_prose.js) or exactly as
-    // printed; the reader picks, remembered (vv_x_parse_order). Glosses always inline, marked «= …», right after the word they explain.
-    var mode = ordMode();
-    h += '<div class="note" style="margin:.1rem 0 .5rem">Each box is one clause, ' + (mode === 'print' ? 'its words exactly as printed' : 'with its kriyā moved to the end (everything else as printed)') + ', with the role of the main words. <span style="color:var(--import)">= …</span> is the commentator’s gloss of the word before it. Tap a word for its card.'
-      + ' <span class="ordsw">Order: <a data-o="print"' + (mode === 'print' ? ' class="on"' : '') + '>as printed</a> · <a data-o="prose"' + (mode === 'prose' ? ' class="on"' : '') + '>prose order (machine-made, may mislead)</a></span></div>';
-    s.clauses.forEach(function (c) { h += clauseBox(c, '<div class="prose">' + printed(orderOf(c, mode)) + '</div>', true); });
+    // ORDER: always exactly as printed (the machine prose order was retired 2026-11-30 after six reviews: every misleading case came from moving
+    // words). Structure is shown in place instead: word groups, the kriyā, «न → X», governor on hover. Glosses inline, marked «= …».
+    S.kv = kvSet(s);
+    h += '<div class="note" style="margin:.1rem 0 .3rem">Each box is one clause, its words exactly as printed, with the role of the main words. <span style="color:var(--import)">= …</span> is the commentator’s gloss of the word before it. Tap a word for its card.</div>'
+      + '<div class="gl"><span class="xw kv">kriyā</span> the verb (with its own न) · <span class="xw g1">same</span> <span class="xw g1">colour</span> = one phrase (describing words with their noun) · point at a word: its phrase lights up and <span class="xw gv">the word it depends on</span> is outlined</div>';
+    s.clauses.forEach(function (c) { h += clauseBox(c, '<div class="prose">' + printed(asPrinted(c)) + '</div>', true); });
     if (s.conj) { var ok = s.conj.opts ? (s.conj.opts.filter(function (o) { return o[1]; })[0] || [''])[0] : '';
       h += '<div class="note" style="margin:.3rem 0">' + esc(s.conj.note || ((s.conj.q || '').replace(/ — .*$/, '') + ' joins ' + ok)) + '</div>'; }
     var vcl = s.clauses.filter(function (c) { return c.verb; });
@@ -187,10 +203,9 @@
     h += '<p class="note" style="margin-top:1rem">Machine analysis (trial), not yet reviewed — use it as a guide. ⚑ tells us where it is wrong.</p>';
     bd.innerHTML = h;
     bd.querySelector('.prac').addEventListener('click', function () { tutorial(s, 1); });
-    [].forEach.call(bd.querySelectorAll('.ordsw a'), function (a) { a.addEventListener('click', function () { try { localStorage.setItem('vv_x_parse_order', a.getAttribute('data-o')); } catch (e) {} explain(s); }); });
   }
 
-  var STEPS = ['1 · पदच्छेदः', '2 · set the glosses aside (=)', '3 · clauses', '4 · find the kriyā', '5 · ask the questions', '6 · prose order + meaning'];
+  var STEPS = ['1 · पदच्छेदः', '2 · set the glosses aside (=)', '3 · clauses', '4 · find the kriyā', '5 · ask the questions', '6 · structure + meaning'];
   function tutorial(s, step) {
     S = s; var bd = panel.querySelector('.bd');
     bd.innerHTML = '<div class="vvp-tut"><a class="back">← back to the explanation</a><div class="steps">' + STEPS.map(function (x, i) { return '<button type="button" data-s="' + (i + 1) + '">' + x + '</button>'; }).join('') + '</div><div class="body"></div></div>';
@@ -204,7 +219,7 @@
     if (step === 2) el.innerHTML = '<div class="lab">each gloss folded under the word it explains</div><div style="line-height:2.6">' + line(all, true) + '</div><p class="note">' + S.T.filter(function (t) { return t.gloss; }).length + ' words are the commentator’s glosses. Read only the top line: that is the skeleton he is explaining.</p>';
     if (step === 3) el.innerHTML = '<div class="lab">the clauses (one kriyā, or one “X is Y”, each)</div>' + S.clauses.map(function (c) { return clauseBox(c, line(c.words, true), false); }).join('');
     if (step === 4 || step === 5) { el.innerHTML = ask(step === 4); }
-    if (step === 6) el.innerHTML = '<div class="lab">prose order and meaning</div>' + S.clauses.map(function (c) { return clauseBox(c, '<div class="prose">' + printed(orderOf(c, 'prose')) + '</div>', true); }).join('');
+    if (step === 6) { S.kv = kvSet(S); el.innerHTML = '<div class="lab">structure and meaning — words as printed; one colour = one phrase; point at a word to see what it depends on</div>' + S.clauses.map(function (c) { return clauseBox(c, '<div class="prose">' + printed(asPrinted(c)) + '</div>', true); }).join(''); }
     [].forEach.call(panel.querySelectorAll('.vvp-tut .steps button'), function (b) { b.classList.toggle('on', +b.getAttribute('data-s') === step); });
   }
   function ask(verbOnly) {

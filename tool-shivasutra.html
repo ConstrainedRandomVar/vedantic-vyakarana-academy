@@ -287,11 +287,11 @@ var GROUPS = [
   { t: 'the <b>semivowels</b> — अन्तःस्थाः = <span class="dv">यण्</span>', f: function (c) { return c.kind === 'semivowel'; } },
   { t: 'the <b>nasals</b> — <span class="dv">ञम्</span>', f: function (c) { return c.kind === 'nasal'; } },
   { t: 'the <b>sibilants</b> श ष स — <span class="dv">शर्</span>', f: function (c) { return c.kind === 'sibilant'; } },
-  { t: 'the <b>ūṣman</b> sounds — <span class="dv">शल्</span> (श ष स ह; tap ह wherever it sits)', f: function (c) { return c.kind === 'sibilant' || c.snd === 'ह'; } },
+  { t: 'the <b>ūṣman</b> sounds — <span class="dv">शल्</span> (श ष स ह)', f: function (c) { return c.kind === 'sibilant' || c.snd === 'ह'; } },
   { t: 'every place <b>ह</b> appears', f: function (c) { return c.snd === 'ह'; } },
   { t: 'the <b>stops</b> — स्पर्शाः, <span class="dv">कादयो मावसानाः</span> (क to म, nasals included)', f: function (c) { return !!c.cls; } },
   { t: 'the <b>hard</b> consonants — <span class="dv">खर्</span>', f: function (c) { return !c.vowel && !c.soft; } },
-  { t: 'the <b>soft</b> consonants — <span class="dv">हश्</span> (ह is soft wherever it sits)', f: function (c) { return !c.vowel && c.soft; } },
+  { t: 'the <b>soft</b> consonants — <span class="dv">हश्</span>', f: function (c) { return !c.vowel && c.soft; } },
   { t: 'the <b>aspirated</b> consonants — महाप्राणाः (2nd + 4th of each class, and <span class="dv">शल्</span>; tap ह wherever it sits)', f: function (c) { return !c.vowel && c.asp; } },
   { t: 'the <b>unaspirated</b> consonants — अल्पप्राणाः (1st, 3rd, 5th of each class, and <span class="dv">यण्</span>)', f: function (c) { return !c.vowel && !c.asp; } },
   { t: '<b>Class 1</b> — first of each varga, <span class="dv">चय्</span>', f: function (c) { return c.cls === 1; } },
@@ -320,6 +320,11 @@ function pratNote(ps) {
 }
 function qFind() {
   var g = pick(GROUPS), want = SEQ.filter(function (c) { return g.its ? c.it : (!c.it && g.f(c)); });
+  // a group named by a pratyāhāra is exactly its walk — from its first letter up to its it-letter. A copy of the same sound outside the walk
+  // (the other ह) is outside the pratyāhāra, so tapping it is wrong (Harsha 2026-12-01: "when you mention a pratyāhāra, it has to stop at the it letter").
+  // हश् reaches only the ह of हयवरट्; शल् only the ह of हल्.
+  var prat = g.its ? [] : pratFor(want), outside = [];
+  if (prat.length) { var walk = walkList(prat[0].s, prat[0].e); outside = want.filter(function (c) { return walk.indexOf(c) < 0; }); want = walk; }
   $('prompt').innerHTML = 'Tap ' + g.t + ', then <b>Check</b>.';
   $('extra').innerHTML = '<button class="btn" id="chk">Check</button> <button class="btn sec" id="skip">Show me</button>';
   var sel = {};
@@ -335,7 +340,7 @@ function qFind() {
     var ok = !missed && !extra;
     if (scoreIt) score(ok);
     say((ok ? '✓ All ' + want.length + ' — ' : (scoreIt ? '✗ ' : '') + (missed ? missed + ' missed (red ring)' : '') + (missed && extra ? ', ' : '') + (extra ? extra + ' extra' : '') + (missed || extra ? ' — ' : '')) +
-      '<span class="dv">' + (g.its ? want.map(function (c) { return c.ch; }).join(' ') : sndList(want.filter(function (c, k, a) { return a.findIndex(function (z) { return z.ch === c.ch; }) === k; }))) + '</span>' + nextBtn() + (g.its ? '' : pratNote(pratFor(want))), ok ? 'ok' : 'no');
+      '<span class="dv">' + (g.its ? want.map(function (c) { return c.ch; }).join(' ') : sndList(want.filter(function (c, k, a) { return a.findIndex(function (z) { return z.ch === c.ch; }) === k; }))) + '</span>' + nextBtn() + (g.its ? '' : pratNote(prat.length ? prat : pratFor(want))) + (outside.length ? '<div class="lsk">The other <span class="dv">' + outside[0].ch + '</span> (sūtra ' + outside[0].sutra + ') lies outside the walk <span class="dv">' + prat[0].n + '</span>, which ' + (outside[0].i > prat[0].e ? 'stops at its it-letter <span class="dv">' + SEQ[prat[0].e].ch + '</span> before it' : 'begins after it') + ' — so it is not part of this pratyāhāra' + (sel[outside[0].i] ? ' (tapped: counted as extra)' : '') + '.</div>' : ''), ok ? 'ok' : 'no');
     $('extra').innerHTML = ''; bindNext();
   }
   $('chk').onclick = function () { reveal(true); };
@@ -496,9 +501,9 @@ function qSoft() {
   if (k === 'letter') {
     var pool = CONS.concat(SEQ.filter(function (c) { return c.snd === 'ह'; })), c = pick(pool);   // the two ह-s weighted up
     cellEl[c.i].classList.add('ask');
-    var S = 'soft — in हश्', H = 'hard — in खर्';
+    var S = 'soft (घोष)', H = 'hard (अघोष)';
     return mcq('Soft or hard: <b class="dv big">' + c.ch + '</b> ?', [S, H], c.soft ? S : H,
-      c.snd === 'ह' && c.row === 'sb' ? 'ह is soft (in हश्) even here in the hard band; it is taught again in हल् only so that pratyāhāras like झल् include it.' : (c.soft ? 'soft (घोष) — in हश्' : 'hard (अघोष) — in खर्'),
+      c.snd === 'ह' && c.row === 'sb' ? 'ह is a soft sound even here in the hard band. This cell lies outside the walk हश् (which stops at श्) — the sound ह is reached by हश् at its first place, in हयवरट्; it is taught again in हल् only so that pratyāhāras like झल् and शल् include it.' : (c.soft ? 'soft (घोष) — this cell is on the walk हश्' : 'hard (अघोष) — this cell is on the walk खर्'),
       function () { SEQ.forEach(function (x) { if (!x.it && !x.vowel && x.soft === c.soft) cellEl[x.i].classList.add('revealed', 'walked'); }); });
   }
   if (k === 'name') {

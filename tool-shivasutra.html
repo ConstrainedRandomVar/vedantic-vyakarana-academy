@@ -71,7 +71,7 @@ h1{font-size:21px;margin:8px 0 2px}
 .cell.ask{box-shadow:inset 0 0 0 3px var(--selb)}
 .cell .n{position:absolute;top:1px;right:3px;font:600 9px/1 system-ui,sans-serif;color:var(--muted)}
 .cell .mk{position:absolute;bottom:1px;right:3px;font:700 10px/1 system-ui,sans-serif;color:var(--brand)}
-.rlabel.good{background:var(--okbg)}.rlabel.flash{animation:fl .5s}
+.rlabel.good{background:var(--okbg)}.rlabel.sel{background:var(--sel);box-shadow:inset 0 0 0 2px var(--selb)}.rlabel.miss{box-shadow:inset 0 0 0 2px var(--no)}.rlabel.extra{background:var(--nobg)}.rlabel.flash{animation:fl .5s}
 .gap{border:none}
 @media(max-width:480px){.wrap{padding:10px 8px 60px}.ssgrid{grid-template-columns:14px 14px minmax(50px,62px) repeat(8,var(--cw));--cw:clamp(27px,8.2vw,40px)}.rlabel{font-size:9.5px;padding:0 3px;line-height:1.1}.band{font-size:9px;letter-spacing:0}.band.soft,.band.hard{font-size:8px}}
 .cell.extra{box-shadow:inset 0 0 0 3px var(--no);background:var(--nobg)}
@@ -205,7 +205,7 @@ function buildGrid() {
 }
 function clearMarks() {
   cellEl.forEach(function (el) { el.classList.remove('sel', 'walked', 'good', 'miss', 'extra', 'ask', 'revealed'); var n = el.querySelector('.n'); if (n) n.remove(); });
-  Object.keys(labelEl).forEach(function (k) { labelEl[k].classList.remove('good'); });
+  Object.keys(labelEl).forEach(function (k) { labelEl[k].classList.remove('good', 'sel', 'miss', 'extra'); });
 }
 function flash(el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
 ['hLabels', 'hIt', 'hLetters'].forEach(function (id) {
@@ -403,12 +403,30 @@ function whichIt(w) {   // "the second ण्" when the name's it-letter occurs 
   if (same.length < 2) return '';
   return ' — with the <b>' + (same[0].i === w.e ? 'first' : 'second') + ' <span class="dv">' + SEQ[w.e].ch + '</span></b> after it';
 }
+// which rows a walk covers, and how: "Class 4 + Class 3 — the 4th and 3rd of each class"; partial rows named with their letters
+var ORD = { 1: '1st', 2: '2nd', 3: '3rd', 4: '4th', 5: '5th' };
+function rowsOf(list) {
+  var out = [];
+  ROWS.forEach(function (r) {
+    var inRow = list.filter(function (c) { return c.row === r.id; }); if (!inRow.length) return;
+    var all = SOUNDS.filter(function (c) { return c.row === r.id; });
+    out.push({ r: r, cells: inRow, full: inRow.length === all.length, left: all.filter(function (c) { return inRow.indexOf(c) < 0; }) });
+  });
+  return out;
+}
+function rowsSummary(list) {
+  var rs = rowsOf(list);
+  var parts = rs.map(function (x) {
+    return x.r.label.replace(/\u00ad/g, '') + (x.full ? '' : ' <span class="x">[only <span class="dv">' + x.cells.map(function (c) { return c.snd; }).join(' ') + '</span> — not <span class="dv">' + x.left.map(function (c) { return c.snd; }).join(' ') + '</span>]</span>');
+  });
+  var cls = rs.every(function (x) { return x.full && /^c\d$/.test(x.r.id); }) ? rs.map(function (x) { return ORD[+x.r.id[1]]; }) : null;
+  return parts.join(' + ') + (cls ? ' — the ' + (cls.length > 1 ? cls.slice(0, -1).join(', ') + ' and ' + cls[cls.length - 1] : cls[0]) + ' of each class' : '');
+}
 function qWalk() {
+  if ((ST.wsty || 'rows') === 'rows') return qWalkRows();
   var w = makeWalk(), list = walkList(w.s, w.e), start = SEQ[w.s], name = nameOf(w.s, w.e), phase = 'row', k = 0, miss = 0;
   $('prompt').innerHTML = 'Walk <b class="dv big">' + name + '</b>' + whichIt(w) + (w.p ? ' <span class="x">(used in ' + (w.p.src ? w.p.src + ' ' : '') + w.p.no + ' <span class="dv">' + w.p.su + '</span>)</span>' : ' <span class="x">(practice walk — not a pratyāhāra Pāṇini uses)</span>');
-  $('extra').innerHTML = '<div class="ctl"><label>Walk: <select id="wsrc"><option value="real">pratyāhāras of the sūtras</option><option value="any">any letter → any it-letter</option></select></label></div><div id="step" style="margin-top:6px"></div><div class="trail" id="trail"></div>';
-  $('wsrc').value = ST.wsrc || 'real';
-  $('wsrc').onchange = function () { save('wsrc', this.value); next(); };
+  walkCtl();
   function step(t) { $('step').innerHTML = t; }
   step('<b>Step 1.</b> Which row is <b class="dv">' + start.snd + '</b> in? Tap the row (name or any cell).');
   function trail() { $('trail').innerHTML = '<span class="dv">' + list.slice(0, k).map(function (c) { return c.snd; }).join(' ') + '</span>' + (phase === 'end' ? ' <span class="x">→ ?</span>' : ''); }
@@ -441,6 +459,55 @@ function qWalk() {
         else if (c.it) slip(el, 'Not this it-letter — <b class="dv">' + name + '</b> ends in <span class="dv">' + SEQ[w.e].ch + '</span>.');
         else slip(el, 'The walk is over — now find the closing it-letter.');
       }
+    }
+  };
+}
+
+function walkCtl() {
+  $('extra').innerHTML = '<div class="ctl"><label>Walk: <select id="wsrc"><option value="real">pratyāhāras of the sūtras</option><option value="any">any letter → any it-letter</option></select></label>' +
+    '<label>Style: <select id="wsty"><option value="rows">by rows</option><option value="letters">letter by letter</option></select></label></div><div id="step" style="margin-top:6px"></div><div class="trail" id="trail"></div>';
+  $('wsrc').value = ST.wsrc || 'real'; $('wsty').value = ST.wsty || 'rows';
+  $('wsrc').onchange = function () { save('wsrc', this.value); next(); };
+  $('wsty').onchange = function () { save('wsty', this.value); next(); };
+}
+// 5 (by rows) — find the start row, name the rows the walk covers, then tap its it-letter
+function qWalkRows() {
+  var w = makeWalk(), list = walkList(w.s, w.e), start = SEQ[w.s], name = nameOf(w.s, w.e), phase = 'row', miss = 0, pick = {};
+  var want = rowsOf(list).map(function (x) { return x.r.id; });
+  $('prompt').innerHTML = 'Walk <b class="dv big">' + name + '</b>' + whichIt(w) + (w.p ? ' <span class="x">(used in ' + (w.p.src ? w.p.src + ' ' : '') + w.p.no + ' <span class="dv">' + w.p.su + '</span>)</span>' : ' <span class="x">(practice walk — not a pratyāhāra Pāṇini uses)</span>');
+  walkCtl();
+  function step(t) { $('step').innerHTML = t; }
+  function slip(el, t) { if (el) flash(el); miss++; say(t, 'no'); }
+  step('<b>Step 1.</b> Which row is <b class="dv">' + start.snd + '</b> in? Tap the row (name or any cell).');
+  function rowPick(id, el) {
+    if (id !== start.row) return slip(el, 'Not that row — <span class="dv">' + start.snd + '</span> is in ' + rowOf(start.row).label + '.');
+    phase = 'rows'; say(''); pick = {}; pick[id] = 1; labelEl[id].classList.add('sel');
+    step('<b>Step 2.</b> Which rows does <b class="dv">' + name + '</b> cover, up to its it-letter <span class="dv">' + SEQ[w.e].ch + '</span>? Tap the row names (the start row is marked), then <button class="btn" id="rchk">Check</button>');
+    $('rchk').onclick = checkRows;
+  }
+  function toggle(id) { pick[id] = !pick[id]; labelEl[id].classList.toggle('sel', !!pick[id]); }
+  function checkRows() {
+    var missed = want.filter(function (id) { return !pick[id]; }), extra = Object.keys(pick).filter(function (id) { return pick[id] && want.indexOf(id) < 0; });
+    ROWS.forEach(function (r) { var el = labelEl[r.id]; el.classList.remove('sel'); if (want.indexOf(r.id) >= 0) el.classList.add(pick[r.id] ? 'good' : 'miss'); else if (pick[r.id]) el.classList.add('extra'); });
+    list.forEach(function (c) { cellEl[c.i].classList.add('walked'); });
+    if (missed.length || extra.length) miss++;
+    phase = 'end';
+    say((missed.length || extra.length ? '✗ ' + (missed.length ? missed.length + ' row' + (missed.length > 1 ? 's' : '') + ' missed (red ring)' : '') + (missed.length && extra.length ? ', ' : '') + (extra.length ? extra.length + ' extra' : '') + ' — ' : '✓ ') +
+      '<b class="dv">' + name + '</b> = ' + rowsSummary(list), missed.length || extra.length ? 'no' : 'ok');
+    step('<b>Step 3.</b> Now tap the it-letter where <b class="dv">' + name + '</b> stops.');
+  }
+  Q = {
+    row: function (id, el) { if (phase === 'row') rowPick(id, el); else if (phase === 'rows') toggle(id); },
+    cell: function (c, el) {
+      if (phase === 'row') return rowPick(c.row, el);
+      if (phase === 'rows') return toggle(c.row);
+      if (phase !== 'end') return;
+      if (c.i === w.e) {
+        phase = 'done'; el.classList.add('good'); score(!miss);
+        say((miss ? '✓ Done, with ' + miss + ' slip' + (miss > 1 ? 's' : '') : '✓ Clean walk') + ': <b class="dv">' + name + '</b> = ' + rowsSummary(list) + ' — <span class="dv">' + sndList(list) + '</span> (' + list.length + ' sounds)' + nextBtn(), miss ? 'no' : 'ok'); bindNext(); step('');
+      } else if (c.it && c.ch === SEQ[w.e].ch) slip(el, 'Right letter, wrong one — the walk stops at the first <span class="dv">' + c.ch + '</span> it reaches.');
+      else if (c.it) slip(el, 'Not this it-letter — <b class="dv">' + name + '</b> ends in <span class="dv">' + SEQ[w.e].ch + '</span>.');
+      else slip(el, 'Tap the closing it-letter (a green cell).');
     }
   };
 }

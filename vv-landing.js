@@ -108,9 +108,9 @@
     }
     return mark;
   }
-  function forwardFrom(el, strict) {
+  function forwardFrom(el, strict, lim) {
     if (!el || !el.id || el.id.indexOf('v-') !== 0) return null;
-    var all = document.querySelectorAll('[id^="v-"]'), seen = false, left = strict ? 6 : 1e9;   // strict (context) pass: a span block's next few verses only
+    var all = document.querySelectorAll('[id^="v-"]'), seen = false, left = lim || (strict ? 6 : 1e9);   // strict (context) pass: a span block's next few verses only
     for (var i = 0; i < all.length && left > 0; i++) {
       if (all[i] === el) { seen = true; continue; }
       if (seen && !el.contains(all[i])) { left--; var m = landIn([all[i]], strict); if (m) return m; }
@@ -231,7 +231,11 @@
     // settling for a lenient pick in the verse itself
     else if (!scope) hit = landIn([document.body], false);
     else hit = landIn([scope], true) || (vn && landIn([vn], true)) || (!verseOnly && !chapLevel && forwardFrom(scope, true)) ||
-      landIn([scope], false) || (vn && landIn([vn], false)) || (verseOnly ? relaxedIn(scope) : null);
+      landIn([scope], false) || (vn && landIn([vn], false)) ||
+      // a span block (index verse «11-12», link #v-4.11) whose hit is in the NEXT verse and whose context no longer matches exactly (the
+      // page restores a visarga the index snippet has in sandhi: «प्रार्थयन्तः» vs «प्रार्थयन्तो»; Gītā 4.12 «फलनिष्पत्तिं», 2026-12-03):
+      // the same few following verses, leniently — reached only when the linked verse itself has no occurrence (landIn above is null)
+      (!verseOnly && !chapLevel && forwardFrom(scope, false, 6)) || (verseOnly ? relaxedIn(scope) : null);
     if (hit) setTimeout(function () { scrollEl(hit); }, 60);
     else if (scope) setTimeout(function () { scrollEl(scope); }, 60);
   }

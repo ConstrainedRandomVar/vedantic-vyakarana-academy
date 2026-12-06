@@ -126,7 +126,7 @@
     // can leave the whole section out (site-profiles.json omit "experimental" — prod does).
     if (!sisterSite() && !(window.VV_PROFILE && (window.VV_PROFILE.omit || []).indexOf('experimental') >= 0)) h += '<div class="sep">🧪 Experimental <span class="hint" style="display:inline;font-weight:400">· on trial — may change or go away</span></div>'
       + '<div class="row"><label class="chk"><input type="checkbox" id="vvset-xparse"> 🧩 Parse a bhāṣya sentence</label>'
-      + '<div class="hint">Select two or more words of one bhāṣya sentence (not across a daṇḍa), then right-click — or hold <b>Cmd/Ctrl</b> as you finish selecting; on a phone, long-press — and choose 🧩: the sentence’s clauses in prose order, the commentator’s glosses, the role of each word and the meaning, with a step-by-step practice. Trial texts: Kena, Kaṭha, Muṇḍaka, Īśa and Gītā 3, 6, 8, 11, 13, 15. Machine analysis, not yet reviewed. Off by default.</div></div>';
+      + '<div class="hint">Select two or more words of one bhāṣya sentence (not across a daṇḍa), then right-click — or hold <b>Cmd/Ctrl</b> as you finish selecting; on a phone, long-press — and choose 🧩: the sentence’s clauses with its words as printed, the commentator’s glosses, the role of each word, the phrases that belong together, what a न negates and the meaning, with a step-by-step practice; for some sentences also a folded machine anvaya (prose order). Texts: the Gītā bhāṣya (chapters 2–18), Kena, Kaṭha, Muṇḍaka and Īśa. Machine analysis, checked by sample reviews but not sentence by sentence. Off by default.</div></div>';
     h += '<div class="hint vvset-ver" style="margin:10px 0 6px"></div>'
       + '<div class="done"><button type="button" id="vvset-done">Done</button></div>';
     return h;

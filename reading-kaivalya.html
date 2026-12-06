@@ -290,7 +290,7 @@ body[data-side="dipika"]:not(.parshve) .tk-inline[data-side="dipika"]{display:bl
 .vv-pg{display:inline-block;font-family:"Noto Serif Devanagari",serif;font-size:15px;font-weight:600;color:var(--moola,var(--ink,#111));background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:10px;padding:7px 14px;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.05)}
 .vv-pg:hover,.vv-pg:focus-visible{border-color:var(--moola,#7c5a1e);text-decoration:none}
 @media print{.vv-pager{display:none}}</style>
-<div id="reading-nav"><div class="rn-tools"><div class="seg dv" id="viewseg" role="group" aria-label="view"><button type="button" data-v="moola">मूलम्</button><button type="button" data-v="both">मूलम् + भाष्यम्</button></div><div class="metbar" id="metseg" role="group" aria-label="verse form"><button type="button" data-m="sandhi">सन्धि</button><button type="button" data-m="pada">पद</button></div><div class="seg dv" id="sideseg" role="group" aria-label="commentary"><button type="button" data-side="">व्याख्या ✕</button><button type="button" data-side="dipika" data-on="mula" data-first title="comments on the verse itself — opens with the verse alone (मूलम्)">दीपिका</button></div><div class="seg dv" id="placeseg" role="group" aria-label="placement"><button type="button" data-place="inter">अन्तः</button><button type="button" data-place="side">पार्श्वे</button></div></div><div class="rn-picker" id="reading-nav-picker"></div></div>
+<div id="reading-nav"><div class="rn-tools"><div class="seg dv" id="viewseg" role="group" aria-label="view" hidden><button type="button" data-v="moola">मूलम्</button><button type="button" data-v="both">मूलम् + भाष्यम्</button></div><div class="metbar" id="metseg" role="group" aria-label="verse form"><button type="button" data-m="sandhi">सन्धि</button><button type="button" data-m="pada">पद</button></div><div class="seg dv" id="sideseg" role="group" aria-label="commentary"><button type="button" data-side="">व्याख्या ✕</button><button type="button" data-side="dipika" data-on="mula" data-first title="comments on the verse itself — opens with the verse alone (मूलम्)">दीपिका</button></div><div class="seg dv" id="placeseg" role="group" aria-label="placement"><button type="button" data-place="inter">अन्तः</button><button type="button" data-place="side">पार्श्वे</button></div></div><div class="rn-picker" id="reading-nav-picker"></div></div>
 <script>'use strict';
 /*
  * reading-nav.js — THE ONE shared cascading verse-navigator for the whole app.
@@ -938,7 +938,8 @@ document.getElementById('tog').onclick=function(){
   var firstKey=firstBtn?firstBtn.getAttribute('data-side'):'';
   var savedSide=null;try{savedSide=localStorage.getItem(CKEY);}catch(e){}
   var side=(savedSide===null)?firstKey:savedSide;                    // first visit → ṭīkā ON
-  if(side&&!seg.querySelector('button[data-side="'+side+'"]'))side='';
+  // a remembered lane this page doesn't have (e.g. the Ānandagiri ṭīkā, then Kaivalya) → this page's first lane, not «none»: only an explicit ✕ ('') means none
+  if(side&&!seg.querySelector('button[data-side="'+side+'"]'))side=firstKey;
   var place='inter';try{place=localStorage.getItem(PKEY)||'inter';}catch(e){}
   if(place!=='side')place='inter';
   function render(){

@@ -1071,7 +1071,8 @@ addEventListener('resize',function(){ if(openPill)place(openPill); });
   var firstKey=firstBtn?firstBtn.getAttribute('data-side'):'';
   var savedSide=null;try{savedSide=localStorage.getItem(CKEY);}catch(e){}
   var side=(savedSide===null)?firstKey:savedSide;                    // first visit → ṭīkā ON
-  if(side&&!seg.querySelector('button[data-side="'+side+'"]'))side='';
+  // a remembered lane this page doesn't have (e.g. the Ānandagiri ṭīkā, then Kaivalya) → this page's first lane, not «none»: only an explicit ✕ ('') means none
+  if(side&&!seg.querySelector('button[data-side="'+side+'"]'))side=firstKey;
   var place='inter';try{place=localStorage.getItem(PKEY)||'inter';}catch(e){}
   if(place!=='side')place='inter';
   function render(){

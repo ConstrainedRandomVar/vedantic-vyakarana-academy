@@ -280,8 +280,12 @@
     dictEl.style.top = (r.bottom + 6) + 'px';
     dictEl.style.left = Math.max(8, Math.min(r.right - w, document.documentElement.clientWidth - w - 8)) + 'px';
     var inp = dictEl.querySelector('input'); inp.value = prefill || ''; inp.focus(); inp.select();
+    // the dictionary is an online site (sanskritkosha.com): with no network say so here, instead of opening a tab that can only fail (2026-12-06)
+    var dsm = dictEl.querySelector('small'), dnote = function () { if (navigator.onLine === false) { dsm.textContent = 'You are offline — the dictionary (sanskritkosha.com) needs the internet. Saved texts and their word cards still work.'; dsm.style.color = '#b45309'; return true; } return false; };
+    dnote();
     dictEl.querySelector('form').addEventListener('submit', function (e) {
       e.preventDefault(); var q = inp.value.trim(); if (!q) return;
+      if (dnote()) return;
       var ku = KOSHA + encodeURIComponent(deva(q)); if (window.VVStore && VVStore.openTab) VVStore.openTab(ku, VVStore.KOSHA_TAB); else { var tab = window.open(ku, 'vv-kosha'); if (tab) try { tab.opener = null; } catch (x) {} }   // ONE reusable kosha tab (batch 2 #2)
       closeDict();
     });

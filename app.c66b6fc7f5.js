@@ -1594,6 +1594,52 @@ function renderDashboard() {
   app.querySelectorAll('[data-reflect]').forEach(b => b.onclick = () => { location.href = b.dataset.reflect; });
   app.querySelectorAll('.card').forEach(el => el.onclick = () => onNodeCardClick(el.dataset.code));
   openSectionFromHash();
+  offlineMarks();
+}
+// SAVED-FOR-OFFLINE MARKS (Harsha 2026-12-06): a text card saved on this device (☰ → ⤓ Save this text for offline, app/vv-offline.js)
+// shows «✓ offline»; with no network a one-line banner lists the saved texts (links) and the other cards are dimmed — still
+// clickable (the service worker shows its «You are offline» page). The record is vv-offline.js's own (list() = the saved texts
+// whose first page is really in the cache); its vv:offline-changed event (this tab) and the localStorage 'storage' event (another
+// tab, e.g. ★ My library → Offline → Remove) repaint. Same on the academy, the public site and the sister site (app.js is shared).
+let OFF_ITEMS = null, offWired = false;
+function offlineMarks() {
+  if (!('caches' in window) || !navigator.serviceWorker || !window.isSecureContext) return;
+  if (!offWired) {
+    offWired = true;
+    addEventListener('offline', paintOffline);
+    addEventListener('online', () => { paintOffline(); offlineMarks(); });
+    addEventListener('vv:offline-changed', () => offlineMarks());
+    addEventListener('storage', e => { if (e.key && e.key.indexOf('vv_offline:') === 0) offlineMarks(); });
+  }
+  const go = () => VVOffline.list().then(items => { OFF_ITEMS = items; paintOffline(); }, () => { OFF_ITEMS = OFF_ITEMS || []; paintOffline(); });
+  if (window.VVOffline) return go();
+  if (document.getElementById('vvoff-js')) return;   // loading — its onload paints whatever is on screen then
+  const sc = document.createElement('script'); sc.id = 'vvoff-js'; sc.src = 'vv-offline.js';
+  sc.onload = () => { if (window.VVOffline) go(); else { OFF_ITEMS = []; paintOffline(); } };
+  sc.onerror = () => { OFF_ITEMS = []; paintOffline(); };   // a site without offline reading: offline banner = nothing saved
+  document.head.appendChild(sc);
+}
+function paintOffline() {
+  const app = document.getElementById('app'), texts = document.getElementById('textsPanel');
+  if (!app || !texts) return;   // not on the homepage dashboard (a quiz / tutorial screen)
+  const items = OFF_ITEMS || [], off = navigator.onLine === false, byFile = new Map();
+  items.forEach(it => (it.pages || []).forEach(p => byFile.set(p, it)));
+  const nameOf = new Map();
+  app.querySelectorAll('.rcard[data-reflect]').forEach(c => {
+    const it = byFile.get(c.dataset.reflect), lat = c.querySelector('.rlat');
+    let m = c.querySelector('.offmark');
+    if (it && !m && lat) { m = document.createElement('span'); m.className = 'offmark'; m.textContent = '✓ offline'; m.title = 'saved on this device'; lat.appendChild(m); }
+    else if (!it && m) m.remove();
+    if (it && lat && !nameOf.has(it.key)) nameOf.set(it.key, (lat.firstChild && lat.firstChild.nodeType === 3 ? lat.firstChild.nodeValue : '').trim());
+    c.classList.toggle('off-dim', off && !it);
+    if (off && !it) c.title = 'not saved on this device — needs the internet'; else if (c.title) c.removeAttribute('title');
+  });
+  let b = document.getElementById('offBanner');
+  if (!off) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'offBanner'; b.className = 'off-banner'; b.setAttribute('role', 'status'); app.prepend(b); }
+  b.innerHTML = items.length
+    ? '<b>Offline</b> — saved on this device: ' + items.map(it => `<a href="${esc(it.first)}">${esc(nameOf.get(it.key) || it.title)}</a>`).join(' · ')
+    : '<b>Offline</b> — nothing saved yet. While online, open a text and use ☰ → ⤓ <i>Save this text for offline</i>.';
 }
 // ☰ menu "Go to" links (2026-10-24) land here as index.html#<sectionId>: unfold that section (remembered, like a heading click)
 // and scroll to it. Also on hashchange (a link clicked while already on the homepage, or from another SPA screen).
@@ -5516,7 +5562,9 @@ function renderTutorialPicker() {
 // 🔍 in the header (Harsha 2026-10-17): a box that searches ALL texts — Enter opens the full-text search site with the query
 // (search.html runs ?q= on load; no text/category filter = every text) in ONE reusable search tab (batch 2 #2, was same tab). "/" opens it
 // (not while typing in a field). Academy + public site only — the sister site's texts are not in that search index.
-const FULLTEXT_SEARCH_URL = 'https://constrainedrandomvar.github.io/prasthanatrayi-search/';
+// relative (2026-12-06; was the absolute github.io URL): the same address on github.io, and it keeps the search on THIS origin's
+// layout everywhere — the search site's worker, which the reading sites install for offline search, serves it (= vv-insearch.js SEARCH)
+const FULLTEXT_SEARCH_URL = '../prasthanatrayi-search/';
 function initHeaderSearch() {
   const btn = document.getElementById('srchBtn'), form = document.getElementById('hsForm'), q = document.getElementById('hsQ');
   if (!btn || !form || !q || (window.SITE_CONFIG && window.SITE_CONFIG.readGroups)) return;

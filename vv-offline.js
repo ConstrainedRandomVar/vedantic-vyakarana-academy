@@ -11,6 +11,10 @@
 // 2026-10-25 (Harsha): the save is a dialog — the reader picks which separate commentaries to include (all ticked by default)
 //   and "Search within this text": the search site's engine + this text's index shards (the SAME shards vv-insearch.js picks,
 //   via the search site's lib/sv-links.js), stored by absolute URL; the service worker serves them offline.
+// 2026-12-06 (Harsha): the FULL search page offline too. Saving with search also stores the search page's boot files (index.html,
+//   vv-store.js, its hashed index manifest) and REGISTERS the search site's own service worker (scope ../prasthanatrayi-search/),
+//   which precaches its shell on install — so the 🔍 "all texts" tab opens with no network and searches the shards on this device
+//   (search.html greys out the rest). The homepage marks saved texts (app.js, via list() + the vv:offline-changed event).
 (function () {
   'use strict';
   if (window.VVOffline) return;
@@ -77,6 +81,10 @@
         if (!shards.length) return null;
         var files = [[SEARCH + 'search-meta.json', 0, ''], [SEARCH + 'lib/sanskrit-search.js', 70000, ''], [SEARCH + 'lib/sv-links.js', 10000, ''],
           [SEARCH + meta.refidx, meta.refidxB || 0, meta.refidx]].concat(shards.map(function (s) { return [SEARCH + s.f, s.b || 0, s.f]; }));
+        // the full search page's boot files (2026-12-06): its page, store and hashed index manifest — a fallback copy next to what the
+        // search site's own worker precaches (searchWorker below), so "all texts ↗" opens offline. Shared by every text saved with search.
+        files = files.concat([[SEARCH, 0, ''], [SEARCH + 'index.html', 60000, ''], [SEARCH + 'vv-store.js', 35000, '']]);
+        if (meta.manifest) files.push([SEARCH + meta.manifest, 25000, meta.manifest]);
         return { id: 'search', label: 'Search within this text', files: files };
       }).catch(function () { return null; });
   }
@@ -86,9 +94,28 @@
   }
   // the files a text needs = its own + the chosen parts + the shared shell (fonts, scripts, icons)
   function need(m, key, parts, chosen) {
-    var files = m.texts[key].files.concat(m.shell);
+    var files = m.texts[key].files.concat(m.shell, [['offline.json', 0, '']]);   // the list itself: the homepage reads it offline (saved marks)
     parts.forEach(function (p) { if (chosen.indexOf(p.id) >= 0) files = files.concat(p.files); });
     return files;
+  }
+
+  // tell this page (homepage marks, library) that the saved set changed; other tabs hear it through the localStorage 'storage' event
+  function changed() { try { window.dispatchEvent(new CustomEvent('vv:offline-changed')); } catch (e) {} }
+  // the search site's own service worker (2026-12-06): it precaches the search page's shell on install, which is what lets the full
+  // search page open offline — a reader who saved search within a text may never have visited the search site online. Registering
+  // it again later is cheap (the browser only checks for an update). Waits (≤ 20 s) until it is active; never fails the save.
+  function searchWorker() {
+    if (!supported()) return Promise.resolve(false);
+    return navigator.serviceWorker.register(SEARCH + 'sw.js', { scope: SEARCH, updateViaCache: 'none' }).then(function (reg) {
+      return new Promise(function (ok) {
+        var t = setTimeout(function () { ok(!!reg.active); }, 20000);
+        function check() { if (reg.active && !reg.installing && !reg.waiting) { clearTimeout(t); ok(true); return true; } return false; }
+        if (check()) return;
+        var w = reg.installing || reg.waiting;
+        if (w) w.addEventListener('statechange', function () { if (w.state === 'activated' || w.state === 'redundant') { clearTimeout(t); ok(w.state === 'activated'); } });
+        reg.addEventListener('updatefound', function () { var n = reg.installing; if (n) n.addEventListener('statechange', function () { if (n.state === 'activated') { clearTimeout(t); ok(true); } }); });
+      });
+    }).catch(function () { return false; });
   }
 
   // fetch straight from the network (the x-vv-save header makes the service worker step aside) and store in the saved cache
@@ -128,7 +155,8 @@
             saveIdx(m, idx);
             var still = usedElsewhere(idx, key);   // parts the reader just dropped
             return Promise.all(Object.keys(old).filter(function (f) { return !h[f] && !still[f]; }).map(function (f) { return cache.delete(abs(f)); }))
-              .then(function () { return idx[key]; });
+              .then(function () { return chosen.indexOf('search') >= 0 ? searchWorker() : null; })
+              .then(function () { changed(); return idx[key]; });
           });
         });
       });
@@ -141,7 +169,7 @@
       var still = usedElsewhere(idx, null);
       return caches.open(m.saved).then(function (cache) {
         return Promise.all(Object.keys(gone.files || {}).filter(function (f) { return !still[f]; }).map(function (f) { return cache.delete(abs(f)); }));
-      });
+      }).then(changed);
     });
   }
   // saved texts whose first page is really in the cache (the reader may have cleared website data: then forget the entry)
@@ -159,7 +187,8 @@
           if (!ok[i]) { delete idx[k]; changed = true; return; }
           var ch = chosenOf(m, k, idx[k]), labels = lanes(m, k).filter(function (p) { return ch.indexOf(p.id) >= 0; }).map(function (p) { return p.label; });
           if (ch.indexOf('search') >= 0) labels.push('search');
-          out.push({ key: k, title: idx[k].title, bytes: idx[k].bytes, at: idx[k].at, first: ok[i], includes: labels });
+          var pages = (m.texts[k] ? m.texts[k].files.map(function (r) { return r[0]; }) : Object.keys(idx[k].files || {})).filter(function (f) { return /^reading-.*\.html$/.test(f); });
+          out.push({ key: k, title: idx[k].title, bytes: idx[k].bytes, at: idx[k].at, first: ok[i], includes: labels, pages: pages, search: ch.indexOf('search') >= 0 });
         });
         if (changed) saveIdx(m, idx);
         return out;
@@ -207,6 +236,9 @@
               if (!p.keepSearch) idx[p.k].bytes = sizeOf(p.files);
             });
             saveIdx(m, idx);
+            changed();
+            // keep the search site's worker installed + current for readers who saved search (an update check, no download if unchanged)
+            if (plan.some(function (p) { return chosenOf(m, p.k, idx[p.k]).indexOf('search') >= 0; })) searchWorker();
           });
         });
       });
@@ -283,5 +315,5 @@
     if (!supported()) return;
     try { navigator.serviceWorker.register(BASE + 'sw.js', { updateViaCache: 'none' }).catch(function () {}); } catch (e) {}   // (storage.persist: vv-store.js)
   }
-  window.VVOffline = { busy: function () { return active > 0; }, supported: supported, manifest: manifest, info: info, save: save, remove: remove, list: list, refresh: refresh, register: register, chooser: chooser, mb: mb };
+  window.VVOffline = { lsPrefix: 'vv_offline:', busy: function () { return active > 0; }, supported: supported, manifest: manifest, info: info, save: save, remove: remove, list: list, refresh: refresh, register: register, chooser: chooser, mb: mb };
 })();

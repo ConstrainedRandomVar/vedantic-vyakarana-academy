@@ -13,6 +13,12 @@
   var SEARCH = '../prasthanatrayi-search/';
 
   var L = null;   // window.SVLinks (lib/sv-links.js, from the search site)
+  // a hit's ref carries the text's standard abbreviation («क.उ. १।२।९») from THE one name table (reading-nav.js TEXT_NAMES, inlined in
+  // the page); a page without it (monographs) has the name label the table rendered (.rn-text[data-abbr]); neither → the bare ref
+  function abbr() { var n = window.ReadingNav && window.ReadingNav.nameFor && window.ReadingNav.nameFor(OUT); if (n) return n.abbr;
+    var lb = document.querySelector('.rn-text[data-abbr]'); return lb ? lb.getAttribute('data-abbr') : ''; }
+  function devRef(r) { return String(r).replace(/\d+(?:\.\d+)*/, function (x) { return x.replace(/\d/g, function (d) { return '०१२३४५६७८९'[d]; }).replace(/\./g, '।'); }); }
+  function refLabel(r) { var a = abbr(); return (a ? a + ' ' : '') + devRef(r); }
   var TEXTS = {};
   // public profile: never search a layer the profile hides (CLAUDE.md #9f)
   var HIDE = (window.VV_PROFILE && window.VV_PROFILE.hide) || [];
@@ -65,7 +71,7 @@
     '#vvs .res{max-height:42vh;overflow:auto;border-top:1px solid #e7e5e4;padding:4px 12px 8px;max-width:1100px;margin:0 auto}' +
     ':root[data-theme=dark] #vvs .res{border-color:#44403c}' +
     '#vvs .h{display:flex;gap:10px;padding:5px 6px;border-radius:5px;cursor:pointer;align-items:baseline}#vvs .h:hover,#vvs .h.cur{background:rgba(217,119,6,.12)}' +
-    '#vvs .h .r{font:12px system-ui;color:#78716c;white-space:nowrap;min-width:92px}#vvs .h .l{font:12px "Noto Serif Devanagari",serif;color:#a16207;white-space:nowrap;min-width:84px}' +
+    '#vvs .h .r{font:13px "Noto Serif Devanagari",serif;color:#78716c;white-space:nowrap;min-width:104px}#vvs .h .l{font:12px "Noto Serif Devanagari",serif;color:#a16207;white-space:nowrap;min-width:84px}' +
     '#vvs .h .s{font:15px "Noto Serif Devanagari",serif}#vvs .h mark{background:#fde68a;color:inherit;border-radius:2px}' +
     ':root[data-theme=dark] #vvs .h mark{background:#8a7414;color:#fff}#vvs .h .o{font:11px system-ui;color:#a8a29e}' +
     '@media(max-width:640px){#vvs.slim .row2{display:none}#vvs.slim .scope{display:none}}' +
@@ -144,7 +150,7 @@
       var raw2 = SS.snippet(h.b, h.ex), sn = esc(raw2).split(SS.M1).join('<mark>').split(SS.M2).join('</mark>');
       var i1 = raw2.indexOf(SS.M1), i2 = raw2.indexOf(SS.M2); h.mt = (i1 >= 0 && i2 > i1) ? raw2.slice(i1 + 1, i2) : raw.trim();
       h.ctx = (i1 >= 0 && i2 > i1 && L.hlCtx) ? L.hlCtx(raw2, SS.M1, SS.M2) : '';   // ?hb=&ha= → the page marks THIS occurrence (#9e)
-      return '<div class="h" data-i="' + i + '"><span class="r">' + esc(h.b._ref) + (h.b._file === HERE ? '' : ' ↗') + '</span><span class="l">' + h.b._layer +
+      return '<div class="h" data-i="' + i + '"><span class="r">' + esc(refLabel(h.b._ref)) + (h.b._file === HERE ? '' : ' ↗') + '</span><span class="l">' + h.b._layer +
         (h.p ? ' <span class="o">possible</span>' : '') + '</span><span class="s">' + sn + '</span></div>'; }).join('') +
       (HITS.length > 400 ? '<div class="st">… first 400 shown</div>' : '');
     box.querySelector('.pos').textContent = HITS.length ? '0/' + HITS.length : '';

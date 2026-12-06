@@ -38,6 +38,13 @@
     }
     return o;
   }
+  // STANDALONE use (tool-translit.html, the node test): the Devanāgarī→IAST engine above, without the reading-page script picker.
+  // A page sets window.VV_TRANSLIT_CORE_ONLY = true before loading this file; under Node (no document) it is a module. Reading
+  // pages are unaffected (2026-12-06).
+  var CORE = { d2iast: d2iast };
+  if (typeof module === 'object' && module.exports) module.exports = CORE;
+  if (typeof window !== 'undefined') window.VVTranslitCore = CORE;
+  if (typeof document === 'undefined' || (typeof window !== 'undefined' && window.VV_TRANSLIT_CORE_ONLY)) return;
 
   // ---- Kannada (direct per-char map; clean — all Sanskrit sounds present) ----
   var KAN = {

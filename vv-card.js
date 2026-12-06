@@ -68,5 +68,39 @@
     if (e.xq) e.xq = [esc(e.xq[0]), esc(e.xq[1])];
     return html(e, o);
   }
-  return { html: html, text: text, row: row, esc: esc, version: 2 };
+  // ---- सन्धि words (2026-12-06, Harsha: one mūla line per mode). In सन्धि mode the verse shows ONLY its printed lines (.vjoin); the पद
+  // words (.vpada .w — cards, jump targets, ⚑ notes) are hidden there but stay in the page. Each printed word is a .jw whose data-pk lists
+  // its पद pieces in order (data-k, or '#'+id for an unanalysed prakaraṇa anchor) — written at build time by sandhi_words.js from the
+  // central sandhi library. Browser-only helpers (no DOM access at load):
+  //   pieces(jw)  → the पद elements inside a printed word, in order
+  //   jwOf(el)    → the printed word holding the पद element el (or null: no clean cut / no सन्धि line)
+  //   stack(list) → several cards in the ONE card box, in order, a dashed line between (#9b)
+  function vjoinOf(vp) { var p = vp && vp.previousElementSibling; return p && p.classList && p.classList.contains('vjoin') ? p : null; }
+  function pieces(j) {
+    var vj = j && j.closest && j.closest('.vjoin'), vp = vj && vj.nextElementSibling, out = [];
+    if (!vp || !vp.classList.contains('vpada')) return out;
+    var hs = String(j.getAttribute('data-pk') || '').split('|'), all = null;
+    for (var i = 0; i < hs.length; i++) { var h = hs[i], e = null; if (!h) continue;
+      if (h.charAt(0) === '#') { e = document.getElementById(h.slice(1)); if (e && !vp.contains(e)) e = null; }
+      else { all = all || vp.querySelectorAll('[data-k]'); for (var k = 0; k < all.length; k++) if (all[k].getAttribute('data-k') === h) { e = all[k]; break; } }
+      if (e) out.push(e); }
+    return out;
+  }
+  function jwOf(el) {
+    var vp = el && el.closest && el.closest('.vpada'), vj = vjoinOf(vp); if (!vj) return null;
+    var h = el.getAttribute('data-k') || (el.id ? '#' + el.id : ''); if (!h) return null;
+    var js = vj.querySelectorAll('.jw');
+    for (var i = 0; i < js.length; i++) if (('|' + js[i].getAttribute('data-pk') + '|').indexOf('|' + h + '|') >= 0) return js[i];
+    return null;
+  }
+  function stack(list) { var o = []; for (var i = 0; i < list.length; i++) if (list[i]) o.push(list[i]); return o.join('<div class="jwsep"></div>'); }
+  // the element to scroll to / flash for a target el: el itself when it is on screen; a hidden पद word (सन्धि mode) → the printed word
+  // holding it, else its whole सन्धि verse. Used by every jump, the sync follower and the search/insearch landings.
+  if (typeof window !== 'undefined') window.__vvShown = function (el) {
+    if (!el || el.offsetParent !== null) return el;
+    var vp = el.closest && el.closest('.vpada'), vj = vjoinOf(vp);
+    if (!vj || vj.offsetParent === null) return el;
+    return jwOf(el) || vj;
+  };
+  return { html: html, text: text, row: row, esc: esc, pieces: pieces, jwOf: jwOf, stack: stack, version: 3 };
 });

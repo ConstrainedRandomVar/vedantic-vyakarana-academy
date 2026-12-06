@@ -338,9 +338,14 @@
   function canon(x) { return String(x || '').replace(/[\s‌‍]+/g, ''); }
   var HL_SKIP = '#tip,.gtip,.vvr-pop,.vvr-drawer,.vvr-sel,.vvr-hint,#vvs,.vvh-pin,script,style,.legend';
   function verseOf(node) { var e = node && (node.nodeType === 3 ? node.parentElement : node); return e && e.closest ? e.closest('[id^="v-"]') : null; }
-  function textNodes(root) {   // visible text nodes in document order (whitespace-only ones included — they keep the wash continuous)
+  // mode (painting only): the verse's two lines, सन्धि .vjoin and पद .vpada, are shown one at a time since 2026-12-06 (before: पद mode hid
+  // the सन्धि line, सन्धि mode showed both). A highlight is painted wherever its text is, in whichever line: 'both' = both lines, 'novj' =
+  // the पद line only, 'novp' = the सन्धि line only — so a highlight made under either the old or the new view still finds its text
+  function textNodes(root, mode) {   // visible text nodes in document order (whitespace-only ones included — they keep the wash continuous)
     var vis = new Map();
-    function shown(e) { if (!e || e === root.parentNode) return true; if (vis.has(e)) return vis.get(e); var v = getComputedStyle(e).display !== 'none' && shown(e.parentElement); vis.set(e, v); return v; }
+    function line(e) { if (!mode || !e.classList) return 0; if (e.classList.contains('vjoin')) return 1; if (e.classList.contains('vpada') && e.previousElementSibling && e.previousElementSibling.classList.contains('vjoin')) return 2; return 0; }
+    function shown(e) { if (!e || e === root.parentNode) return true; if (vis.has(e)) return vis.get(e); var L = line(e);
+      var v = (L ? (L === 1 ? mode !== 'novj' : mode !== 'novp') : getComputedStyle(e).display !== 'none') && shown(e.parentElement); vis.set(e, v); return v; }
     // a bhāṣya word carries a joined copy (.bhsj) and a split पद copy (.bhsp), one of them hidden by the view: ALWAYS anchor on the
     // joined copy (whichever view is showing), so a highlight made in पद view still paints in सन्धि view and vice versa
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, out = [];
@@ -371,7 +376,12 @@
   }
   function paintOne(h) {
     var v = document.getElementById('v-' + h.ref); if (!v) return false;
-    var all = textNodes(v), T = all.map(function (n) { return canon(origText(n)); }), best = null;
+    var modes = [null, 'both', 'novj', 'novp'];
+    for (var q = 0; q < modes.length; q++) if (paintIn(h, v, textNodes(v, modes[q]))) return true;
+    return false;
+  }
+  function paintIn(h, v, all) {
+    var T = all.map(function (n) { return canon(origText(n)); }), best = null;
     for (var i = 0; i < all.length; i++) {
       if (!T[i] || h.quote.indexOf(T[i]) !== 0) continue;
       var acc = '', j = i;
@@ -632,6 +642,13 @@
       var unread = el('button', { class: 'vvr-unread', type: 'button', title: 'Show the header', 'aria-label': 'Show the header' }, ICON_IN);
       unread.addEventListener('click', function () { readMode(false); });
       document.body.appendChild(unread);
+      // chapter pager (nav.js pagerHtml, 2026-12-06): «next / previous chapter» pressed IN reading mode opens the neighbour page in reading
+      // mode too — a one-shot hand-over (sessionStorage, ≤ 1 min), not a remembered setting: any other arrival still opens with the header
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a.vv-pg');
+        if (a && document.documentElement.classList.contains('vv-readmode')) try { sessionStorage.setItem('vv_pager_read', String(Date.now())); } catch (x) {}
+      }, true);
+      try { var pr = +sessionStorage.getItem('vv_pager_read'); if (pr) { sessionStorage.removeItem('vv_pager_read'); if (Date.now() - pr < 60000) document.documentElement.classList.add('vv-readmode'); } } catch (x) {}
     }
     // टीका ⇕ (before ☰) — on load if the page has fold-outs, and again when a lazy lane brings some (Pūrṇānandī arrives with the
     // Ratnaprabhā lane: the BS pages had no button at all — Harsha 2026-10-26)
@@ -816,7 +833,7 @@
     return {
       word: word, ref: ref, layer: layer, title: title,
       link: pageUrl() + (word ? '?hl=' + encodeURIComponent(word) : '') + (ref ? '#v-' + ref : ''),
-      key: (w && w.getAttribute('data-k')) || '',
+      key: (w && (w.getAttribute('data-k') || w.getAttribute('data-pk'))) || '',
       card: textOf(card), device: device()
     };
   }
@@ -899,7 +916,7 @@
   function scan() { [].forEach.call(document.querySelectorAll('#tip,.gtip'), watch); }
   // the word whose card is being pinned (cards are filled by the page's own click handler, after this capture listener)
   document.addEventListener('click', function (e) {
-    var w = e.target.closest && e.target.closest('.w,.gw');
+    var w = e.target.closest && e.target.closest('.w,.gw,.jw');   // .jw = a printed सन्धि word (its card = its पद pieces' cards)
     if (w && !w.closest('#tip,.gtip,#vvrep-ov')) lastWord = w;
   }, true);
   function start() {

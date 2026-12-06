@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="sa"><head><script data-vv-theme>(function(){var d=document.documentElement,K="vv_theme",m=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)"),last=null;function pref(){try{var t=localStorage.getItem(K);return t==="light"||t==="dark"?t:""}catch(e){return ""}}function apply(){last=pref()||(m&&m.matches?"dark":"light");d.setAttribute("data-theme",last)}apply();if(m&&m.addEventListener)m.addEventListener("change",function(){if(!pref())apply()});window.addEventListener("storage",function(e){if(e.key===K)apply()});try{new MutationObserver(function(){var v=d.getAttribute("data-theme");if(v!==last&&(v==="light"||v==="dark")){last=v;try{localStorage.setItem(K,v)}catch(e){}}}).observe(d,{attributes:true,attributeFilter:["data-theme"]})}catch(e){}window.__vvTheme={get:pref,set:function(v){try{v?localStorage.setItem(K,v):localStorage.removeItem(K)}catch(e){}apply()}}})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>लिपि-परिवर्तनम् · Script converter (Devanāgarī · IAST · ITRANS)</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600;800&display=swap" rel="stylesheet">
+<!-- Script converter (2026-12-06). No table of its own: Devanāgarī→IAST = translit.js (the reading pages' script picker, loaded
+     core-only); ITRANS/IAST→Devanāgarī and the ITRANS tables = lib/sanskrit-search.js (the search engine; the in-site copy
+     vrtti-data/sanskrit-search.js, which lib/test/run.js keeps byte-identical to lib/). Devanāgarī→ITRANS inverts the search
+     engine's ITRANS table. Test: node searchtool/khan/test_tool_translit.js -->
+<style>
+:root{--bg:#fbf8f3;--fg:#1f2328;--muted:#5b616b;--card:#fff;--line:#e6dfd3;--acc:#b45309;--ok:#15803d}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15171a;--fg:#e6e6e6;--muted:#bcc2cb;--card:#1e2125;--line:#33373d;--acc:#f59e0b;--ok:#4ade80}}
+:root[data-theme=dark]{--bg:#15171a;--fg:#e6e6e6;--muted:#bcc2cb;--card:#1e2125;--line:#33373d;--acc:#f59e0b;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.vvbrand{color:#d97706;font-weight:800;font-family:"Noto Serif Devanagari",serif;text-decoration:none;margin-right:6px;font-size:17px}.vvbrand:hover{text-decoration:underline}.vvbrand .bs{display:none}
+@media(max-width:640px){.vvbrand .bl{display:none}.vvbrand .bs{display:inline}}
+h1{margin:0;font-size:19px;font-weight:800;color:var(--acc);font-family:"Noto Serif Devanagari",serif}h1 small{font:400 13px system-ui,sans-serif;color:var(--muted)}
+#theme{margin-left:auto;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;font-size:15px;padding:2px 8px;cursor:pointer}
+main{max-width:1200px;margin:0 auto;padding:14px 16px 40px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.pane{display:flex;flex-direction:column;min-width:0}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 6px;font-size:14px;color:var(--muted)}
+.bar b{color:var(--fg);font-weight:600}
+select,button.act{font:inherit;font-size:14px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+button.act{cursor:pointer}button.act.done{color:var(--ok);border-color:var(--ok)}
+textarea{width:100%;min-height:52vh;resize:vertical;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);
+  font:19px/1.75 "Noto Serif Devanagari","Kohinoor Devanagari","Devanagari MT",Georgia,serif}
+@media(max-width:760px){textarea{min-height:30vh;font-size:18px}}
+textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
+#det{font-size:13px}
+.note{font-size:13px;color:var(--muted);margin:14px 0 0;line-height:1.6}.note code{font-size:12.5px}
+</style><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head><body>
+<header>
+  <a data-vv-brand data-vv-brand-pinned data-short="अध्य·सहकारी" href="index.html" class="vvbrand"><span class="bl">अध्ययन-सहकारी</span><span class="bs">अध्य·सहकारी</span><img class="vv-logo" src="diya-40.png" alt="" aria-hidden="true" style="height:1.3em;width:auto;vertical-align:-.28em;margin-left:5px"></a>
+  <h1>लिपि-परिवर्तनम् <small>· script converter — Devanāgarī · IAST · ITRANS</small></h1>
+  <button id="theme" type="button" title="light / dark">◐</button>
+</header>
+<main>
+<div class="grid">
+  <div class="pane">
+    <div class="bar"><label for="from"><b>From</b></label>
+      <select id="from"><option value="auto">detect</option><option value="dev">देवनागरी</option><option value="iast">IAST</option><option value="itrans">ITRANS</option></select>
+      <span id="det"></span></div>
+    <textarea id="in" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type or paste a paragraph — देवनागरी, IAST (kṛṣṇaḥ) or ITRANS (kRRiShNaH)" aria-label="input"></textarea>
+  </div>
+  <div class="pane">
+    <div class="bar"><label for="to"><b>To</b></label>
+      <select id="to"><option value="iast">IAST</option><option value="dev">देवनागरी</option><option value="itrans">ITRANS</option></select>
+      <button class="act" id="copy" type="button">Copy</button></div>
+    <textarea id="out" readonly spellcheck="false" aria-label="output"></textarea>
+  </div>
+</div>
+<p class="note">Converts as you type. Daṇḍas (। ॥), digits, line breaks and Vedic accent marks are kept. ITRANS here follows the site's
+search: <code>A I U</code> (or <code>aa ii uu</code>) long vowels, <code>RRi RRI LLi</code> ऋ ॠ ऌ, <code>c</code> च, <code>Ch</code> / <code>chh</code> छ
+(<code>ch</code> is च), <code>~N</code> ङ, <code>~n</code> ञ, <code>T Th D Dh N</code> retroflex, <code>sh</code> श, <code>Sh</code> / <code>S</code> ष,
+<code>x</code> / <code>kSh</code> क्ष, <code>GY</code> / <code>j~n</code> ज्ञ, <code>M</code> ं, <code>.n</code> ँ, <code>H</code> ः, <code>.a</code> ऽ, <code>|</code> ।.
+IAST writes ṃ for ं and m̐ for ँ, ' for ऽ.</p>
+</main>
+<script>window.VV_TRANSLIT_CORE_ONLY = true;</script>
+<script src="translit.js"></script>
+<script src="vrtti-data/sanskrit-search.js"></script>
+<script src="tool-translit.js"></script>
+</body></html>

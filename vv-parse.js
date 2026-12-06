@@ -192,6 +192,11 @@
     s.clauses.forEach(function (c) { h += clauseBox(c, '<div class="prose">' + printed(asPrinted(c)) + '</div>', true); });
     if (s.conj) { var ok = s.conj.opts ? (s.conj.opts.filter(function (o) { return o[1]; })[0] || [''])[0] : '';
       h += '<div class="note" style="margin:.3rem 0">' + esc(s.conj.note || ((s.conj.q || '').replace(/ — .*$/, '') + ' joins ' + ok)) + '</div>'; }
+    // MACHINE ANVAYA (2026-12-06, Harsha): folded, labelled, opt-in — the printed boxes above stay the text. Only sentences whose machine anvaya
+    // passed every code check carry s.anv (build_bhasya_parse.js); a clause the checks left alone is shown as printed.
+    if (s.anv) h += '<details class="vvp-anv" style="margin:.5rem 0"><summary class="hint" style="cursor:pointer">🔀 machine anvaya (prose order) — may mislead</summary>'
+      + '<div class="prose" style="margin:.3rem 0">' + s.anv.map(function (ws) { return ws.map(function (n) { var t = tOf(n); return t ? esc(t.w) : ''; }).join(' '); }).join(' <span class="sm">‖</span> ') + '</div>'
+      + '<p class="note">The same words re-ordered into prose order by a machine, clause by clause. It passed automatic checks but is not reviewed sentence by sentence — the boxes above are the text as printed. ⚑ tells us where it misleads.</p></details>';
     var vcl = s.clauses.filter(function (c) { return c.verb; });
     if (vcl.length) {
       h += '<details style="margin:.6rem 0"><summary class="hint" style="cursor:pointer">✔ check yourself — which word is the kriyā?</summary>';

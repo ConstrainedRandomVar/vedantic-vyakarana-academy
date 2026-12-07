@@ -1638,8 +1638,8 @@ function paintOffline() {
   if (!off) { if (b) b.remove(); return; }
   if (!b) { b = document.createElement('div'); b.id = 'offBanner'; b.className = 'off-banner'; b.setAttribute('role', 'status'); app.prepend(b); }
   b.innerHTML = items.length
-    ? '<b>Offline</b> — saved on this device: ' + items.map(it => `<a href="${esc(it.first)}">${esc(nameOf.get(it.key) || it.title)}</a>`).join(' · ')
-    : '<b>Offline</b> — nothing saved yet. While online, open a text and use ☰ → ⤓ <i>Save this text for offline</i>.';
+    ? '<b>Offline</b> — saved on this device: ' + items.map(it => `<a href="${esc(it.first)}">${esc(nameOf.get(it.key) || it.title)}</a>`).join(' · ') + ' · <a href="help-offline.html">help</a>'
+    : '<b>Offline</b> — nothing saved yet. While online, open a text and use ☰ → ⤓ <i>Save this text for offline</i> (<a href="help-offline.html">how</a>).';
 }
 // ☰ menu "Go to" links (2026-10-24) land here as index.html#<sectionId>: unfold that section (remembered, like a heading click)
 // and scroll to it. Also on hashchange (a link clicked while already on the homepage, or from another SPA screen).

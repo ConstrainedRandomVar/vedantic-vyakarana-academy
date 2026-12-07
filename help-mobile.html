@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Use it as an app — अध्ययन-सहकारी</title>
-<!-- help-mobile.html — installing the site as a phone/tablet app + keeping the library safe (Harsha 2026-10-22). Linked from the
+<!-- help-mobile.html — installing the site as an app (phone, tablet, Mac, Windows) + keeping the library safe (Harsha 2026-10-22). Linked from the
      homepage (app.js), help-settings.html and the library Backup tab. Static page; shipped by build_deploy.js (PERSONAL list).
      Keep the offline card in step with build_deploy.js §7 (sw.js) + vv-offline.js. -->
 <style>
@@ -35,7 +35,8 @@ main a:not([class]){color:var(--acc)}   /* body links: site accent in both theme
 <body>
 <header><a class="brand" href="index.html" data-vv-brand data-short="अध्य·सहकारी" title="अध्ययन-सहकारी — Home" aria-label="अध्ययन-सहकारी — Home"><span class="bf">अध्ययन-सहकारी</span><span class="bs">अध्य·सहकारी</span><img class="vv-logo" src="diya-40.png" alt="" aria-hidden="true" style="height:1.3em;width:auto;vertical-align:-.28em;margin-left:5px"></a><h1>📱 Use it as an app</h1><button id="tog" title="light / dark">◐</button></header>
 <main>
-<p class="lead">You can put अध्ययन-सहकारी on your phone's or tablet's home screen. It then opens full-screen with its own icon, like an app. It is the same website: nothing comes from an app store, and it updates itself.</p>
+<p class="lead">You can put अध्ययन-सहकारी on your phone's or tablet's home screen, or in your computer's Dock, Start menu or taskbar. It then opens in its own window with its own icon, like an app. It is the same website: nothing comes from an app store, and it updates itself. Installing does not by itself keep texts for reading without a connection — for that, see <a href="help-offline.html">⤓ Read offline</a>.</p>
+<div class="card" style="border-color:var(--acc)"><h2><a href="help-offline.html">⤓ Want to read without a connection? → Read offline</a></h2><p>Saving texts for offline reading is a separate step, in the app or in a browser tab — on Mac, Windows, iPhone/iPad and Android.</p></div>
 
 <div class="card"><h2>iPhone · iPad</h2>
 <h3>Step 1 — open the link in Safari itself</h3>
@@ -51,6 +52,17 @@ main a:not([class]){color:var(--acc)}   /* body links: site accent in both theme
 <div class="card"><h2>Android</h2>
 <ol><li>If the link opened inside WhatsApp or another app, tap <b>⋮</b> → <b>Open in Chrome</b>.</li>
 <li>In Chrome, tap <b>⋮</b> → <b>Install app</b> (on some phones: <b>Add to Home screen</b> → <b>Install</b>).</li></ol></div>
+
+<div class="card" id="mac"><h2>Mac</h2>
+<ul><li><b>Chrome:</b> ⋮ (top right) → <b>Cast, save and share</b> → <b>Install page as app</b> → <b>Install</b>.</li>
+<li><b>Edge:</b> ⋯ → <b>Apps</b> → <b>Install this site as an app</b>.</li>
+<li><b>Safari</b> (macOS Sonoma or later): <b>File → Add to Dock</b> (or Share → Add to Dock). The Dock app keeps its own bookmarks and saved texts, separate from Safari.</li></ul>
+<p>The app then sits in the Dock and Launchpad. In Chrome and Edge it shares the browser's library and saved texts.</p></div>
+
+<div class="card" id="windows"><h2>Windows</h2>
+<ul><li><b>Edge:</b> ⋯ → <b>Apps</b> → <b>Install this site as an app</b>.</li>
+<li><b>Chrome:</b> ⋮ → <b>Cast, save and share</b> → <b>Install page as app</b> → <b>Install</b>.</li></ul>
+<p>It then opens from the Start menu (and can be pinned to the taskbar), and shares the browser's library and saved texts. Firefox does not install sites as apps; use it in a tab.</p></div>
 
 <div class="card"><h2>Updates — no reinstall needed</h2>
 <p>The app always fetches the latest version when you are online. If something looks out of date, close the app fully and open it again. <b>Never delete and reinstall the app to get an update</b> — on iPhone and iPad that erases your bookmarks and notes (see below).</p></div>
@@ -68,16 +80,12 @@ main a:not([class]){color:var(--acc)}   /* body links: site accent in both theme
 <p>Without sync, export every now and then — the file is then your only backup.</p></div>
 
 <div class="card" id="offline"><h2>Without a connection</h2>
-<p>To read a text anywhere — on a flight, with no signal — open any of its pages while online and choose <b>☰ → ⤓ Save this text for offline</b>. A short list shows what will be kept and how much space each part takes: the text itself (with the commentaries shown in its pages), each commentary that loads separately (for the Gītā: श्रीधरी, नीलकण्ठी, मधुसूदनी, शङ्करानन्दी, भाष्योत्कर्षदीपिका), and <b>Search within this text</b>. All are ticked; untick what you don't need. Saved texts stay up to date on their own: whenever you are online, only what changed is fetched again.</p>
-<ul><li>Pages you have simply opened are also kept, so a page you read recently usually opens offline too.</li>
-<li>See, change or remove saved texts in <a href="library.html#offline">★ My library → Offline</a> (or ☰ → ✓ Saved for offline on the text).</li>
-<li>On the home page, every text saved on this device shows <b>✓ offline</b>. With no connection, a line at the top lists your saved texts, and the other texts are dimmed.</li>
-<li>Search within a saved text works offline if you kept <b>Search within this text</b>. The full search (🔍, “all texts”) then also opens offline and searches the texts you saved with search; the others are greyed out in its Text list. The dictionary needs a connection.</li></ul></div>
+<p>Installing gives the site its own window; it does not keep texts for offline reading by itself. To read with no connection — in the app or in a browser tab — save each text with <b>☰ → ⤓ Save this text for offline</b>. Step by step, for Mac, Windows, iPhone/iPad and Android: <a href="help-offline.html">⤓ Read offline</a>.</p></div>
 
 <div class="card" id="readmode"><h2>Reading mode — just the text</h2>
 <p>On any screen — phone, tablet or laptop — after choosing the chapter and verse, tap the small round four-corners button at the bottom right, just above <b>⚑ report an issue</b>. The header goes away and the text fills the screen. Tapping a word still shows its card. To get the header back — to search, change verse or open ☰ — tap the same button again (its corners now point inward), or press Esc on a keyboard. A page always opens with the header showing.</p></div>
 
-<p class="foot">Last updated 3 November 2026. <a href="help-settings.html">⚙ Settings help</a> · <a href="privacy.html">Privacy</a> · <a href="about.html">Sources &amp; attribution</a></p>
+<p class="foot">Last updated 7 December 2026. <a href="help-offline.html">⤓ Read offline</a> · <a href="help-settings.html">⚙ Settings help</a> · <a href="privacy.html">Privacy</a> · <a href="about.html">Sources &amp; attribution</a></p>
 </main>
 <script>(function(){var r=document.documentElement;document.getElementById('tog').onclick=function(){var c=r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');r.setAttribute('data-theme',c==='dark'?'light':'dark');};})();</script>
 </body>

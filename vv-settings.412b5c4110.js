@@ -339,8 +339,11 @@
     menuEl.innerHTML = '<div data-m="set">' + item('⚙', 'Settings', 'Text size, script, word grammar, markers') + '</div>'
       + item('★', 'My library', 'Bookmarks, highlights, notes · backup', 'library.html')
       + '<div data-m="off" hidden></div>'
+      // device help, promoted out of the small bottom row (Harsha 2026-12-07: "not easily discoverable"); the sister site has no help pages
+      + (sister ? '' : '<hr><div class="mh">On your devices</div>' + item('📱', 'Use it as an app', 'Home screen, Dock or Start menu — Mac, Windows, iPhone/iPad, Android', 'help-mobile.html')
+        + item('⤓', 'Read offline', 'Save texts to read and search with no connection', 'help-offline.html'))
       + '<hr><div class="mh">Go to</div><div class="go">' + GO.filter(function (g) { return g[3]; }).map(function (g) { return item(g[0], g[1], '', 'index.html#' + g[2]); }).join('') + '</div>'
-      + (sister ? '' : '<hr><div class="hrow"><a href="help-mobile.html" role="menuitem">📱 App</a><a href="help-settings.html" role="menuitem">❓ Help</a>'
+      + (sister ? '' : '<hr><div class="hrow"><a href="help-settings.html" role="menuitem">❓ Help</a>'
         + '<a href="about.html" role="menuitem">ℹ Sources</a><a href="privacy.html" role="menuitem">🔒 Privacy</a></div>');
     document.body.appendChild(menuEl);
     [].forEach.call(menuEl.querySelectorAll('.go a'), function (a) { a.addEventListener('click', closeMenu); });   // same-page hash links: close the menu

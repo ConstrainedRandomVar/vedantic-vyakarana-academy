@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head><script data-vv-theme>(function(){var d=document.documentElement,K="vv_theme",m=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)"),last=null;function pref(){try{var t=localStorage.getItem(K);return t==="light"||t==="dark"?t:""}catch(e){return ""}}function apply(){last=pref()||(m&&m.matches?"dark":"light");d.setAttribute("data-theme",last)}apply();if(m&&m.addEventListener)m.addEventListener("change",function(){if(!pref())apply()});window.addEventListener("storage",function(e){if(e.key===K)apply()});try{new MutationObserver(function(){var v=d.getAttribute("data-theme");if(v!==last&&(v==="light"||v==="dark")){last=v;try{localStorage.setItem(K,v)}catch(e){}}}).observe(d,{attributes:true,attributeFilter:["data-theme"]})}catch(e){}window.__vvTheme={get:pref,set:function(v){try{v?localStorage.setItem(K,v):localStorage.removeItem(K)}catch(e){}apply()}}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Read offline — अध्ययन-सहकारी</title>
+<!-- help-offline.html — reading without a connection, on every device (Harsha 2026-12-07: "offline mode help, outside of try it as an app,
+     for Mac, Windows, iPhone/iPad and Android, in parallel to Use it as an App"). Linked from ☰ (vv-settings.js), the homepage offline
+     banner (app.js paintOffline), ★ Library → Offline and help-mobile.html. Static page; shipped by build_deploy.js (PERSONAL list).
+     Keep in step with vv-offline.js, build_deploy.js §7 (sw.js), searchtool/sw.js (search site worker) and search.html's offline mode. -->
+<style>
+:root{--bg:#fbfaf7;--card:#fff;--ink:#22201b;--muted:#6b6455;--line:#e6e0d4;--brand:#d97706;--acc:#b45309}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14161a;--card:#1c1f26;--ink:#e6e8ec;--muted:#bcc2cb;--line:#2b2f38;--brand:#f5b544;--acc:#f5b544}}
+:root[data-theme=dark]{--bg:#14161a;--card:#1c1f26;--ink:#e6e8ec;--muted:#bcc2cb;--line:#2b2f38;--brand:#f5b544;--acc:#f5b544}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 18px;display:flex;align-items:center;gap:14px}
+.brand{color:var(--brand);font-weight:800;font-size:15px;text-decoration:none;font-family:"Noto Serif Devanagari",serif;white-space:nowrap}
+.brand .bs{display:none}
+@media(max-width:640px){.brand .bf{display:none}.brand .bs{display:inline}}
+header h1{margin:0;font-size:17px;flex:1}
+#tog{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:3px 8px;cursor:pointer}
+main{max-width:820px;margin:0 auto;padding:18px 18px 60px}
+.lead{font-size:16.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 12px}
+.card h2{margin:0 0 4px;font-size:16px}
+.card h2 a{color:var(--acc);text-decoration:none}.card h2 a:hover{text-decoration:underline}
+.card p{margin:4px 0 0;color:var(--muted);font-size:14.5px}
+.dv{font-family:"Noto Serif Devanagari",serif}
+.ex{margin:6px 0 0;padding:6px 10px;border:1px dashed var(--line);border-radius:8px;font-family:"Noto Serif Devanagari",serif;font-size:15px;color:var(--ink)}
+ol{margin:6px 0 0;padding-left:22px;color:var(--muted);font-size:14.5px}ol li{margin:2px 0}ul{margin:6px 0 0;padding-left:20px;color:var(--muted);font-size:14.5px}h3{margin:10px 0 2px;font-size:14.5px}
+.foot{color:var(--muted);font-size:13.5px;margin-top:22px}
+main a:not([class]){color:var(--acc)}   /* body links: site accent in both themes (was the browser default blue — near-invisible in dark, 2026-10-24) */
+</style>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head>
+<body>
+<header><a class="brand" href="index.html" data-vv-brand data-short="अध्य·सहकारी" title="अध्ययन-सहकारी — Home" aria-label="अध्ययन-सहकारी — Home"><span class="bf">अध्ययन-सहकारी</span><span class="bs">अध्य·सहकारी</span><img class="vv-logo" src="diya-40.png" alt="" aria-hidden="true" style="height:1.3em;width:auto;vertical-align:-.28em;margin-left:5px"></a><h1>⤓ Read offline</h1><button id="tog" title="light / dark">◐</button></header>
+<main>
+<p class="lead">Any text can be kept on your device and read with no connection — on a flight, in a class with no signal, anywhere. This works in an ordinary browser tab on every device. It is separate from <a href="help-mobile.html">📱 using the site as an app</a>: installing only gives the site its own icon and window; saving a text is what makes it readable offline. You can do either, or both.</p>
+
+<div class="card" id="save"><h2>1 · Save a text (while online)</h2>
+<ol><li>Open any page of the text — for example any chapter of the Gītā.</li>
+<li>Choose <b>☰ → ⤓ Save this text for offline</b>.</li>
+<li>A short list shows what will be kept and how much space each part takes: the text itself (with the commentaries shown in its pages), each commentary that loads separately (for the Gītā: श्रीधरी, नीलकण्ठी, मधुसूदनी, शङ्करानन्दी, भाष्योत्कर्षदीपिका), and <b>Search within this text</b>. Untick what you don't need, and save.</li>
+<li>Repeat for each text you want. Saved texts keep themselves up to date: whenever you are online, only what changed is fetched again.</li></ol>
+<p>Pages you have simply opened are kept too, so a page you read recently often opens offline even if you never saved its text.</p></div>
+
+<div class="card" id="open"><h2>2 · Open it offline</h2>
+<ul><li>Open the site (or the app) the usual way. The home page always opens offline once you have visited it.</li>
+<li>Every text saved on this device shows <b>✓ offline</b> on the home page. With no connection, a line at the top lists your saved texts with links, and the texts you have not saved are dimmed.</li>
+<li>A text you did not save shows a short “You are offline” page with links back home and to your saved texts.</li></ul></div>
+
+<div class="card" id="search"><h2>3 · Search offline</h2>
+<ul><li><b>Within a text:</b> the 🔍 on a saved text's pages works offline if you kept <b>Search within this text</b>.</li>
+<li><b>All texts:</b> the full search (🔍 in the header, or “all texts”) also opens offline. It searches every text you saved with search and says which; the others are greyed out in its Text list. Save every text with search and it searches everything.</li>
+<li>The dictionary (📖) needs a connection.</li></ul></div>
+
+<div class="card" id="manage"><h2>4 · See, change or remove what is saved</h2>
+<p>Go to <a href="library.html#offline">★ My library → Offline</a> (or, on a saved text, ☰ → ✓ Saved for offline). There you can add or drop commentaries and search, or remove a text to free the space. Bookmarks, highlights and notes are not affected.</p></div>
+
+<div class="card" id="mac"><h2>Mac</h2>
+<ul><li><b>Chrome or Edge</b> (recommended): save texts in a normal tab. If you also install the site as an app (Chrome: ⋮ → <b>Cast, save and share → Install page as app</b>; Edge: ⋯ → <b>Apps → Install this site as an app</b>), the app and the browser share the same saved texts.</li>
+<li><b>Safari:</b> saving works in a tab, but Safari may clear a site's stored data after about 7 days without a visit, and your saved texts with it. Either open the site now and then, or use <b>File → Add to Dock</b> (macOS Sonoma or later) and save your texts <i>inside that Dock app</i> — it keeps its own storage, separate from the Safari tab.</li>
+<li><b>Firefox:</b> saving and reading offline work in a tab (Firefox does not install sites as apps).</li></ul></div>
+
+<div class="card" id="windows"><h2>Windows</h2>
+<ul><li><b>Edge or Chrome:</b> save texts in a normal tab. If you install the site as an app (Edge: ⋯ → <b>Apps → Install this site as an app</b>; Chrome: ⋮ → <b>Cast, save and share → Install page as app</b>), it opens from the Start menu or taskbar and shares the browser's saved texts.</li>
+<li><b>Firefox:</b> saving and reading offline work in a tab.</li>
+<li>Clearing the browser's history or site data (“cookies and site data”) also removes saved texts — save them again afterwards.</li></ul></div>
+
+<div class="card" id="ios"><h2>iPhone · iPad</h2>
+<ul><li><b>Safari and the Home-Screen app are separate.</b> The Home-Screen app (<a href="help-mobile.html">how to add it</a>) keeps its own storage: texts saved in a Safari tab are not in the app, and the reverse. Save your texts <i>in the one you will use offline</i> — usually the Home-Screen app.</li>
+<li>In a Safari tab, Safari may clear stored data after about 7 days without a visit; the Home-Screen app is the safer place for texts you rely on.</li>
+<li><b>Deleting the Home-Screen icon deletes everything it saved</b> — texts, bookmarks and notes. Updates come by themselves; never delete and re-add it to update.</li></ul></div>
+
+<div class="card" id="android"><h2>Android</h2>
+<ul><li>Use <b>Chrome</b> (if a link opened inside WhatsApp or another app, tap ⋮ → <b>Open in Chrome</b> first).</li>
+<li>The installed app (<a href="help-mobile.html">how to install</a>) and Chrome share the same saved texts — save once, read in either.</li>
+<li>If the phone runs very low on space, Chrome may clear stored site data; installing the app makes that less likely.</li></ul></div>
+
+<div class="card" id="check"><h2>Before you travel — a one-minute check</h2>
+<ol><li>Save the texts you need (step 1), in the browser or app you will use.</li>
+<li>Turn on <b>Airplane mode</b> (or switch Wi-Fi off).</li>
+<li>Open the site: your texts should show <b>✓ offline</b>. Open one, turn a few pages, try a search.</li>
+<li>Turn Airplane mode off again.</li></ol></div>
+
+<p class="foot">Last updated 7 December 2026. <a href="help-mobile.html">📱 Use it as an app</a> · <a href="help-settings.html">⚙ Settings help</a> · <a href="privacy.html">Privacy</a> · <a href="about.html">Sources &amp; attribution</a></p>
+
+</main>
+<script>(function(){var r=document.documentElement;document.getElementById('tog').onclick=function(){var c=r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');r.setAttribute('data-theme',c==='dark'?'light':'dark');};})();</script>
+</body>
+</html>

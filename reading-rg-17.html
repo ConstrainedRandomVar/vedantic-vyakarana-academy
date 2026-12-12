@@ -112,6 +112,7 @@ body.view-both .ardha-int{display:none}
 .gtr{font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:14px;color:var(--muted);margin-top:3px;line-height:1.5}.gtr i{color:var(--sam);font-style:italic}
 .moola.gmoola{font-size:19px}.gmoola .gw{cursor:help}.moolatr{margin:0 0 10px}
 .mw{padding:1px;border-radius:4px;transition:background .25s}.mw.flash{background:#fde68a;color:#7c2d12}
+.gw[data-flag]::after{content:"⚑";font-size:.62em;vertical-align:super;color:var(--muted);margin-left:1px}
 .pratika{color:var(--morph);font-weight:700;cursor:pointer;border-bottom:1.5px dotted var(--morph)}.pratika:hover{background:rgba(26,86,219,.09)}
 .bhcite{font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:.68em;color:var(--cite);white-space:nowrap;vertical-align:.12em;opacity:.9;user-select:all}
 .pratika{transition:background .25s}.pratika.flash{background:#fde68a;color:#7c2d12}
@@ -185,7 +186,7 @@ body:not(.anvaya-on) .anvaya-layer{display:none}#tip .kvh,.gtip .kvh{cursor:poin
 .spk::after{content:" —"}
 body.mode-sandhi .vpada .spk{display:none}</style><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head><body class="mode-sandhi view-mula"><div class="wrap">
 <div class="topbar"><a href="index.html" style="color:var(--brand);font-weight:800;font-size:15px;text-decoration:none;font-family:'Noto Serif Devanagari',serif" data-vv-brand data-short="अध्य·सहकारी" title="अध्ययन-सहकारी — Home" aria-label="अध्ययन-सहकारी — Home">अध्ययन-सहकारी</a><a href="reading-rg.html" style="color:var(--muted);font-size:13px;text-decoration:none">← back</a><div class="grow"><button id="tog">◐ theme</button></div></div>
-<h1>श्रीरमणगीता (Śrī Ramaṇa Gītā) · सप्तदशः अध्यायः · ज्ञानप्राप्तिविचारः — reading (मनन)</h1>
+<h1>श्रीरमणगीता (Śrī Ramaṇa Gītā) · सप्तदशः अध्यायः · ज्ञानप्राप्तिविचारः</h1>
 
 <style>#reading-nav{position:sticky;top:0;z-index:50;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 18px;box-shadow:0 2px 10px rgba(0,0,0,.04);display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
 #reading-nav .rn-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
@@ -490,15 +491,15 @@ function card(el){
     if(!gws.length)return '';var pd=[],mn=[],gr=[],pl=[];
     for(var i=0;i<gws.length;i++){var g=gws[i];pd.push(g.getAttribute('data-hw')||g.textContent||'');
       var m=g.getAttribute('data-mng');if(m)mn.push(m);var gg=g.getAttribute('data-gram');if(gg)gr.push(gg);var pp=g.getAttribute('data-peel');if(pp)pl.push(pp);}
-    var hf=VVCard.text({w:el.textContent||'',mng:mn.join(' · '),p:pd.join(' '),g:gr.join(' · '),peel:pl.length?pl.join('§§').split('§§'):null},{kv:(function(){var kk=[];for(var z=0;z<gws.length;z++){var za=gws[z].getAttribute('data-kv');if(za)kk=kk.concat(za.split(';'));}return kk.length&&typeof kvrow==='function'?kvrow(kk.map(function(x){return x.charAt(0)==='*'?[x.slice(1),1]:(x.charAt(0)==='+'||gws.length>1)?[(x.charAt(0)==='+'?x.slice(1):x),2]:[x];})):'';})()});   // the ONE card shell (app/vv-card.js); plain-text values, escaped there
+    var hf=VVCard.text({w:el.textContent||'',mng:mn.join(' · '),p:pd.join(' '),g:gr.join(' · '),pbh:el.getAttribute('data-pbh')||'',peel:pl.length?pl.join('§§').split('§§'):null},{kv:(function(){var kk=[];for(var z=0;z<gws.length;z++){var za=gws[z].getAttribute('data-kv');if(za)kk=kk.concat(za.split(';'));}return kk.length&&typeof kvrow==='function'?kvrow(kk.map(function(x){return x.charAt(0)==='*'?[x.slice(1),1]:(x.charAt(0)==='+'||gws.length>1)?[(x.charAt(0)==='+'?x.slice(1):x),2]:[x];})):'';})()});   // the ONE card shell (app/vv-card.js); plain-text values, escaped there
     for(var j=0;j<gws.length;j++){var tj=gws[j].getAttribute('data-t');if(tj&&document.getElementById(tj)){hf+=jrowM(tj);break;}}
     return hf;}
   // a sandhi-differing word (data-hw = its पद form, .bhsj = the printed slice): headword = the PRINTED word, पदच्छेद row = the पद —
   // the unified views' rule (#9b; round 8 stage S, Harsha 2026-11-24)
   var hw=el.getAttribute('data-hw'),sj=hw?el.querySelector('.bhsj'):null,w=sj?sj.textContent:(hw||el.textContent||''),p=sj&&hw!==w?hw:'';
   var mng=el.getAttribute('data-mng')||'';var gram=el.getAttribute('data-gram')||'';var peel=el.getAttribute('data-peel')||'';
-  if(!mng&&!gram&&!peel)return '';
-  var h=VVCard.text({w:w,mng:mng,p:p,g:gram,peel:peel?peel.split('§§'):null},{kv:(function(){var kvs=el.getAttribute('data-kv');return kvs&&typeof kvrow==='function'?kvrow(kvs.split(';').map(function(x){return x.charAt(0)==='*'?[x.slice(1),1]:x.charAt(0)==='+'?[x.slice(1),2]:[x];})):'';})()});   // the ONE card shell (app/vv-card.js); plain-text values, escaped there
+  if(!mng&&!gram&&!peel&&!el.getAttribute('data-pbh'))return '';
+  var h=VVCard.text({w:w,mng:mng,p:p,g:gram,pbh:el.getAttribute('data-pbh')||'',peel:peel?peel.split('§§'):null},{kv:(function(){var kvs=el.getAttribute('data-kv');return kvs&&typeof kvrow==='function'?kvrow(kvs.split(';').map(function(x){return x.charAt(0)==='*'?[x.slice(1),1]:x.charAt(0)==='+'?[x.slice(1),2]:[x];})):'';})()});   // the ONE card shell (app/vv-card.js); plain-text values, escaped there
   var tt=el.getAttribute('data-t');if(tt&&document.getElementById(tt))h+=jrowM(tt);
   return h;}
 function jrowM(id){return '<div class="jumps"><span class="jrow" data-jt="'+id+'">→ मूलम्</span></div>';}

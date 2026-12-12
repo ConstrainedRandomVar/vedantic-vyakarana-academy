@@ -112,6 +112,7 @@ body.view-both .ardha-int{display:none}
 .gtr{font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:14px;color:var(--muted);margin-top:3px;line-height:1.5}.gtr i{color:var(--sam);font-style:italic}
 .moola.gmoola{font-size:19px}.gmoola .gw{cursor:help}.moolatr{margin:0 0 10px}
 .mw{padding:1px;border-radius:4px;transition:background .25s}.mw.flash{background:#fde68a;color:#7c2d12}
+.gw[data-flag]::after{content:"⚑";font-size:.62em;vertical-align:super;color:var(--muted);margin-left:1px}
 .gw.pratika.lmq{color:var(--morph);font-style:normal}.pratika{color:var(--morph);font-weight:700;cursor:pointer;border-bottom:1.5px dotted var(--morph)}.pratika:hover{background:rgba(26,86,219,.09)}
 .bhcite{font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:.68em;color:var(--cite);white-space:nowrap;vertical-align:.12em;opacity:.9;user-select:all}
 .pratika{transition:background .25s}.pratika.flash{background:#fde68a;color:#7c2d12}
@@ -181,7 +182,7 @@ body.view-mula .rolelegend{display:none}
 .anvaya .dnd{color:var(--muted);font-weight:400;padding:0 .15em}
 body:not(.anvaya-on) .anvaya-layer{display:none}#tip .kvh,.gtip .kvh{cursor:pointer}#tip .kva::before,.gtip .kva::before{content:"▸";opacity:.7}#tip .kvrow.open .kva::before,.gtip .kvrow.open .kva::before{content:"▾"}#tip .kvbody,.gtip .kvbody{display:none}#tip .kvrow.open .kvbody,.gtip .kvrow.open .kvbody{display:block}#tip .kvb,.gtip .kvb{margin:1px 0 3px 8px}#tip .kv1 .kvb,.gtip .kv1 .kvb{margin:0 0 2px}#tip .kvs,.gtip .kvs{font-family:"Noto Serif Devanagari",serif;font-weight:700}#tip .kvl,.gtip .kvl{font-size:12px;line-height:1.45;margin:1px 0;font-family:"Noto Serif Devanagari",serif}#tip .kvd,.gtip .kvd{opacity:.6;font-size:11px}#tip .kvx,.gtip .kvx{display:none}#tip .kvb.open .kvx,.gtip .kvb.open .kvx{display:block}#tip .kvlong:not(.open) .kvl,.gtip .kvlong:not(.open) .kvl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#tip .kvlong:not(.open) .kvx,.gtip .kvlong:not(.open) .kvx{display:none}#tip .kvm,.gtip .kvm{font-size:11px;opacity:.75;border:1px solid var(--tipline,rgba(255,255,255,.3));border-radius:8px;padding:0 6px;margin-left:2px;cursor:pointer}</style><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head><body class="mode-sandhi view-mula"><div class="wrap">
 <div class="topbar"><a href="index.html" style="color:var(--brand);font-weight:800;font-size:15px;text-decoration:none;font-family:'Noto Serif Devanagari',serif" data-vv-brand data-short="अध्य·सहकारी" title="अध्ययन-सहकारी — Home" aria-label="अध्ययन-सहकारी — Home">अध्ययन-सहकारी</a><a href="index.html" style="color:var(--muted);font-size:13px;text-decoration:none">← back</a><div class="grow"><button id="tog">◐ theme</button></div></div>
-<h1>उपदेशसारम् (Upadeśa Sāram) — reading (मनन)</h1>
+<h1>उपदेशसारम् (Upadeśa Sāram)</h1>
 <details class="sad-about"><summary>About the book</summary>
 <div class="sad-about-body">
 <div class="sad-ab-lede">Upadeśa Sāram — “the essence of instruction” — is <strong>Bhagavān Śrī Ramaṇa Maharṣi</strong>’s own thirty-verse distillation of the spiritual path, from action offered to Īśvara, through worship, japa and meditation, to self-enquiry and abidance in the Self. The bhāṣya (commentary) is by his premier disciple, <strong>Vāsiṣṭha Kāvyakaṇṭha Gaṇapati Muni</strong>.</div>
@@ -496,15 +497,15 @@ function card(el){
     if(!gws.length)return '';var pd=[],mn=[],gr=[],pl=[];
     for(var i=0;i<gws.length;i++){var g=gws[i];pd.push(g.getAttribute('data-hw')||g.textContent||'');
       var m=g.getAttribute('data-mng');if(m)mn.push(m);var gg=g.getAttribute('data-gram');if(gg)gr.push(gg);var pp=g.getAttribute('data-peel');if(pp)pl.push(pp);}
-    var hf=VVCard.text({w:el.textContent||'',mng:mn.join(' · '),p:pd.join(' '),g:gr.join(' · '),peel:pl.length?pl.join('§§').split('§§'):null},{kv:(function(){var kk=[];for(var z=0;z<gws.length;z++){var za=gws[z].getAttribute('data-kv');if(za)kk=kk.concat(za.split(';'));}return kk.length&&typeof kvrow==='function'?kvrow(kk.map(function(x){return x.charAt(0)==='*'?[x.slice(1),1]:(x.charAt(0)==='+'||gws.length>1)?[(x.charAt(0)==='+'?x.slice(1):x),2]:[x];})):'';})()});   // the ONE card shell (app/vv-card.js); plain-text values, escaped there
+    var hf=VVCard.text({w:el.textContent||'',mng:mn.join(' · '),p:pd.join(' '),g:gr.join(' · '),pbh:el.getAttribute('data-pbh')||'',peel:pl.length?pl.join('§§').split('§§'):null},{kv:(function(){var kk=[];for(var z=0;z<gws.length;z++){var za=gws[z].getAttribute('data-kv');if(za)kk=kk.concat(za.split(';'));}return kk.length&&typeof kvrow==='function'?kvrow(kk.map(function(x){return x.charAt(0)==='*'?[x.slice(1),1]:(x.charAt(0)==='+'||gws.length>1)?[(x.charAt(0)==='+'?x.slice(1):x),2]:[x];})):'';})()});   // the ONE card shell (app/vv-card.js); plain-text values, escaped there
     for(var j=0;j<gws.length;j++){var tj=gws[j].getAttribute('data-t');if(tj&&document.getElementById(tj)){hf+=jrowM(tj);break;}}
     return hf;}
   // a sandhi-differing word (data-hw = its पद form, .bhsj = the printed slice): headword = the PRINTED word, पदच्छेद row = the पद —
   // the unified views' rule (#9b; round 8 stage S, Harsha 2026-11-24)
   var hw=el.getAttribute('data-hw'),sj=hw?el.querySelector('.bhsj'):null,w=sj?sj.textContent:(hw||el.textContent||''),p=sj&&hw!==w?hw:'';
   var mng=el.getAttribute('data-mng')||'';var gram=el.getAttribute('data-gram')||'';var peel=el.getAttribute('data-peel')||'';
-  if(!mng&&!gram&&!peel)return '';
-  var h=VVCard.text({w:w,mng:mng,p:p,g:gram,peel:peel?peel.split('§§'):null},{kv:(function(){var kvs=el.getAttribute('data-kv');return kvs&&typeof kvrow==='function'?kvrow(kvs.split(';').map(function(x){return x.charAt(0)==='*'?[x.slice(1),1]:x.charAt(0)==='+'?[x.slice(1),2]:[x];})):'';})()});   // the ONE card shell (app/vv-card.js); plain-text values, escaped there
+  if(!mng&&!gram&&!peel&&!el.getAttribute('data-pbh'))return '';
+  var h=VVCard.text({w:w,mng:mng,p:p,g:gram,pbh:el.getAttribute('data-pbh')||'',peel:peel?peel.split('§§'):null},{kv:(function(){var kvs=el.getAttribute('data-kv');return kvs&&typeof kvrow==='function'?kvrow(kvs.split(';').map(function(x){return x.charAt(0)==='*'?[x.slice(1),1]:x.charAt(0)==='+'?[x.slice(1),2]:[x];})):'';})()});   // the ONE card shell (app/vv-card.js); plain-text values, escaped there
   var tt=el.getAttribute('data-t');if(tt&&document.getElementById(tt))h+=jrowM(tt);
   return h;}
 function jrowM(id){return '<div class="jumps"><span class="jrow" data-jt="'+id+'">→ मूलम्</span></div>';}

@@ -394,7 +394,7 @@ ${LABEL_CSS}`;
       setRef(nr.indexOf(prev) >= 0 ? prev : (keep != null && nr.indexOf(String(keep)) >= 0 ? String(keep) : nr[0]));
     }
 
-    let spyUntil = 0;   // scrollspy suppression window: quiet the spy while a programmatic jump smooth-scrolls
+    let spyUntil = 0, held = false;   // held: a search landing pinned the picker to its verse until the reader scrolls   // scrollspy suppression window: quiet the spy while a programmatic jump smooth-scrolls
     // Pick the VISIBLE anchor for a ref. VC's ardha-region swap renders each affected verse under BOTH a spine
     // `v-<ref>` (.ardha-int) and an edition-unit `vb-<ref>` (.ardha-half), and hides one via display:none per
     // mode (मूलम् hides .ardha-half; भाष्यम् hides .ardha-int). Targeting the always-`v-` anchor scrolled to the
@@ -442,9 +442,12 @@ ${LABEL_CSS}`;
         }
         return best;
       };
+      // the in-text search panel (#vvs, vv-insearch.js) sits sticky under the bar: what is behind it is not being read — the line
+      // is its bottom while it is open (BG 4.34 landing showed «33» from the tail of 4.33 behind the panel, Harsha 2026-12-13)
+      const panelBottom = function () { const p = document.getElementById('vvs'); if (!p || getComputedStyle(p).display === 'none') return 0; const r = p.getBoundingClientRect(); return r.top < innerHeight ? r.bottom : 0; };
       const spy = function () {
-        if (Date.now() < spyUntil) return;
-        const y = stickyBottom() + 8; let pick = null;
+        if (Date.now() < spyUntil || held) return;
+        const y = Math.max(stickyBottom(), panelBottom()) + 8; let pick = null;
         for (let i = 0; i < refs.length; i++) {
           const el = anchorFor(refs[i]);
           if (!el) continue;                                   // ref not on THIS page (split texts) → skip
@@ -455,9 +458,16 @@ ${LABEL_CSS}`;
       };
       let ticking = false;
       addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; spy(); }); } }, { passive: true });
+      // the reader's own scrolling ends a hold (a landing's smooth scroll fires scroll events but none of these)
+      const release = function () { held = false; };
+      ['wheel', 'touchstart', 'mousedown'].forEach(function (ev) { addEventListener(ev, release, { passive: true, capture: true }); });
+      addEventListener('keydown', function (e) { if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/.test(e.key) && !/INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '')) release(); }, { capture: true });
     }
+    // a search landing (vv-landing.js) knows the verse it landed in: show it, and keep it until the reader scrolls — the landing
+    // puts the hit mid-screen, so the verse at the top line is often the previous one (2026-12-13)
+    function hold(ref) { ref = String(ref || ''); if (refs.indexOf(ref) < 0) return false; setRef(ref); held = true; return true; }
 
-    return { getRef: currentRef, setRef, setRefs, refresh: () => setRef(currentRef()) };
+    return { getRef: currentRef, setRef, setRefs, hold, refresh: () => setRef(currentRef()) };
   }
 
   return { LEVELS, FALLBACK, TEXT_NAMES, nameFor, labelHtml, devRef, LABEL_CSS, levelsFor, comps, optionsFor, esc, STYLE, mount };

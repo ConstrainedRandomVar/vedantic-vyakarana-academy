@@ -169,17 +169,18 @@
     if (b._file !== HERE) {   // another chapter page: let sync.js's ?hl= highlighter land it; vvsq reopens this panel there
       location.href = b._file + '?hl=' + encodeURIComponent(h.mt) + h.ctx + (side ? '&side=' + side + (b.c.tk ? '&vk=' + encodeURIComponent(b.c.tk) : '') : '') +
         (b._layer !== 'मूलम्' ? '&vw=1' : '') +
-        '&vvsq=' + encodeURIComponent(inp.value.trim()) + '&vvsi=' + i + (b._exact ? '#v-' + encodeURIComponent(b._ref) : b._near ? '&vn=' + encodeURIComponent(b._near) + '#v-intro' : '');
+        '&vvsq=' + encodeURIComponent(inp.value.trim()) + '&vvsi=' + i + (h.p ? '&vvsw=1' : '') + (b._exact ? '#v-' + encodeURIComponent(b._ref) : b._near ? '&vn=' + encodeURIComponent(b._near) + '#v-intro' : '');
       return;
     }
     REVEAL = b._layer !== 'मूलम्';   // a commentary hit: show the commentary if the reader is in mūla-only mode
-    highlightHere(h.mt, h.ctx, side, b.c.tk, b._exact ? 'v-' + b._ref : b._near ? 'v-intro' : null, b._near && !b._exact ? 'v-' + b._near : '');
+    highlightHere(h.mt, h.ctx, side, b.c.tk, b._exact ? 'v-' + b._ref : b._near ? 'v-intro' : null, b._near && !b._exact ? 'v-' + b._near : '', inp.value.trim(), h.p);
   }
   // ---- in-place landing: sync.js's own ?hl= highlighter (window.__vvLand), scrolled to land BELOW the nav + this bar ----
-  function highlightHere(term, ctx, side, vk, vid, vn) {
+  // q / wide: the reader's own query (and whether the hit was a "possible" one) — in पद mode the landing re-marks the hit on the पद words
+  function highlightHere(term, ctx, side, vk, vid, vn, q, wide) {
     if (!window.__vvLand) return;
     var cq = new URLSearchParams(ctx || '');
-    window.__vvLand(term, {side: side || null, vk: vk || null, id: vid || '', vn: vn || '', hb: cq.get('hb') || '', ha: cq.get('ha') || '', reveal: REVEAL, scrollTo: function (hit) {
+    window.__vvLand(term, {side: side || null, vk: vk || null, id: vid || '', vn: vn || '', hb: cq.get('hb') || '', ha: cq.get('ha') || '', q: q || '', wide: !!wide, reveal: REVEAL, scrollTo: function (hit) {
       var y = hit.getBoundingClientRect().top + scrollY - box.getBoundingClientRect().bottom - 70; scrollTo({top: Math.max(0, y), behavior: 'smooth'}); }});
   }
   function boot() {

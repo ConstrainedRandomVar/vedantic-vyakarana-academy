@@ -137,9 +137,92 @@
         nterm = v; fold = !!f; m = highlightIn(root); if (m) break outer; } }
     nterm = orig; fold = false; return m;
   }
+  function unwrap(m) { var p = m.parentNode; if (!p) return; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); }
   function clearMarks() {
-    document.querySelectorAll('mark.svhl').forEach(function (m) { var p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); });
+    document.querySelectorAll('mark.svhl').forEach(unwrap);
+    document.querySelectorAll('.svhl-near').forEach(function (e) { e.classList.remove('svhl-near'); });
   }
+  // ---- the reader's सन्धि/पद choice (2026-12-13, Harsha: a search landing must not override it, nor leave the knob lying) ----
+  // Two conventions: unified views body.metmode-* + #metseg button[data-m]; VC/PD/AB/… body.mode-* + .modebar button[data-mode].
+  function padaMode() { var c = document.body.classList; return c.contains('metmode-pada') || c.contains('mode-pada'); }
+  function setClasses(m) {   // display only — the reader's saved choice is never written here
+    var c = document.body.classList;
+    if (c.contains('metmode-sandhi') || c.contains('metmode-pada')) { c.remove('metmode-sandhi', 'metmode-pada'); c.add('metmode-' + m); }
+    if (c.contains('mode-sandhi') || c.contains('mode-pada')) { c.remove('mode-sandhi', 'mode-pada'); c.add('mode-' + m); }
+  }
+  function sandhiWithKnob() {   // a fresh page from the full search tool, or a hit the पद view cannot show: सन्धि, and the knob SAYS सन्धि
+    setClasses('sandhi');
+    document.querySelectorAll('#metseg button[data-m]').forEach(function (b) { b.classList.toggle('on', b.dataset.m === 'sandhi'); });
+    document.querySelectorAll('.modebar button[data-mode]').forEach(function (b) { b.classList.toggle('on', b.dataset.mode === 'sandhi'); });
+  }
+  function shownEl(e) { return !!(e && e.isConnected && e.getClientRects().length); }
+  // पद re-match: the hit was found on the सन्धि text (what the index holds); in पद mode the reader sees the पद copies. Take the words the
+  // hit touched — a commentary word's .bhsp, a मूलम् सन्धि word's पद words (.jw data-pk → .vpada [data-k]) — run the reader's OWN query
+  // on their पद text with the search engine (SanskritSearch.snippet), and mark exactly what matches there («परिप्रश्» in परिप्रश्नेन,
+  // «आत्मा एव» for आत्मैव). No match → a dotted outline round those words (where the hit is), never a guessed mark (#9e). Returns the
+  // element to scroll to, or null when this page has no पद copy for a touched word (the caller falls back to सन्धि with the knob).
+  function toPada(q, wide) {
+    var marks = [].slice.call(document.querySelectorAll('mark.svhl')); if (!marks.length) return undefined;
+    setClasses('pada');
+    if (marks.every(shownEl)) return marks[0];                     // the hit is in words that read the same in both views
+    var units = [], unknown = false;
+    marks.forEach(function (m) {
+      var u = m.closest('.jw') || m.closest('.w');
+      if (!u) { if (!shownEl(m)) unknown = true; return; }
+      if (units.indexOf(u) < 0) units.push(u);
+    });
+    if (unknown) return null;
+    var pieces = [];
+    units.forEach(function (u) {
+      if (u.classList.contains('jw')) {
+        var v = u.closest('[id^="v-"]') || document;
+        (u.getAttribute('data-pk') || '').split('|').forEach(function (k) { var e = k && (v.querySelector('.vpada [data-k="' + k + '"]') || document.querySelector('.vpada [data-k="' + k + '"]')); if (e && pieces.indexOf(e) < 0) pieces.push(e); });
+      } else { var e = u.querySelector('.bhsp') || u; if (pieces.indexOf(e) < 0) pieces.push(e); }
+    });
+    if (!pieces.length || !pieces.every(shownEl)) return null;
+    // a printed word the सन्धि hit covers WHOLE (every letter): its पद pieces are wholly the hit too — solid even when the query itself
+    // does not re-match the पद text (a joined query «tadviddhi» vs पद «तत् विद्धि»); a word only partly covered gets the outline
+    var letters = function (t) { return (t || '').replace(/[^\u0900-\u0963\u0966-\u097F]/g, '').replace(/ऽ/g, ''); };
+    var whole = units.map(function (u) {
+      var sj = u.classList.contains('jw') ? u : (u.querySelector('.bhsj') || u), got = '';
+      [].forEach.call(sj.querySelectorAll('mark.svhl'), function (m) { got += m.textContent; });
+      return !!got && letters(got) === letters(sj.textContent);
+    });
+    var piecesOf = function (u) { if (!u.classList.contains('jw')) return [u.querySelector('.bhsp') || u]; var v = u.closest('[id^="v-"]') || document;
+      return (u.getAttribute('data-pk') || '').split('|').map(function (k) { return k && (v.querySelector('.vpada [data-k="' + k + '"]') || document.querySelector('.vpada [data-k="' + k + '"]')); }).filter(Boolean); };
+    marks.forEach(function (m) { if (units.indexOf(m.closest('.jw') || m.closest('.w')) >= 0) unwrap(m); });
+    var SS = window.SanskritSearch, surface = '', map = [];
+    pieces.forEach(function (pc, i) {
+      if (i) { surface += ' '; map.push(null); }
+      var w = document.createTreeWalker(pc, NodeFilter.SHOW_TEXT, null), n;
+      while ((n = w.nextNode())) { if (!shownEl(n.parentElement)) continue; for (var j = 0; j < n.nodeValue.length; j++) { surface += n.nodeValue[j]; map.push([n, j]); } }
+    });
+    var a = -1, b = -1;
+    if (SS && q) {
+      var exs = [SS.expandQuery(q, 'sandhi')]; if (wide) exs.push(SS.expandQuery(q, 'sandhi', true));
+      for (var x = 0; x < exs.length && a < 0; x++) {
+        var sn = SS.snippet(SS.prepBlock(surface), exs[x]), i1 = sn.indexOf(SS.M1), i2 = sn.indexOf(SS.M2);
+        if (i1 < 0 || i2 <= i1) continue;
+        var pre = sn.slice(0, i1).replace(/^…/, ''), mid = sn.slice(i1 + 1, i2), at = surface.indexOf(pre + mid);
+        if (at >= 0 && mid) { a = at + pre.length; b = a + mid.length; }
+      }
+    }
+    if (a < 0) {
+      var firstEl = null;
+      units.forEach(function (u, ui) { piecesOf(u).forEach(function (pc) {
+        if (whole[ui]) { var mk = document.createElement('mark'); mk.className = 'svhl'; while (pc.firstChild) mk.appendChild(pc.firstChild); pc.appendChild(mk); firstEl = firstEl || mk; }
+        else { pc.classList.add('svhl-near'); firstEl = firstEl || pc; } }); });
+      return firstEl || pieces[0];
+    }
+    // wrap [a, b) — one segment per text node, back to front so offsets stay valid
+    var segs = [], k;
+    for (k = a; k < b; k++) { var mp = map[k]; if (!mp) continue; var sg = segs[segs.length - 1]; if (sg && sg[0] === mp[0] && sg[2] === mp[1]) sg[2] = mp[1] + 1; else segs.push([mp[0], mp[1], mp[1] + 1]); }
+    var first = null;
+    for (k = segs.length - 1; k >= 0; k--) { try { var r = document.createRange(); r.setStart(segs[k][0], segs[k][1]); r.setEnd(segs[k][0], segs[k][2]); var mk = document.createElement('mark'); mk.className = 'svhl'; r.surroundContents(mk); first = mk; } catch (e) {} }
+    return first || pieces[0];
+  }
+  // #1 (2026-12-13): the verse picker shows the verse the hit is in — not the previous verse's tail at the top line — until the reader scrolls
+  function holdVerse(el) { try { var v = el && el.closest && el.closest('[id^="v-"],[id^="vb-"]'); if (v && window.__readingNav && window.__readingNav.hold) window.__readingNav.hold(v.id.replace(/^vb?-/, ''));   /* vb-: VC's भाष्यम्-mode edition-unit copy */ } catch (e) {} }
   // opts: {side, vk, id} — id = the verse element id to search first (else the URL hash); scrollTo(el) overrides scrolling
   function land(t, opts) {
     opts = opts || {}; rawTerm = trimTerm(t); nterm = nrmOf(rawTerm).s; if (!nterm) return;
@@ -154,13 +237,29 @@
     // conventions exist: VC bhāṣya uses mode-*, the unified upaniṣad/Gita views use metmode-*. Force
     // BOTH to sandhi (harmless where absent) — else a पद-mode reader lands on a mark inside a
     // display:none .vjoin and sees nothing (the 2026-09-16 mandukya ?hl= miss).
-    try {
-      document.body.classList.remove('mode-pada'); document.body.classList.add('mode-sandhi');
-      document.body.classList.remove('metmode-pada'); document.body.classList.add('metmode-sandhi');
-    } catch (e) {}
+    // 2026-12-13: a पद reader using the IN-TEXT search (opts.q, or vvsq on a cross-chapter hit) stays in पद — the hit is found on the
+    // सन्धि text inside one synchronous step (nothing painted) and re-marked on the पद words (toPada). A fresh page from the full search
+    // tool has no reader's view to keep: सन्धि, with the knob saying so (never saved — the reader's own choice stays for normal opening).
+    var qs0 = new URLSearchParams(location.search);
+    var q = 'q' in opts ? opts.q : (qs0.get('vvsq') || ''), wide = 'wide' in opts ? opts.wide : qs0.get('vvsw') === '1';
+    var rematch = padaMode() && !!q && !opts.__noPada;
+    if (rematch && !window.SanskritSearch && !opts.__ssTried) {   // a cross-chapter arrival: the engine may not be loaded yet (offline: the saved copy)
+      var o3 = {}; for (var k3 in opts) o3[k3] = opts[k3]; o3.__ssTried = true;
+      var sc = document.createElement('script'); sc.src = '../prasthanatrayi-search/lib/sanskrit-search.js';
+      sc.onload = function () { run(o3); }; sc.onerror = function () { o3.__noPada = true; run(o3); };
+      document.head.appendChild(sc); return;
+    }
+    if (!rematch) sandhiWithKnob();
+    var sandhiOn = function () { if (rematch) setClasses('sandhi'); };
+    // the hit (or the verse) → पद re-mark if the reader is in पद, hold the picker on its verse, scroll
+    var finish = function (hit, scope) {
+      if (rematch) { var ph = hit ? toPada(q, wide) : (setClasses('pada'), undefined); if (ph === null) { sandhiWithKnob(); } else if (ph) hit = ph; }
+      if (hit) { holdVerse(hit); setTimeout(function () { scrollEl(hit); }, 60); }
+      else if (scope) { holdVerse(scope); setTimeout(function () { scrollEl(scope); }, 60); }
+    };
     if (!document.getElementById('svhl-style')) {
       var st = document.createElement('style'); st.id = 'svhl-style';
-      st.textContent = '.svhl{background:#fde68a;color:inherit;border-radius:2px;padding:0 1px;box-shadow:0 0 0 2px #fde68a}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .svhl{background:#8a7414;color:#fff;box-shadow:0 0 0 2px #8a7414}}:root[data-theme=dark] .svhl{background:#8a7414;color:#fff;box-shadow:0 0 0 2px #8a7414}';
+      st.textContent = '.svhl-near{outline:2px dotted #d97706;outline-offset:2px;border-radius:3px}.svhl{background:#fde68a;color:inherit;border-radius:2px;padding:0 1px;box-shadow:0 0 0 2px #fde68a}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .svhl{background:#8a7414;color:#fff;box-shadow:0 0 0 2px #8a7414}}:root[data-theme=dark] .svhl{background:#8a7414;color:#fff;box-shadow:0 0 0 2px #8a7414}';
       document.head.appendChild(st);
     }
     var scope = null, h = opts.id || (location.hash || '').replace(/^#/, '');
@@ -208,15 +307,15 @@
       if (vk) { var ds = root.querySelectorAll('.tk-inline[data-side="' + side + '"] details.vk-tk[data-tk="' + vk + '"]');
         for (var j = 0; j < ds.length; j++) ds[j].open = true; }   // fires 'toggle' → the fold-out clones its text in
       setTimeout(function () {
+        sandhiOn();
         // the hit's verse is known → search ONLY there (CLAUDE.md #9e: no mark beats a wrong occurrence); else the page
         var hit2 = hasCtx()
           ? (tryLanes(true) || landIn([scope || document.body], true) || tryLanes(false) || landIn([scope || document.body], false))
           : (tryLanes() || (scope ? highlightIn(scope) : highlightIn(document.body)));
         if (!hit2 && vn) { root = vn; lanes = vn.querySelectorAll('.tk-inline[data-side="' + side + '"]');
           hit2 = hasCtx() ? (tryLanes(true) || landIn([vn], true) || tryLanes(false) || landIn([vn], false)) : (tryLanes() || highlightIn(vn)); }
-        if (hit2) { for (var dd = hit2.closest && hit2.closest('details'); dd; dd = dd.parentElement && dd.parentElement.closest('details')) dd.open = true;   // a hit in a collapsed fold-out (Pūrṇānandī) — open it first
-          setTimeout(function () { scrollEl(hit2); }, 60); }
-        else if (scope) setTimeout(function () { scrollEl(scope); }, 60);
+        if (hit2) for (var dd = hit2.closest && hit2.closest('details'); dd; dd = dd.parentElement && dd.parentElement.closest('details')) dd.open = true;   // a hit in a collapsed fold-out (Pūrṇānandī) — open it first
+        finish(hit2, scope);
       }, vk ? 120 : 0);
       return;
     }
@@ -226,6 +325,7 @@
     // verse known → that verse, then the verses AFTER it (a span block), never the whole page (#9e); no verse → the page
     var verseOnly = 'hv' in opts ? opts.hv : qs.get('hv') === '1';
     var hit;
+    sandhiOn();
     if (!hasCtx()) hit = scope ? (highlightIn(scope) || (verseOnly ? relaxedIn(scope) : ((vn && highlightIn(vn)) || (chapLevel ? null : forwardFrom(scope))))) : highlightIn(document.body);
     // context known: an exact-context occurrence in the verse (then vn, then the verses after it, for a span block) before
     // settling for a lenient pick in the verse itself
@@ -236,8 +336,7 @@
       // page restores a visarga the index snippet has in sandhi: «प्रार्थयन्तः» vs «प्रार्थयन्तो»; Gītā 4.12 «फलनिष्पत्तिं», 2026-12-03):
       // the same few following verses, leniently — reached only when the linked verse itself has no occurrence (landIn above is null)
       (!verseOnly && !chapLevel && forwardFrom(scope, false, 6)) || (verseOnly ? relaxedIn(scope) : null);
-    if (hit) setTimeout(function () { scrollEl(hit); }, 60);
-    else if (scope) setTimeout(function () { scrollEl(scope); }, 60);
+    finish(hit, scope);
   }
   if (term) {
     rawTerm = term; nterm = nrmOf(term).s;

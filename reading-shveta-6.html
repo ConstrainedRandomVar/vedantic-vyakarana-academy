@@ -479,7 +479,7 @@ ${LABEL_CSS}`;
       setRef(nr.indexOf(prev) >= 0 ? prev : (keep != null && nr.indexOf(String(keep)) >= 0 ? String(keep) : nr[0]));
     }
 
-    let spyUntil = 0;   // scrollspy suppression window: quiet the spy while a programmatic jump smooth-scrolls
+    let spyUntil = 0, held = false;   // held: a search landing pinned the picker to its verse until the reader scrolls   // scrollspy suppression window: quiet the spy while a programmatic jump smooth-scrolls
     // Pick the VISIBLE anchor for a ref. VC's ardha-region swap renders each affected verse under BOTH a spine
     // `v-<ref>` (.ardha-int) and an edition-unit `vb-<ref>` (.ardha-half), and hides one via display:none per
     // mode (मूलम् hides .ardha-half; भाष्यम् hides .ardha-int). Targeting the always-`v-` anchor scrolled to the
@@ -527,9 +527,12 @@ ${LABEL_CSS}`;
         }
         return best;
       };
+      // the in-text search panel (#vvs, vv-insearch.js) sits sticky under the bar: what is behind it is not being read — the line
+      // is its bottom while it is open (BG 4.34 landing showed «33» from the tail of 4.33 behind the panel, Harsha 2026-12-13)
+      const panelBottom = function () { const p = document.getElementById('vvs'); if (!p || getComputedStyle(p).display === 'none') return 0; const r = p.getBoundingClientRect(); return r.top < innerHeight ? r.bottom : 0; };
       const spy = function () {
-        if (Date.now() < spyUntil) return;
-        const y = stickyBottom() + 8; let pick = null;
+        if (Date.now() < spyUntil || held) return;
+        const y = Math.max(stickyBottom(), panelBottom()) + 8; let pick = null;
         for (let i = 0; i < refs.length; i++) {
           const el = anchorFor(refs[i]);
           if (!el) continue;                                   // ref not on THIS page (split texts) → skip
@@ -540,9 +543,16 @@ ${LABEL_CSS}`;
       };
       let ticking = false;
       addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; spy(); }); } }, { passive: true });
+      // the reader's own scrolling ends a hold (a landing's smooth scroll fires scroll events but none of these)
+      const release = function () { held = false; };
+      ['wheel', 'touchstart', 'mousedown'].forEach(function (ev) { addEventListener(ev, release, { passive: true, capture: true }); });
+      addEventListener('keydown', function (e) { if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/.test(e.key) && !/INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '')) release(); }, { capture: true });
     }
+    // a search landing (vv-landing.js) knows the verse it landed in: show it, and keep it until the reader scrolls — the landing
+    // puts the hit mid-screen, so the verse at the top line is often the previous one (2026-12-13)
+    function hold(ref) { ref = String(ref || ''); if (refs.indexOf(ref) < 0) return false; setRef(ref); held = true; return true; }
 
-    return { getRef: currentRef, setRef, setRefs, refresh: () => setRef(currentRef()) };
+    return { getRef: currentRef, setRef, setRefs, hold, refresh: () => setRef(currentRef()) };
   }
 
   return { LEVELS, FALLBACK, TEXT_NAMES, nameFor, labelHtml, devRef, LABEL_CSS, levelsFor, comps, optionsFor, esc, STYLE, mount };
@@ -938,6 +948,36 @@ document.getElementById('tog').onclick=function(){
     });
   });
 })();</script><script>window.VVSYNC={slug:"Shveta"};</script><script src="sync.js" defer></script><script>(function(){
+  var depth=0,P=null,R=document.documentElement;
+  function barY(){var y=0;['navbar','reading-nav','vvs'].forEach(function(id){var e=document.getElementById(id);if(e&&e.offsetParent!==null&&getComputedStyle(e).display!=='none'){var r=e.getBoundingClientRect();if(r.bottom>y&&r.top<=y+2)y=r.bottom;}});return y+6;}
+  function shown(e){return !!(e&&e.isConnected&&e.getClientRects().length);}
+  function small(el){
+    var a=el.closest('.bhsj,.bhsp')?el.closest('.w'):null;            // a split word: its .w stays displayed in both सन्धि and पद
+    if(!a&&el.closest('.vjoin,.vpada'))a=el.closest('.mula-zone');     // one verse line per mode (सन्धि line / पद line)
+    if(!a)a=el.closest('.w,.jw,.dnd,.refbadge,.zlabel');
+    if(!a){var r=el.getBoundingClientRect();if(r.height>0&&r.height<160&&el!==document.body)a=el;}
+    return a;}
+  function capture(){
+    if(scrollY<1)return null;
+    var y=barY(),xs=[.5,.35,.65,.2,.8,.1,.9];
+    for(var d=0;d<240;d+=16)for(var i=0;i<xs.length;i++){var el=document.elementFromPoint(innerWidth*xs[i],y+d);if(!el||el===document.body||el===R)continue;
+      if(el.closest('#vvs,#reading-nav,#navbar,#tip'))continue;
+      var a=small(el);if(!a)continue;
+      var v=a.closest('[id^="v-"]'),mz=v&&v.querySelector('.mula-zone');
+      return {el:a,top:a.getBoundingClientRect().top,v:v,vtop:v?v.getBoundingClientRect().top:0,mz:mz,mztop:mz?mz.getBoundingClientRect().top:0,y:y};}
+    return null;}
+  function restore(p){
+    if(!p)return;var dy=null;
+    if(shown(p.el))dy=p.el.getBoundingClientRect().top-p.top;
+    else if(p.v&&shown(p.v)){
+      if(p.mz&&shown(p.mz)&&p.mztop>=p.y-4&&p.mztop<innerHeight)dy=p.mz.getBoundingClientRect().top-p.mztop;   // its मूलम् was on screen → same height
+      else dy=p.v.getBoundingClientRect().top-p.y;}                                                              // else the verse's start at the bar
+    if(dy!==null&&Math.abs(dy)>1)scrollBy(0,dy);}
+  window.__vvKeep=function(fn){
+    if(depth++===0){P=capture();R.style.overflowAnchor='none';}
+    try{fn();}finally{if(--depth===0){var p=P;P=null;restore(p);requestAnimationFrame(function(){R.style.overflowAnchor='';});}}};
+  window.__vvKeep.capture=capture;window.__vvKeep.restore=restore;
+})();</script><script>(function(){
   var KEY='vv_reading_moolaonly';
   var seg=document.getElementById('viewseg');if(!seg)return;
   var btns=[].slice.call(seg.querySelectorAll('button'));
@@ -946,18 +986,15 @@ document.getElementById('tog').onclick=function(){
   var saved='0';try{saved=localStorage.getItem(KEY)||'0';}catch(e){}
   apply(saved==='1');
   btns.forEach(function(b){b.addEventListener('click',function(){
-    var mo=b.dataset.v==='moola';apply(mo);
+    var mo=b.dataset.v==='moola';(window.__vvKeep||function(f){f();})(function(){apply(mo);});
     try{localStorage.setItem(KEY,mo?'1':'0');}catch(e){}
   });});
 })();</script><script>(function(){
   var BASE=(location.pathname.split('/').pop()||'').replace(/^reading-/,'').replace(/.html$/,''),done={},pend={},H={};
   function fill(side){[].forEach.call(document.querySelectorAll('.lzl[data-lz^="'+side+':"]'),function(el){
     var h=H[side][+el.getAttribute('data-lz').split(':')[1]];if(h!=null)el.insertAdjacentHTML('afterend',h);el.parentNode.removeChild(el);});}
-  // what the reader is looking at (the element just under the reading bar): a lane arriving ABOVE it — the default ṭīkā loads
-  // right after the page, often after a #v-ref landing — must not push it away; restored after the insert (works without
-  // browser scroll anchoring, e.g. Safari; the browser's own anchoring is paused meanwhile so the two never both correct)
-  function anchor(){ if(scrollY<1)return null; var n=document.getElementById('reading-nav'),y=(n?Math.max(0,n.getBoundingClientRect().bottom):0)+12;
-    var e=document.elementFromPoint(innerWidth/2,y); if(!e||e===document.body||e===document.documentElement)return null; return {e:e,t:e.getBoundingClientRect().top}; }
+  // a lane arriving ABOVE what the reader is looking at — the default ṭīkā loads right after the page, often after a #v-ref
+  // landing — must not push it away: the insert runs inside __vvKeep (KEEPSCRIPT)
   window.__vvLane=function(side){
     if(!side||done[side])return Promise.resolve();
     if(pend[side])return pend[side];
@@ -965,10 +1002,8 @@ document.getElementById('tog').onclick=function(){
     pend[side]=fetch('lane-'+BASE+'-'+side+'.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(j){
       if(j.gt){window.GTL=window.GTL||{};GTL[side]=j.gt;}if(j.kvd&&window.__kvMerge)window.__kvMerge(j.kvd);   // the lane's own cards (data-g="<side>")
       if(j.gtx){window.GTL=window.GTL||{};for(var gk in j.gtx)GTL[gk]=j.gtx[gk];}   // its sub-ṭīkā's own cards (Pūrṇānandī: data-g="purnanandi")
-      var a=anchor(),R=document.documentElement;R.style.overflowAnchor='none';
-      H[side]=j.h;fill(side);for(var s2 in H)if(s2!==side)fill(s2);   // a lane's placeholder inside another lane's fragment (ṭippaṇī पार्श्वे copies in the ṭīkā's side column)
-      if(a&&a.e.isConnected){var d=a.e.getBoundingClientRect().top-a.t;if(Math.abs(d)>1)scrollBy(0,d);}
-      requestAnimationFrame(function(){R.style.overflowAnchor='';});
+      (window.__vvKeep||function(f){f();})(function(){   // the lane arrives ABOVE what the reader is looking at → put the reader back (shared helper)
+        H[side]=j.h;fill(side);for(var s2 in H)if(s2!==side)fill(s2);});   // a lane's placeholder inside another lane's fragment (ṭippaṇī पार्श्वे copies in the ṭīkā's side column)
       done[side]=1;delete pend[side];try{document.dispatchEvent(new CustomEvent('vv:lane',{detail:side}));}catch(e){}
     }).catch(function(e){delete pend[side];if(window.console)console.warn('lane '+side+' failed to load',e);
       try{document.dispatchEvent(new CustomEvent('vv:lanefail',{detail:side}));}catch(_){}});   // vv-reader.js tells the reader (offline: not saved)
@@ -1003,19 +1038,19 @@ document.getElementById('tog').onclick=function(){
   }
   render();
   function fire(){ if(window.__vvView&&window.__vvView.onChange)window.__vvView.onChange(side,place); }
+  function keep(f){ (window.__vvKeep||function(g){g();})(f); }   // the reader stays on the verse they were reading (KEEPSCRIPT)
   sideBtns.forEach(function(b){b.addEventListener('click',function(){
     side=b.dataset.side||'';try{localStorage.setItem(CKEY,side);}catch(e){}
     // the view follows the pick (batch 2 #10): a verse commentary → मूलम् (verse alone), a bhāṣya ṭīkā → मूलम् + भाष्यम्.
     // A starting point only — the reader can switch the view afterwards. (Not on a remote/sync apply.)
     var on=b.dataset.on,vb=on&&document.querySelector('#viewseg button[data-v="'+(on==='mula'?'moola':'both')+'"]');
-    if(vb&&!vb.classList.contains('on'))vb.click();
-    render();fire();});});
+    keep(function(){if(vb&&!vb.classList.contains('on'))vb.click();render();});fire();});});
   placeBtns.forEach(function(b){b.addEventListener('click',function(){
-    place=b.dataset.place;try{localStorage.setItem(PKEY,place);}catch(e){}render();fire();});});
+    place=b.dataset.place;try{localStorage.setItem(PKEY,place);}catch(e){}keep(render);fire();});});
   // shared-reading bridge: expose the current view + a remote-apply (no persist, no re-broadcast) to sync.js
   window.__vvView=window.__vvView||{};
   window.__vvView.get=function(){return {side:side,place:place};};
-  window.__vvView.apply=function(ns,np){ if(ns!==undefined)side=ns||''; if(np!==undefined)place=(np==='side')?'side':'inter'; render(); };
+  window.__vvView.apply=function(ns,np){ if(ns!==undefined)side=ns||''; if(np!==undefined)place=(np==='side')?'side':'inter'; keep(render); };
 })();</script><script>(function(){
   var KEY='vv_reading_metmode';
   var seg=document.getElementById('metseg');if(!seg)return;
@@ -1024,18 +1059,8 @@ document.getElementById('tog').onclick=function(){
     btns.forEach(function(b){b.classList.toggle('on',b.dataset.m===m);});}
   var saved='sandhi';try{saved=localStorage.getItem(KEY)||'sandhi';}catch(e){}
   apply(saved);
-  // keep the reader's place: the toggle hides/shows the metrical verse and swaps every split word, so everything above the
-  // viewport changes height (and Safari has no CSS scroll anchoring). Pin the word at the top of the screen and put it back.
-  function topY(){var y=0;['navbar','reading-nav'].forEach(function(id){var e=document.getElementById(id);if(e&&e.offsetParent!==null){var r=e.getBoundingClientRect();if(r.bottom>y&&r.top<=1)y=r.bottom;}});return y+6;}
-  function pin(){var y=topY(),xs=[.5,.35,.65,.2,.8];
-    for(var d=0;d<200;d+=16)for(var i=0;i<xs.length;i++){var el=document.elementFromPoint(window.innerWidth*xs[i],y+d);if(!el)continue;
-      var a=el.closest('.bhsj,.bhsp')?el.closest('.w'):null;                         // a split word: its .w stays displayed in both modes
-      if(!a&&el.closest('.vjoin,.vpada'))a=el.closest('.mula-zone');                   // one verse line per mode: the सन्धि line hides in पद mode, the पद line in सन्धि
-      if(!a)a=el.closest('.w,.moola,.mula-zone,.mantra,section,p,div');
-      if(a&&a!==document.body)return {el:a,top:a.getBoundingClientRect().top};}
-    return null;}
-  btns.forEach(function(b){b.addEventListener('click',function(){var m=b.dataset.m;var P=pin();apply(m);
-    if(P&&P.el.isConnected){var dy=P.el.getBoundingClientRect().top-P.top;if(Math.abs(dy)>1)window.scrollBy(0,dy);}
+  // keep the reader's place (the toggle hides/shows the metrical verse and swaps every split word): the shared __vvKeep
+  btns.forEach(function(b){b.addEventListener('click',function(){var m=b.dataset.m;(window.__vvKeep||function(f){f();})(function(){apply(m);});
     try{localStorage.setItem(KEY,m);}catch(e){}});});
 })();</script><script>(function(){
   var KEY='vv_reading_tken';var seg=document.getElementById('enseg');if(!seg)return;var b=seg.querySelector('button');

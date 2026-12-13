@@ -65,6 +65,10 @@
     '#vvs .prev{font:13px "Noto Serif Devanagari",serif;color:#78716c;min-width:0}' +
     '#vvs .chip{border:1px solid #d6d3d1;border-radius:12px;padding:1px 9px;cursor:pointer;font:13px "Noto Serif Devanagari",serif;background:none;color:inherit}' +
     '#vvs .chip.on{background:#d97706;border-color:#d97706;color:#fff}' +
+    '#vvs .cw{display:inline-flex;align-items:center;gap:2px;margin:2px 0}#vvs .chip.all{border-style:dashed}' +
+    '#vvs .only{border:0;background:none;cursor:pointer;font:11px system-ui,sans-serif;color:#0e7490;padding:0 3px;text-decoration:underline dotted;visibility:hidden}' +
+    ':root[data-theme=dark] #vvs .only{color:#67d3e8}' +
+    '#vvs .cw:hover .only,#vvs .cw:focus-within .only{visibility:visible}@media(hover:none){#vvs .only{display:none}}' +
     '#vvs .scope label{margin-right:8px;cursor:pointer}#vvs a.all{color:#0e7490;text-decoration:none}' +
     ':root[data-theme=dark] #vvs a.all{color:#67d3e8}' +
     '#vvs .st{color:#78716c;font-size:13px}#vvs .nav button{font-size:13px;border:1px solid #d6d3d1;background:none;color:inherit;border-radius:5px;cursor:pointer;padding:0 7px}' +
@@ -121,11 +125,29 @@
     if (show) { inp.focus(); inp.select(); if (!B) { st.textContent = 'loading this text’s index…'; load().then(function () { st.textContent = B.length.toLocaleString() + ' passages indexed'; if (inp.value.trim()) run();
           if (ARRIVE != null && HITS[ARRIVE]) { cur = ARRIVE; ARRIVE = null; listShown(false); box.querySelector('.pos').textContent = (cur + 1) + '/' + HITS.length; } }, function (e) { st.textContent = '⚠ search unavailable (' + e.message + ')'; }); } }
   }
+  // layer chips (Harsha, 2026-12-13: "I like your hover idea"): tap = this layer on/off; "only" (shown on hover/focus; on a phone,
+  // long-press the chip) = just this layer — "only" again on the sole layer brings every layer back; a dashed "all" chip while any is off
+  function soloLayer(l, present) {
+    var sole = present.every(function (x) { return x === l ? layersOn[x] : !layersOn[x]; });
+    present.forEach(function (x) { layersOn[x] = sole ? true : x === l; }); run();
+  }
   function paintChips(layers) {
-    chipsEl.innerHTML = L.LAYER_ORDER.filter(function (l) { return layers[l]; }).map(function (l) {
-      if (!(l in layersOn)) layersOn[l] = true;
-      return '<button class="chip' + (layersOn[l] ? ' on' : '') + '" data-l="' + l + '">' + l + ' <span class="o">' + layers[l] + '</span></button>'; }).join(' ');
-    chipsEl.querySelectorAll('.chip').forEach(function (c) { c.onclick = function () { layersOn[c.dataset.l] = !layersOn[c.dataset.l]; run(); }; });
+    var present = L.LAYER_ORDER.filter(function (l) { return layers[l]; });
+    present.forEach(function (l) { if (!(l in layersOn)) layersOn[l] = true; });
+    var anyOff = present.some(function (l) { return !layersOn[l]; });
+    chipsEl.innerHTML = present.map(function (l) {
+      return '<span class="cw"><button class="chip' + (layersOn[l] ? ' on' : '') + '" data-l="' + l + '">' + l + ' <span class="o">' + layers[l] + '</span></button>' +
+        '<button class="only" data-l="' + l + '" title="show only ' + l + '">only</button></span>'; }).join(' ') +
+      (anyOff ? ' <button class="chip all" title="show every layer">all</button>' : '');
+    chipsEl.querySelectorAll('.chip[data-l]').forEach(function (c) {
+      var lp = null, fired = false;
+      c.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'touch') return; fired = false; lp = setTimeout(function () { fired = true; soloLayer(c.dataset.l, present); }, 500); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { c.addEventListener(ev, function () { clearTimeout(lp); }); });
+      c.addEventListener('contextmenu', function (e) { if (fired) e.preventDefault(); });
+      c.onclick = function () { if (fired) { fired = false; return; } layersOn[c.dataset.l] = !layersOn[c.dataset.l]; run(); };
+    });
+    chipsEl.querySelectorAll('.only').forEach(function (o) { o.onclick = function () { soloLayer(o.dataset.l, present); }; });
+    var all = chipsEl.querySelector('.chip.all'); if (all) all.onclick = function () { present.forEach(function (x) { layersOn[x] = true; }); run(); };
   }
   function run() {
     if (!B) return; var raw = inp.value.trim(); HITS = []; cur = -1; listShown(true);

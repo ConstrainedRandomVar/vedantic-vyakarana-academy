@@ -119,6 +119,7 @@ body.notr .tr{display:none}
 .tip-wrap{margin-top:12px;background:var(--tipbg);border:1px solid var(--tipedge);border-left:3px solid var(--gold);border-radius:6px;padding:10px 14px}
 .tip-lbl{font-family:system-ui;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold2);margin-bottom:4px}
 .tip{color:var(--tip);font-size:16.5px;margin:4px 0} .tn,a.tn{color:var(--gold2);font-weight:700;margin-right:4px;text-decoration:none} .tn-cont{color:var(--muted);font-size:13px;margin-right:6px}
+.w[data-flag]::after{content:"⚑";font-size:.62em;vertical-align:super;color:var(--muted);margin-left:1px}
 .anc{font-size:.6em;font-weight:700;vertical-align:super;line-height:0} .anc a{color:var(--accent);text-decoration:none;padding:0 1px}
 .tip:target{background:var(--flash);border-radius:4px;box-shadow:0 0 0 3px var(--flash)} .anc a:target{outline:2px solid var(--accent);border-radius:3px;background:var(--flash)}
 /* anchor-jump targets clear the sticky header (--smt set to header height at load; else you land under it) */
@@ -163,6 +164,7 @@ body.notip .tip-wrap{display:none}
   <span><span class="lg-w">पदम्</span> word — hover for meaning · grammar · समास-विच्छेद</span>
   <span><span class="lg-q">उद्धृतम्</span> quotation (scripture · smṛti · a quoted phrase)</span>
   <span><a class="lg-lk">क. १.२.९</a> source citation — click to open (if hosted)</span>
+  <span><span class="lg-w">पदम्<sup style="font-size:.62em;color:var(--muted)">⚑</sup></span> ⚑ a misprint of the 1964 print, corrected — tap the word for the printed reading</span>
   <span><span class="lg-pp">आक्षेपः</span> objection (pūrvapakṣa)</span>
   <span><span class="lg-sid">समाधानम्</span> resolution (siddhānta)</span>
   <span><span class="lg-tat">फलितम् · तात्पर्यम्</span> upshot (phalita)</span>

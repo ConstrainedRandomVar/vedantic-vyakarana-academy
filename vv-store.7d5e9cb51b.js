@@ -257,6 +257,7 @@
     { key: 'mrifn', label: 'शास्त्रि-टिप्पणी (MRI)', sub: 'S. Subrahmanya Shastri’s footnotes · Upaniṣads (folded = a thin bar)', selector: 'details.mfn-run' },
     { key: 'anubhuti-mitaprakasha', label: 'मितप्रकाशविवृतिः', sub: 'अनुभूतिप्रकाश-टीका · Upaniṣads', selector: 'details.ap-tk' },
     { key: 'bs-purnanandi', label: 'पूर्णानन्दी', sub: 'रत्नप्रभा-टीका · Brahmasūtra', selector: 'details.tk-sub[data-sub="purnanandi"]' },
+    { key: 'sad-bhumika', label: 'सद्दर्शनभाष्यभूमिका', sub: 'Kapālī Śāstrī’s introduction · Saddarśanam', selector: 'details.bh-intro' },
   ];
   var folds = {
     list: function () { return FOLDS.slice(); },

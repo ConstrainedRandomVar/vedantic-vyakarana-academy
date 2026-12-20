@@ -9,6 +9,13 @@
 // Also exposed as window.__vvLand(term, {side, vk, id}) for the in-text search (vv-insearch.js, 2026-10-13): the SAME
 // landing code for a ?hl= deep link and an in-page hit; a new call clears the previous marks.
 (function () {
+  // a link to a fold-out box itself (#v-intro = an introduction <details>, e.g. the RG पीठिका's «भूमिकायां» → the SD bhūmikā,
+  // 2026-12-20): open it on arrival — browsers open a closed <details> only for a target INSIDE it. Run after the page's own
+  // fold defaults (vv-store FOLDS) have been applied, so the reader's "collapsed" default doesn't shut it again.
+  function openTargetFold() { try { var h = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (h && h.tagName === 'DETAILS' && !h.open) { h.open = true; h.scrollIntoView({ block: 'start' }); } } catch (e) {} }
+  if (location.hash) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(openTargetFold, 300); }); else setTimeout(openTargetFold, 300); }
+  window.addEventListener('hashchange', openTargetFold);
   var term; try { term = new URLSearchParams(location.search).get('hl'); } catch (e) { term = null; }
   // the search engine's snippet mark can run over quotes/brackets/daṇḍas («तत्त्वमसि’ (»), which the page may render
   // differently — match on the letters: trim any leading/trailing non-letter run

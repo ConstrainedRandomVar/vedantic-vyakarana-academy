@@ -150,10 +150,21 @@
     if (c.contains('metmode-sandhi') || c.contains('metmode-pada')) { c.remove('metmode-sandhi', 'metmode-pada'); c.add('metmode-' + m); }
     if (c.contains('mode-sandhi') || c.contains('mode-pada')) { c.remove('mode-sandhi', 'mode-pada'); c.add('mode-' + m); }
   }
-  function sandhiWithKnob() {   // a fresh page from the full search tool, or a hit the पद view cannot show: सन्धि, and the knob SAYS सन्धि
-    setClasses('sandhi');
-    document.querySelectorAll('#metseg button[data-m]').forEach(function (b) { b.classList.toggle('on', b.dataset.m === 'sandhi'); });
-    document.querySelectorAll('.modebar button[data-mode]').forEach(function (b) { b.classList.toggle('on', b.dataset.mode === 'sandhi'); });
+  function viewWithKnob(m) {   // show view m AND make the सन्धि/पद knob say so (display only; the saved choice is untouched)
+    setClasses(m);
+    document.querySelectorAll('#metseg button[data-m]').forEach(function (b) { b.classList.toggle('on', b.dataset.m === m); });
+    document.querySelectorAll('.modebar button[data-mode]').forEach(function (b) { b.classList.toggle('on', b.dataset.mode === m); });
+  }
+  function sandhiWithKnob() { viewWithKnob('sandhi'); }   // a fresh page from the full search tool, or a hit the पद view cannot show
+  // A passage bookmarked while the पद view was on carries पद words (?hl=किम् कर्तव्यम् … प्रधानम् इह …), which the सन्धि text
+  // (किं कर्तव्यं … प्रधानमिह …) never matches. Last resort, inside the linked verse only (#9e): look in its पद view; found →
+  // open the पद view with the mark. (2026-12-20: RG collection links landed on the verse with no mark.)
+  function padaIn(root) {
+    var c = document.body.classList;
+    if (!root || !(c.contains('mode-sandhi') || c.contains('mode-pada') || c.contains('metmode-sandhi') || c.contains('metmode-pada'))) return null;
+    setClasses('pada'); var m = highlightIn(root);
+    if (m) viewWithKnob('pada'); else setClasses('sandhi');
+    return m;
   }
   function shownEl(e) { return !!(e && e.isConnected && e.getClientRects().length); }
   // पद re-match: the hit was found on the सन्धि text (what the index holds); in पद mode the reader sees the पद copies. Take the words the
@@ -336,6 +347,7 @@
       // page restores a visarga the index snippet has in sandhi: «प्रार्थयन्तः» vs «प्रार्थयन्तो»; Gītā 4.12 «फलनिष्पत्तिं», 2026-12-03):
       // the same few following verses, leniently — reached only when the linked verse itself has no occurrence (landIn above is null)
       (!verseOnly && !chapLevel && forwardFrom(scope, false, 6)) || (verseOnly ? relaxedIn(scope) : null);
+    if (!hit && scope && !rematch) hit = padaIn(scope);
     finish(hit, scope);
   }
   if (term) {

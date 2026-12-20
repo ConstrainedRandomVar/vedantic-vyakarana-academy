@@ -323,16 +323,78 @@
       return { url: b.url, site: b.site, title: b.title, ref: b.ref, excerpt: b.excerpt, note: b.note, src: b.src, query: b.query };
     }) };
   }
+  // Short form (code 'y', 2026-12-20): what every item repeats is written once — the site address, the site, the text name — and
+  // what the item already carries is rebuilt: the verse anchor (#v-<ref>), the title (<text name> <ref>), and the ?hl= highlight,
+  // which for a selected passage is the opening words of its excerpt (stored as a letter count, not ~9 characters per letter).
+  // Row: [page, ref, excerpt, hl, title, src, note, query, tail, site] — trailing defaults dropped. The encoder decodes its own
+  // output and keeps an item's full address/title when the rebuilt one differs, so nothing is ever lost; whole snapshot differs →
+  // the old 'z' form. Halves a typical link (RG 10 verses: 2,513 → 1,343 characters).
+  function shortPack(snap) {
+    var its = snap.items || [], u0 = its.length && its[0].url || '', m = /^https?:\/\/[^?#]*\//.exec(u0);
+    var b = m ? m[0] : '', site = its.length ? its[0].site : undefined, names = [];
+    var rows = its.map(function (it) {
+      var ref = it.ref || '', exc = it.excerpt || '', url = it.url || '', row;
+      var tn = ref && it.title && it.title.slice(-(ref.length + 1)) === ' ' + ref ? it.title.slice(0, -(ref.length + 1)) : null, ti;
+      if (tn !== null) { ti = names.indexOf(tn); if (ti < 0) { ti = names.length; names.push(tn); } } else ti = it.title == null ? '' : String(it.title);
+      var full = function () { return ['!' + url, ref, exc, -1, ti, it.src === 'reading' ? 0 : (it.src || ''), it.note || '', it.query == null ? 0 : it.query, 0, it.site === site ? 0 : (it.site || '')]; };
+      if (b && url.indexOf(b) === 0) {
+        var rel = url.slice(b.length), pm = /^([^?#]*)(.*)$/.exec(rel), page = pm[1], rest = pm[2], h = -1, hm = /^\?hl=([^&#]*)/.exec(rest);
+        if (hm) { var hv = null; try { hv = decodeURIComponent(hm[1]); } catch (e) {}
+          if (hv !== null && exc.indexOf(hv) === 0 && encodeURIComponent(hv) === hm[1]) { h = hv.length; rest = rest.slice(hm[0].length); } }
+        var tail = rest === (ref ? '#v-' + ref : '') ? 0 : rest;
+        if (/^reading-[^/.]*\.html$/.test(page)) page = '~' + page.slice(8, -5);
+        row = [page, ref, exc, h, ti, it.src === 'reading' ? 0 : (it.src || ''), it.note || '', it.query == null ? 0 : it.query, tail, it.site === site ? 0 : (it.site || '')];
+        if (shortRow(row, b, site, names).url !== url) row = full();
+      } else row = full();
+      while (row.length > 4 && (row[row.length - 1] === 0 || row[row.length - 1] === '')) row.pop();
+      return row;
+    });
+    return { v: 2, n: snap.name, b: b, s: site, t: names, i: rows };
+  }
+  function shortRow(r, b, site, names) {
+    var page = r[0], ref = r[1] || '', exc = r[2] || '', h = r[3] == null ? -1 : r[3], ti = r[4] == null ? 0 : r[4], tail = r[8] || 0, url;
+    if (page.charAt(0) === '!') url = page.slice(1);
+    else {
+      var hl = typeof h === 'number' && h >= 0 ? '?hl=' + encodeURIComponent(exc.slice(0, h)) : '';
+      url = b + (page.charAt(0) === '~' ? 'reading-' + page.slice(1) + '.html' : page) + hl + (tail === 0 ? (ref ? '#v-' + ref : '') : tail);
+    }
+    return { url: url, site: r[9] ? r[9] : site, title: typeof ti === 'number' ? names[ti] + ' ' + ref : ti, ref: r[1], excerpt: r[2],
+      note: r[6] || '', src: r[5] ? r[5] : 'reading', query: r[7] === 0 || r[7] == null ? undefined : r[7] };
+  }
+  function shortUnpack(p) {
+    if (!p || p.v !== 2 || !Array.isArray(p.i)) throw new Error('not a shared collection');
+    return { kind: 'vvd-collection', v: 1, name: p.n, items: p.i.map(function (r) { return shortRow(r, p.b || '', p.s, p.t || []); }) };
+  }
+  function sameSnap(a, c) {   // the fields a shared item carries; '' and missing count as the same
+    var f = ['url', 'site', 'title', 'ref', 'excerpt', 'note', 'src', 'query'], n = function (x) { return x == null ? '' : x; };
+    if (a.name !== c.name || a.items.length !== c.items.length) return false;
+    for (var i = 0; i < a.items.length; i++) for (var k = 0; k < f.length; k++) if (n(a.items[i][f[k]]) !== n(c.items[i][f[k]])) return false;
+    return true;
+  }
   function encodeShare(id) {
     var snap = snapshot(id); if (!snap) return Promise.reject(new Error('no such collection'));
     var bytes = new TextEncoder().encode(JSON.stringify(snap));
     if (typeof CompressionStream === 'undefined') return Promise.resolve('j' + b64u(bytes));
-    return pipe(bytes, CompressionStream, 'deflate-raw').then(function (z) { return 'z' + b64u(z); });
+    var old = pipe(bytes, CompressionStream, 'deflate-raw').then(function (z) { return 'z' + b64u(z); });
+    var packed = null; try { packed = shortPack(snap); if (!sameSnap(shortUnpack(JSON.parse(JSON.stringify(packed))), snap)) packed = null; } catch (e) { packed = null; }
+    if (!packed) return old;
+    var sh = pipe(new TextEncoder().encode(JSON.stringify(packed)), CompressionStream, 'deflate-raw').then(function (z) { return 'y' + b64u(z); });
+    return Promise.all([old, sh]).then(function (c) { return c[1].length < c[0].length ? c[1] : c[0]; });
   }
+  // A cut-off link fails to decompress (the compressed stream has an end marker) or to parse; an unknown first letter is a link
+  // made by a NEWER site version — the two get different messages (library.html), never a wrong or partial collection.
   function decodeShare(code) {
-    var kind = code.charAt(0), bytes = unb64u(code.slice(1));
-    var p = kind === 'z' ? pipe(bytes, DecompressionStream, 'deflate-raw') : Promise.resolve(bytes);
-    return p.then(function (b) { var o = JSON.parse(new TextDecoder().decode(b)); if (!o || o.kind !== 'vvd-collection') throw new Error('not a shared collection'); return o; });
+    var kind = code.charAt(0);
+    if (kind !== 'z' && kind !== 'y' && kind !== 'j') { var e0 = new Error('unknown share-link format'); e0.vvKind = 'format'; return Promise.reject(e0); }
+    var p;
+    try { var bytes = unb64u(code.slice(1)); p = kind === 'j' ? Promise.resolve(bytes) : pipe(bytes, DecompressionStream, 'deflate-raw'); }
+    catch (e) { p = Promise.reject(e); }
+    return p.then(function (b) {
+      var o = JSON.parse(new TextDecoder().decode(b));
+      if (kind === 'y') o = shortUnpack(o);
+      if (!o || o.kind !== 'vvd-collection') throw new Error('not a shared collection');
+      return o;
+    }).catch(function (e) { var w = new Error(e && e.message || 'damaged'); w.vvKind = 'damaged'; throw w; });
   }
   // save a shared snapshot: mode 'new' (always a fresh collection; name gets a suffix if taken) | 'merge' (into same-named)
   function importShared(snap, mode) {
@@ -348,7 +410,7 @@
     NS: NS, SITE: SITE, SITE_NAMES: SITE_NAMES, visible: visible, siteOf: siteOf, siteBase: siteBase, rememberSite: rememberSite, lastSite: lastSite,
     bookmarks: bookmarks, collections: collections, notes: notes, highlights: highlights, history: history, prefs: prefs, folds: folds, openTab: openTab, applyChrome: applyChrome, SEARCH_TAB: SEARCH_TAB, KOSHA_TAB: KOSHA_TAB,
     syncSnapshot: syncSnapshot, mergeData: mergeData, applySnapshot: applySnapshot,
-    exportAll: exportAll, importAll: importAll, encodeShare: encodeShare, decodeShare: decodeShare, importShared: importShared, snapshot: snapshot,
+    exportAll: exportAll, importAll: importAll, encodeShare: encodeShare, decodeShare: decodeShare, shortPack: shortPack, shortUnpack: shortUnpack, importShared: importShared, snapshot: snapshot,
     onChange: onChange,
   };
   // OPTIONAL Google-Drive sync (vv-sync.js, the reader's OWN Drive; revived 2026-11-06): loaded on every page of a browser where

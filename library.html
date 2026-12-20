@@ -236,7 +236,11 @@ main a:not([class]){color:var(--acc)}   /* body links: site accent in both theme
         var act = e.target.getAttribute && e.target.getAttribute('data-act');
         if (act === 'savenew' || act === 'savemerge') { S.importShared(snap, act === 'savemerge' ? 'merge' : 'new'); history.replaceState(null, '', location.pathname + '#collections'); route(); }
       };
-    }).catch(function (err) { V.innerHTML = '<div class="empty">This share link could not be opened (' + esc(err.message) + '). It may be truncated — ask for the link again.</div>'; });
+    }).catch(function (err) {
+      V.innerHTML = '<div class="empty">' + (err && err.vvKind === 'format'
+        ? 'This share link was made by a newer version of the site. Reload this page to update it, then open the link again.'
+        : 'This share link is incomplete — part of it was probably cut off when it was sent. Ask for the link again (sending it as a clickable link usually keeps it whole).') + '</div>';
+    });
   }
 
   // ---- actions (one delegated handler) ----

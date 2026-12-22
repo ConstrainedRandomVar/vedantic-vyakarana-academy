@@ -111,6 +111,7 @@
   var PAGE = (location.pathname.split('/').pop() || 'index.html');
   function textName() {
     var h = document.querySelector('h1');
+    if (h) { h = h.cloneNode(true); [].forEach.call(h.querySelectorAll('button,script,style'), function (x) { x.remove(); }); }   // the ▶ recitation button
     var t = (h && h.textContent.trim()) || document.title;
     return t.split(/\s[—–|·]\s/)[0].replace(/\s+/g, ' ').trim().slice(0, 60);   // "केनोपनिषद् · खण्डः 1 — …" → "केनोपनिषद्"
   }
@@ -216,7 +217,17 @@
     + '.vvr-hint{font:13px/1.45 system-ui,sans-serif;color:var(--muted,#6b6455);margin:-4px 0 12px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}'
     + '.vvr-hint a{color:var(--brand,#b45309)}.vvr-hint-x{border:0;background:transparent;color:inherit;cursor:pointer;font-size:12px;padding:0 4px;margin-left:2px}'
     + '.vvr-lnote{margin-left:6px;font:11px system-ui,sans-serif;color:var(--brand,#b45309);text-decoration:none;border:1px solid var(--line,#ddd);border-radius:6px;padding:0 5px}'
-    + '@media print{.vvr-tools,.vvr-float,.vvr-read,.vvr-unread,.vvr-drawer,.vvr-nb,.vvr-sel,.vvr-pop,.vvr-hint,.vvr-lnote{display:none!important}}';
+    // ✎ mark mode + verse-number menu (academy only for now — html.vvm-on is set where MARK_ON)
+    + 'html.vvm-on [id^="v-"] .refbadge,html.vvm-on [id^="v-"] .rf,html.vvm-on [id^="v-"] .avn{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;text-decoration-thickness:1px}'
+    + '.vvm-list{display:flex;flex-direction:column;gap:4px;min-width:230px}.vvm-list button{font:14px/1.3 system-ui,sans-serif;text-align:left;background:transparent;color:inherit;border:1px solid var(--line,var(--rule,#ddd));border-radius:8px;padding:8px 10px;cursor:pointer}'
+    + '.vvm-list button:hover{background:var(--hl-wash)}'
+    + 'html.vv-marking body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}html.vv-marking #tip,html.vv-marking .gtip,html.vv-marking .vvr-sel{display:none!important}'
+    + '::highlight(vv-mark){background:rgba(217,119,6,.32);color:inherit}'
+    + '.vvm-bar{position:fixed;left:8px;right:64px;bottom:12px;z-index:2147483000;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-radius:12px;background:var(--card,var(--bg,#fff));color:var(--ink,inherit);border:1px solid var(--line,var(--rule,#ccc));box-shadow:0 6px 24px rgba(0,0,0,.25);font:14px/1.3 system-ui,sans-serif;max-width:640px}'
+    + '.vvm-bar .vvm-t{flex:1 1 auto;min-width:150px}.vvm-bar button{font:14px system-ui,sans-serif;background:var(--brand,#d97706);color:#fff;border:0;border-radius:8px;padding:7px 10px;cursor:pointer;min-height:36px}'
+    + '.vvm-bar button.hl{background:var(--hl-mark)}html[data-theme=dark] .vvm-bar button.hl{color:#1a2e05}.vvm-bar button.x{background:transparent;color:inherit;border:1px solid var(--line,#ccc);margin-left:auto}'
+    + '.vvm-toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:2147483001;background:#1f2937;color:#fff;font:13px system-ui,sans-serif;padding:7px 12px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s}.vvm-toast.on{opacity:.95}'
+    + '@media print{.vvm-bar,.vvm-toast,.vvr-float,.vvr-read,.vvr-unread,.vvr-drawer,.vvr-nb,.vvr-sel,.vvr-pop,.vvr-hint,.vvr-lnote{display:none!important}}';
 
   var popEl = null;
   function closePop() { if (popEl) { popEl.remove(); popEl = null; } }
@@ -318,6 +329,7 @@
     if (window.VVParse) window.VVParse.decorate(selBtn, range);   // EXPERIMENTAL 🧩 parse this sentence (vv-parse.js, ⚙ Experimental, off by default)
   }
   function onSelectionEnd(e) {
+    if (mk) return;   // mark mode owns taps
     var mouse = e && e.type === 'mouseup';
     if (mouse && e.button === 2) return;                                         // right-click: the contextmenu handler decides
     if (mouse && !(e.metaKey || e.ctrlKey || e.altKey)) { if (selBtn && !(e.target.closest && e.target.closest('.vvr-sel'))) hideSel(); return; }
@@ -327,6 +339,195 @@
     var info = selInfo(); if (!info) return;
     var t = e.target; if (!(t && (info.range.intersectsNode(t) || (t.nodeType === 1 && t.contains(info.range.commonAncestorContainer))))) return;
     e.preventDefault(); showSelMenu(info, { x: e.pageX, y: e.pageY });
+  }
+
+  // ---- ✎ MARK A PASSAGE BY TAPPING + the VERSE-NUMBER MENU (Harsha 2026-12-22, reader report from a phone: "trying to highlight a verse
+  // and share it seems impossible"). ACADEMY ONLY for now — to release it everywhere, drop MARK_ON's address test.
+  // Why: on a phone, dragging the selection handles past the screen edge auto-scrolls and the reader loses the start, and a word tap
+  // opens its card. Mark mode: tap the first word, scroll the normal way, tap the last word (a tap before the start moves the start,
+  // after it moves the end); while marking a tap never opens a card and the page text can't be selected. Then 🖍 · ☆ · 🔗, with
+  // −/+ one word, "sentence" (out to the daṇḍas) and ↑ back to the start. The verse number (.refbadge / .rf / .avn) opens a menu:
+  // 🔗 share the verse (the phone's share sheet; else copied) · ⧉ copy · ☆ bookmark · 🖍 highlight the whole verse · ✎ mark part of it.
+  var MARK_ON = /\/vedantic-vyakarana-academy\//.test(location.pathname) || location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var VNUM = '.refbadge,.rf,.avn';
+  var mk = null;   // {a: Range of the first word, b: Range of the last word (or null), bar}
+  function absUrl(rel) { try { return new URL(rel, location.href).href; } catch (e) { return rel; } }
+  var toastEl = null, toastT = null;
+  function toast(msg) {
+    if (!toastEl) { toastEl = el('div', { class: 'vvm-toast', role: 'status' }); document.body.appendChild(toastEl); }
+    toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove('on'); }, 2600);
+  }
+  function copyText(t, msg) {
+    function old() { var ta = el('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); toast(ok ? msg : 'Could not copy on this device'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast(msg); }, old); else old();
+  }
+  function shareText(title, text, url) {   // the device's own share sheet (WhatsApp, mail, messages …); without one, text + link are copied
+    if (navigator.share) { navigator.share({ title: title, text: text, url: url }).catch(function (e) { if (!(e && e.name === 'AbortError')) copyText(text + '\n' + url, 'Copied — paste it anywhere'); }); return; }
+    copyText(text + '\n' + url, 'Copied — paste it anywhere');
+  }
+  function verseTextEl(ref) {   // the verse's own text line that is showing (सन्धि or पद view)
+    var a = anchorOf(ref); if (!a) return null;
+    var c = a.querySelectorAll('.vjoin, .vpada, .moola, .sent, .mula');
+    for (var i = 0; i < c.length; i++) if (c[i].offsetParent !== null) return c[i];
+    return c[0] || null;
+  }
+  function verseFullText(ref) {
+    var m = verseTextEl(ref); if (!m) return verseExcerpt(ref);
+    function clean(e) { var c = e.cloneNode(true); [].forEach.call(c.querySelectorAll('button,script,style,.vvr-nb,.vvh-pin,.bhsp,sup,.vv-anuvada,.tr'), function (x) { x.remove(); });
+      return (c.textContent || '').replace(/[ \t\u00a0]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim(); }
+    var lines = m.querySelectorAll('.jl');
+    return lines.length ? [].map.call(lines, clean).filter(Boolean).join('\n') : clean(m);
+  }
+  function verseMenu(ref, anchor) {
+    var b = verseBookmark(ref), hit = S.bookmarks.find(b.url, b.excerpt), name = textName() + ' ' + ref;
+    openPop(anchor, '<h4>' + esc(name) + '</h4><div class="vvm-list">'
+      + '<button type="button" data-a="share">🔗 Share this verse</button>'
+      + '<button type="button" data-a="copy">⧉ Copy the verse text</button>'
+      + '<button type="button" data-a="bm">' + (hit ? '★ Bookmarked — notes / collections' : '☆ Bookmark this verse') + '</button>'
+      + '<button type="button" data-a="hl">🖍 Highlight the whole verse</button>'
+      + '<button type="button" data-a="mark">✎ Mark part of it — tap first and last word</button></div>', function (p) {
+      p.addEventListener('click', function (e) {
+        var bt = e.target.closest && e.target.closest('button[data-a]'); if (!bt) return;
+        var a = bt.getAttribute('data-a'), link = absUrl(verseUrl(ref));
+        if (a === 'share') { closePop(); shareText(name, verseFullText(ref) + '\n— ' + name, link); }
+        else if (a === 'copy') { closePop(); copyText(verseFullText(ref) + '\n— ' + name + '\n' + link, 'Verse copied'); }
+        else if (a === 'bm') { var bid = hit ? hit.id : S.bookmarks.add(b); refreshStar(); collectPopover(bid, anchor, !hit); }
+        else if (a === 'hl') {
+          closePop(); var m = verseTextEl(ref); if (!m) { toast('No verse text to highlight here'); return; }
+          var r = document.createRange(); r.selectNodeContents(m); var res = createHighlight(r);
+          if (res.err) { toast(res.err); return; }
+          var pin = document.querySelector('.vvh-pin[data-hid="' + res.id + '"]'); editHighlight(res.id, pin || anchor); hintUsed();
+        }
+        else if (a === 'mark') { closePop(); startMark(); }
+      });
+    });
+  }
+  function onVnumClick(e) {
+    if (mk || e.defaultPrevented) return;
+    var t = e.target; if (!t.closest || t.closest('button,a,input,select,textarea')) return;
+    var n = t.closest(VNUM), sec = n && n.closest('[id^="v-"]'); if (!sec) return;
+    e.preventDefault(); verseMenu(sec.id.slice(2), n);
+  }
+  // ---- mark mode ----
+  function caretAt(x, y) {
+    if (document.caretRangeFromPoint) return document.caretRangeFromPoint(x, y);
+    if (document.caretPositionFromPoint) { var p = document.caretPositionFromPoint(x, y); if (!p) return null; var r = document.createRange(); r.setStart(p.offsetNode, p.offset); return r; }
+    return null;
+  }
+  var MK_NOT = '#reading-nav,.vvr-pop,.vvm-bar,#tip,.gtip,.vvr-drawer,.vvr-read,.vvr-unread,button,input,textarea,select,a[href],' + VNUM;
+  function wordRangeAt(x, y) {   // the word under the tap: a word element whole, else the run of letters around the caret
+    var t = document.elementFromPoint(x, y); if (!t || t.closest(MK_NOT)) return null;
+    var r = document.createRange(), w = t.closest('.w,.jw,.gw');
+    if (w) { r.selectNodeContents(w); return r; }
+    var c = caretAt(x, y); if (!c || !c.startContainer || c.startContainer.nodeType !== 3) return null;
+    var n = c.startContainer, s0 = n.nodeValue, i = c.startOffset, j = i;
+    while (i > 0 && !/[\s।॥]/.test(s0[i - 1])) i--; while (j < s0.length && !/[\s।॥]/.test(s0[j])) j++;
+    if (i === j || !n.parentElement || n.parentElement.closest(MK_NOT)) return null;
+    r.setStart(n, i); r.setEnd(n, j); return r;
+  }
+  function markRange() { var r = document.createRange(), e = mk.b || mk.a; r.setStart(mk.a.startContainer, mk.a.startOffset); r.setEnd(e.endContainer, e.endOffset); return r; }
+  function nodeEl(n) { return n && n.nodeType === 3 ? n.parentElement : n; }
+  function paintMark() {
+    var W = window.CSS;   // the file's own `var CSS` is the style string
+    if (W && W.highlights && window.Highlight) { W.highlights.set('vv-mark', new window.Highlight(markRange())); return; }
+    try { var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(markRange()); } catch (e) {}
+  }
+  function barHtml() {
+    var h;
+    if (!mk.a) h = '<span class="vvm-t">✎ Tap the <b>first</b> word</span>';
+    else if (!mk.b) h = '<span class="vvm-t">Scroll, then tap the <b>last</b> word</span><button type="button" data-a="top" title="Back to the first word">↑ start</button>';
+    else h = '<button type="button" data-a="hl" class="hl">🖍 Highlight</button><button type="button" data-a="bm">☆ Bookmark</button><button type="button" data-a="share">🔗 Share</button>'
+      + '<button type="button" data-a="less" title="One word less">−</button><button type="button" data-a="more" title="One word more">+</button>'
+      + '<button type="button" data-a="sent" title="Out to the daṇḍas on both sides">sentence</button><button type="button" data-a="top" title="Back to the first word">↑</button>';
+    mk.bar.innerHTML = h + '<button type="button" data-a="x" class="x" aria-label="Stop marking" title="Stop marking">✕</button>';
+  }
+  function startMark() {
+    endMark(); closePop(); hideSel();
+    mk = { a: null, b: null, bar: el('div', { class: 'vvm-bar', role: 'toolbar', 'aria-label': 'Mark a passage' }) };
+    document.documentElement.classList.add('vv-marking');
+    mk.bar.addEventListener('click', onBarClick);
+    document.body.appendChild(mk.bar); barHtml();
+  }
+  function endMark() {
+    if (!mk) return;
+    if (mk.bar) mk.bar.remove();
+    if (window.CSS && window.CSS.highlights) window.CSS.highlights.delete('vv-mark'); else try { window.getSelection().removeAllRanges(); } catch (e) {}
+    document.documentElement.classList.remove('vv-marking'); mk = null;
+  }
+  function onMarkTap(e) {
+    if (!mk) return;
+    var t = e.target; if (t.closest && t.closest('.vvm-bar,.vvr-pop,#reading-nav,.vvr-read,.vvr-unread')) return;
+    e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();   // no word card, no jump
+    var r = wordRangeAt(e.clientX, e.clientY); if (!r) return;
+    if (!mk.a) mk.a = r;
+    else if (r.compareBoundaryPoints(Range.START_TO_START, mk.a) < 0) { if (!mk.b) mk.b = mk.a; mk.a = r; }   // before the start: a new start
+    else mk.b = r;                                                                                              // after it: the (new) end
+    paintMark(); barHtml();
+  }
+  function wordEls() { return [].filter.call(document.querySelectorAll('.w,.jw,.gw'), function (w) { return w.offsetParent !== null && !w.closest('.bhsp,#tip,.gtip'); }); }
+  function cmpPt(n1, o1, n2, o2) { var x = document.createRange(); x.setStart(n1, o1); x.collapse(true); return x.comparePoint(n2, o2); }   // 1 = (n2,o2) is after (n1,o1)
+  function stepEnd(dir) {   // −/+ one word at the end (word elements; the start never moves)
+    var ws = wordEls(), r = markRange(), ec = r.endContainer, eo = r.endOffset, pick = null;
+    for (var i = 0; i < ws.length; i++) {
+      var w = ws[i], wEnd = w.childNodes.length;
+      if (dir > 0) { if (cmpPt(ec, eo, w, 0) >= 0 && cmpPt(ec, eo, w, wEnd) > 0) { pick = w; break; } }
+      else if (cmpPt(ec, eo, w, wEnd) < 0 && cmpPt(mk.a.startContainer, mk.a.startOffset, w, 0) >= 0) pick = w;
+    }
+    if (!pick) { toast(dir > 0 ? 'No next word here' : 'That is the first word'); return; }
+    var nr = document.createRange(); nr.selectNodeContents(pick); mk.b = nr; paintMark();
+  }
+  function blockOf(n, stop) {   // the nearest block box around a text node (a sentence div, a bhāṣya paragraph, a verse line group)
+    var e = nodeEl(n);
+    while (e && e !== stop && /^(inline|contents)/.test(getComputedStyle(e).display)) e = e.parentElement;
+    return e || stop;
+  }
+  function toSentence() {   // out to the daṇḍa before the start and the one after the end, never leaving the text block each end is in
+    var r = markRange(), va = verseOf(r.startContainer), vb = verseOf(r.endContainer);
+    if (!va || !vb) { toast('No sentence marks here'); return; }
+    var ok = function (n) { return !(n.parentElement && n.parentElement.closest(VNUM + ',.zlabel,.vvh-pin,.vv-anuvada')); };
+    var hit = function (n) { return r.intersectsNode(n.parentElement && n.parentElement.closest('.bhsj') ? (n.parentElement.closest('.bhsj').parentElement || n) : n); };
+    var V = textNodes(va).filter(ok).filter(hit); if (va !== vb) V = V.concat(textNodes(vb).filter(ok).filter(hit));
+    if (!V.length) return;
+    var sN = V[0], eN = V[V.length - 1], sO = sN === r.startContainer ? r.startOffset : 0, eO = eN === r.endContainer ? r.endOffset : eN.nodeValue.length;
+    var bs = blockOf(sN, va), be = blockOf(eN, vb);
+    var A = textNodes(bs).filter(ok), B = textNodes(be).filter(ok), k, q;
+    var i = A.indexOf(sN), sn = A[0] || sN, so = 0;
+    for (k = i; k >= 0; k--) { var tx = A[k].nodeValue, lim = k === i ? sO : tx.length; q = Math.max(tx.lastIndexOf('।', lim - 1), tx.lastIndexOf('॥', lim - 1));
+      if (q >= 0) { sn = A[k]; so = q + 1; while (so < tx.length && /[\s॥।०-९]/.test(tx[so])) so++; break; } }
+    var j = B.indexOf(eN), en = B[B.length - 1] || eN, eo = en.nodeValue.length;
+    for (k = j < 0 ? B.length : j; k < B.length; k++) { var ty = B[k].nodeValue, from = k === j ? eO : 0, d1 = ty.indexOf('।', from), d2 = ty.indexOf('॥', from);
+      q = d1 < 0 ? d2 : (d2 < 0 ? d1 : Math.min(d1, d2)); if (q >= 0) { en = B[k]; eo = q + 1; break; } }
+    var na = document.createRange(), nb = document.createRange();
+    na.setStart(sn, Math.min(so, sn.nodeValue.length)); na.collapse(true); nb.setStart(en, eo); nb.collapse(true);
+    mk.a = na; mk.b = nb; paintMark();
+  }
+  function visibleText(r) {   // the text the reader sees in the range (no hidden पद copies / other view)
+    var root = nodeEl(r.commonAncestorContainer); if (!root) return r.toString();
+    var out = textNodes(root).filter(function (n) { return r.intersectsNode(n); }).map(function (n) {
+      var v = n.nodeValue, s0 = n === r.startContainer ? r.startOffset : 0, e0 = n === r.endContainer ? r.endOffset : v.length; return v.slice(s0, e0); });
+    return out.join('').replace(/\s+/g, ' ').trim();
+  }
+  function onBarClick(e) {
+    var bt = e.target.closest && e.target.closest('button[data-a]'); if (!bt || !mk) return;
+    var a = bt.getAttribute('data-a');
+    if (a === 'x') { endMark(); return; }
+    if (a === 'top') { var se = nodeEl(mk.a && mk.a.startContainer); if (se) se.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    if (a === 'less' || a === 'more') { stepEnd(a === 'more' ? 1 : -1); return; }
+    if (a === 'sent') { toSentence(); return; }
+    var r = markRange(), txt = visibleText(r), ref = refOfNode(r.startContainer), anc = nodeEl(r.startContainer);
+    if (txt.length < 2) { toast('Mark a little more text'); return; }
+    var hl = txt.split(' ').slice(0, 8).join(' '), url = PAGE + '?hl=' + encodeURIComponent(hl) + (ref ? '#v-' + ref : ''), name = textName() + (ref ? ' ' + ref : '');
+    if (a === 'hl') {
+      var res = createHighlight(r);
+      if (res.err) { toast(res.err + (/one verse/.test(res.err) ? ' — bookmark or share it instead' : '')); return; }
+      endMark(); var pin = document.querySelector('.vvh-pin[data-hid="' + res.id + '"]'); editHighlight(res.id, pin || anc); hintUsed();
+    } else if (a === 'bm') {
+      var bid = S.bookmarks.add({ url: url, title: name, ref: ref, excerpt: txt.slice(0, 400), src: 'reading' });
+      endMark(); collectPopover(bid, anc, true); refreshStar();
+    } else if (a === 'share') {
+      endMark(); shareText(name, txt + '\n— ' + name, absUrl(url));
+    }
   }
 
   // ---- 🖍 PASSAGE HIGHLIGHTS (Harsha 2026-10-21): a marked portion of text + optional note + tags, in ONE fixed style.
@@ -689,6 +890,12 @@
     refreshStar();
     var t = null;
     window.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(refreshStar, 150); }, { passive: true });
+    if (MARK_ON) {   // ✎ mark mode + verse-number menu (academy only for now)
+      document.documentElement.classList.add('vvm-on');
+      window.addEventListener('click', onMarkTap, true);
+      document.addEventListener('click', onVnumClick);
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') endMark(); });
+    }
     document.addEventListener('mouseup', onSelectionEnd);
     document.addEventListener('contextmenu', onContextMenu);
     document.addEventListener('touchend', onSelectionEnd);

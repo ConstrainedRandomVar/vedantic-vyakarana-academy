@@ -263,12 +263,23 @@ main a:not([class]){color:var(--acc)}   /* body links: site accent in both theme
     else if (act === 'delcol' && confirm('Delete this collection? (Its bookmarks stay in your library.)')) { S.collections.remove(cid); render(); }
     else if (act === 'print') { [].forEach.call(document.querySelectorAll('section.col'), function (s) { s.style.display = s === sec ? '' : 'none'; }); window.print(); render(); }
     else if (act === 'share') {
-      S.encodeShare(cid).then(function (code) {
-        var url = location.href.split('#')[0] + '#c=' + code;
-        var done = function () { e.target.textContent = '✓ link copied'; setTimeout(function () { e.target.textContent = '🔗 share link'; }, 2500); };
+      // Copied as a NAMED link (text/html: the collection's name, the address behind it) + the bare address (text/plain). A mail
+      // program wraps a long bare address at ~80 characters and links only the first line (2026-12-20: «#c=yjVbPT1» reached the
+      // reader); a named link's address is never wrapped. Apps that take plain text (WhatsApp, SMS) still get the whole address.
+      // The ClipboardItem is built inside the click with promised contents — Safari refuses a clipboard write after an await.
+      var btn = e.target, snap0 = S.snapshot(cid), urlP = S.encodeShare(cid).then(function (code) { return location.href.split('#')[0] + '#c=' + code; });
+      var n0 = snap0 ? snap0.items.length : 0, label = '📚 ' + (snap0 ? snap0.name : 'collection') + ' (' + n0 + (n0 === 1 ? ' item' : ' items') + ')';
+      var done = function () { btn.textContent = '✓ link copied'; btn.title = 'Pasted into a mail it shows as a clickable title; in a chat app, as the full link'; setTimeout(function () { btn.textContent = '🔗 share link'; }, 2500); };
+      var plainOnly = function () { urlP.then(function (url) {
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { prompt('Copy this share link:', url); });
-        else prompt('Copy this share link:', url);
-      });
+        else prompt('Copy this share link:', url); }); };
+      var item = null;
+      try {
+        if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) item = new ClipboardItem({
+          'text/html': urlP.then(function (url) { return new Blob(['<a href="' + esc(url) + '">' + esc(label) + '</a>'], { type: 'text/html' }); }),
+          'text/plain': urlP.then(function (url) { return new Blob([url], { type: 'text/plain' }); }) });
+      } catch (x) { item = null; }
+      if (item) navigator.clipboard.write([item]).then(done, plainOnly); else plainOnly();
     }
     else if (act === 'export') {
       var blob = new Blob([JSON.stringify(S.exportAll(), null, 1)], { type: 'application/json' });

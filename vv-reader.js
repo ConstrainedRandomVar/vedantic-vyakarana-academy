@@ -217,7 +217,7 @@
     + '.vvr-hint{font:13px/1.45 system-ui,sans-serif;color:var(--muted,#6b6455);margin:-4px 0 12px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}'
     + '.vvr-hint a{color:var(--brand,#b45309)}.vvr-hint-x{border:0;background:transparent;color:inherit;cursor:pointer;font-size:12px;padding:0 4px;margin-left:2px}'
     + '.vvr-lnote{margin-left:6px;font:11px system-ui,sans-serif;color:var(--brand,#b45309);text-decoration:none;border:1px solid var(--line,#ddd);border-radius:6px;padding:0 5px}'
-    // ✎ mark mode + verse-number menu (academy only for now — html.vvm-on is set where MARK_ON)
+    // ✎ mark mode + verse-number menu (html.vvm-on)
     + 'html.vvm-on [id^="v-"] .refbadge,html.vvm-on [id^="v-"] .rf,html.vvm-on [id^="v-"] .avn{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;text-decoration-thickness:1px}'
     + '.vvm-list{display:flex;flex-direction:column;gap:4px;min-width:230px}.vvm-list button{font:14px/1.3 system-ui,sans-serif;text-align:left;background:transparent;color:inherit;border:1px solid var(--line,var(--rule,#ddd));border-radius:8px;padding:8px 10px;cursor:pointer}'
     + '.vvm-list button:hover{background:var(--hl-wash)}'
@@ -342,13 +342,13 @@
   }
 
   // ---- ✎ MARK A PASSAGE BY TAPPING + the VERSE-NUMBER MENU (Harsha 2026-12-22, reader report from a phone: "trying to highlight a verse
-  // and share it seems impossible"). ACADEMY ONLY for now — to release it everywhere, drop MARK_ON's address test.
+  // and share it seems impossible"). Academy-only trial 2026-12-22, released to every site the same day (Harsha: "It is good").
   // Why: on a phone, dragging the selection handles past the screen edge auto-scrolls and the reader loses the start, and a word tap
   // opens its card. Mark mode: tap the first word, scroll the normal way, tap the last word (a tap before the start moves the start,
   // after it moves the end); while marking a tap never opens a card and the page text can't be selected. Then 🖍 · ☆ · 🔗, with
   // −/+ one word, "sentence" (out to the daṇḍas) and ↑ back to the start. The verse number (.refbadge / .rf / .avn) opens a menu:
   // 🔗 share the verse (the phone's share sheet; else copied) · ⧉ copy · ☆ bookmark · 🖍 highlight the whole verse · ✎ mark part of it.
-  var MARK_ON = /\/vedantic-vyakarana-academy\//.test(location.pathname) || location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var MARK_ON = true;   // was the academy address only (trial)
   var VNUM = '.refbadge,.rf,.avn';
   var mk = null;   // {a: Range of the first word, b: Range of the last word (or null), bar}
   function absUrl(rel) { try { return new URL(rel, location.href).href; } catch (e) { return rel; } }
@@ -890,7 +890,7 @@
     refreshStar();
     var t = null;
     window.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(refreshStar, 150); }, { passive: true });
-    if (MARK_ON) {   // ✎ mark mode + verse-number menu (academy only for now)
+    if (MARK_ON) {   // ✎ mark mode + verse-number menu
       document.documentElement.classList.add('vvm-on');
       window.addEventListener('click', onMarkTap, true);
       document.addEventListener('click', onVnumClick);

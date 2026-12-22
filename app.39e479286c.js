@@ -1364,7 +1364,7 @@ function myStudyHtml() {
   const mine = r => true;   // list() already returns only what THIS copy shows (VVStore.visible, 2026-11-07)
   let bms = [], notes = [], hls = [], cols = 0;
   try { bms = S.bookmarks.list().filter(mine).sort((a, b) => (b.created || '').localeCompare(a.created || '')); notes = S.notes.list().filter(mine); cols = S.collections.list().length; hls = (S.highlights ? S.highlights.list() : []).filter(mine); } catch (e) {}
-  if (!bms.length && !notes.length && !hls.length) return '<div class="study-empty">☆ on any reading page bookmarks the verse you are at; select text to 🖍 highlight or bookmark a passage; 📝 keeps a note for the verse. They collect here.</div>';
+  if (!bms.length && !notes.length && !hls.length) return '<div class="study-empty">On any reading page, tap a verse number to share, bookmark or 🖍 highlight it (✎ marks a few words); ☆ bookmarks the verse you are at; select text to 🖍 highlight or bookmark a passage; 📝 keeps a note for the verse. They collect here.</div>';
   // ☁ (2026-11-07): sync is a SAFE COPY even on one device (browsers clear site data; Safari after 7 days unvisited) — say so here
   let syncOn = false; try { syncOn = localStorage.getItem('vvsync:on') === '1'; } catch (e) {}
   const syncNote = S.SITE === 'search' ? '' : syncOn ? ' · <span class="study-sync">☁ kept safe in your Google Drive</span>'

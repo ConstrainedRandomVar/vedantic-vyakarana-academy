@@ -90,7 +90,7 @@ main a:not([class]){color:var(--acc)}   /* body links: site accent in both theme
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head>
 <body>
 <header>
-  <a class="brand" href="index.html" data-vv-brand data-short="अध्य·सहकारी" title="अध्ययन-सहकारी — Home" aria-label="अध्ययन-सहकारी — Home"><span class="bf">अध्ययन-सहकारी</span><span class="bs">अध्य·सहकारी</span><img class="vv-logo" src="diya-40.png" alt="" aria-hidden="true" style="height:1.3em;width:auto;vertical-align:-.28em;margin-left:5px"></a>
+  <a class="brand" href="index.html" data-vv-brand data-short="अध्य·सहकारी" title="अध्ययन-सहकारी — Home" aria-label="अध्ययन-सहकारी — Home"><span class="bf">अध्ययन-सहकारी</span><span class="bs">अध्य·सहकारी</span></a>
   <h1>★ My library</h1>
   <nav class="tabs kinds" aria-label="show"><a href="#all" data-tab="all">All <span class="n"></span></a><a href="#bookmarks" data-tab="bookmarks">★ Bookmarks <span class="n"></span></a><a href="#highlights" data-tab="highlights">🖍 Highlights <span class="n"></span></a><a href="#notes" data-tab="notes">📝 Notes <span class="n"></span></a></nav>
   <button id="tog" title="light / dark">◐</button>
@@ -546,7 +546,83 @@ main a:not([class]){color:var(--acc)}   /* body links: site accent in both theme
   })();
   window.addEventListener('hashchange', route);
   S.onChange(function () { if (!busy && !pop && location.hash.indexOf('#c=') !== 0 && !document.activeElement.matches('input,textarea')) render(); });
+  // ---- an open library tab keeps itself up to date (2026-12-23, Harsha: "sure") — the reading pages' rules (vv-reader.js, CACHING.md
+  // "An open reading page keeps itself up to date"), for the library's own files: offline.json `shell` hashes of library.html,
+  // vv-store / vv-offline / vv-settings / vv-sync. Checked when the tab comes back into view, when the browser comes back online, and
+  // every 15 min while visible. A change → fetch each changed file afresh and check its hash (the CDN can lag), then reload — but
+  // ONLY while the tab is hidden, or in the first seconds after the reader comes back to it before they touch anything; never
+  // while something would be lost (busy()); at most once an hour. The view (tab, scroll, search boxes, tag filter) is put back. ----
+  (function () {
+    var FILES = ['library.html', 'vv-store.js', 'vv-offline.js', 'vv-settings.js', 'vv-sync.js'];
+    var BASE = location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, ''), HOUR = 3600000, EVERY = 15 * 60000, BACK = 10000;
+    var LS = 'vv_autoreload:' + BASE + 'library.html', POS = 'vv_lib_reload';
+    var m0 = null, waiting = false, checking = false, shownAt = Date.now(), touched = false, lastKey = 0;
+    function files(m) { var o = {}; (m && m.shell || []).forEach(function (r) { if (FILES.indexOf(r[0]) >= 0) o[r[0]] = r[2]; }); return o; }
+    function fpr(m) { var f = files(m); return FILES.map(function (k) { return f[k] || ''; }).join(','); }
+    function hex10(buf) { return crypto.subtle.digest('SHA-256', buf).then(function (d) { return [].map.call(new Uint8Array(d).slice(0, 5), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }); }
+    function serverReady(m1) {
+      var a = files(m0), b = files(m1), changed = Object.keys(b).filter(function (f) { return a[f] !== b[f]; });
+      if (!window.crypto || !crypto.subtle) return Promise.resolve(true);
+      return Promise.all(changed.map(function (f) {
+        return fetch(BASE + f, { cache: 'reload' }).then(function (r) { if (!r.ok) throw new Error(f); return r.arrayBuffer(); }).then(hex10).then(function (h) { return h === b[f]; });
+      })).then(function (ok) { return ok.every(Boolean); }, function () { return false; });
+    }
+    function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function busy() {
+      var a = document.activeElement;
+      if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return 'typing';
+      if (Date.now() - lastKey < 30000) return 'typing';
+      var sel = window.getSelection && window.getSelection(); if (sel && !sel.isCollapsed && String(sel).trim()) return 'selection';
+      if (pop || dragEl || document.querySelector('.coledit')) return 'editing a collection';
+      if (document.getElementById('toast')) return 'undo still offered';
+      if (document.querySelector('.vvoff,#vvset-ov.on,#vvsync,dialog[open]')) return 'open panel';
+      if (lsGet('vvsync:auth') || lsGet('vvsync:code')) return 'sign-in';
+      if (window.VVSync && VVSync.status && VVSync.status().busy) return 'syncing';
+      if (window.VVOffline && VVOffline.busy && VVOffline.busy()) return 'offline save';
+      return '';
+    }
+    window.__vvLibUpdate = function () { return { waiting: waiting, busy: busy(), fp: m0 && fpr(m0) }; };   // for checks/diagnosis
+    function reloadNow() {
+      var fl = document.getElementById('flt');
+      try { sessionStorage.setItem(POS, JSON.stringify({ y: window.scrollY, colQ: colQ, tagOn: tagOn, flt: fl ? fl.value : '', hash: location.hash, t: Date.now() })); } catch (e) {}
+      try { localStorage.setItem(LS, String(Date.now())); } catch (e) {}
+      try { history.scrollRestoration = 'manual'; } catch (e) {}
+      location.reload();
+    }
+    function maybeReload() {
+      if (!waiting) return;
+      if (Date.now() - (parseInt(lsGet(LS), 10) || 0) < HOUR) return;
+      var unseen = document.hidden || (!touched && Date.now() - shownAt < BACK);   // never under the reader's eyes while they work
+      if (unseen && !busy()) reloadNow();
+    }
+    function check() {
+      if (checking || !navigator.onLine || !window.fetch) return;
+      checking = true;
+      fetch(BASE + 'offline.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('offline.json'); return r.json(); }).then(function (m1) {
+        if (!m0) { m0 = m1; return; }
+        if (waiting || fpr(m1) === fpr(m0)) return;
+        return serverReady(m1).then(function (ok) { if (ok) { waiting = true; maybeReload(); } });
+      }).catch(function () {}).then(function () { checking = false; });
+    }
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { window.addEventListener(ev, function () { touched = true; if (ev === 'keydown') lastKey = Date.now(); }, { passive: true, capture: true }); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { maybeReload(); return; }
+      shownAt = Date.now(); touched = false; maybeReload(); check();
+    });
+    window.addEventListener('online', check);
+    setInterval(function () { if (!document.hidden) check(); else maybeReload(); }, EVERY);
+    check();
+  })();
+  // after an auto-reload: the same view back (tab/hash comes back by itself)
+  var back = null;
+  try { back = JSON.parse(sessionStorage.getItem('vv_lib_reload') || 'null'); sessionStorage.removeItem('vv_lib_reload'); } catch (e) {}
+  if (back && Date.now() - back.t < 120000 && back.hash === location.hash) { colQ = back.colQ || ''; tagOn = back.tagOn || null; } else back = null;
   route();
+  if (back) {
+    var fl0 = document.getElementById('flt'); if (fl0 && back.flt) { fl0.value = back.flt; fl0.oninput(); }
+    window.scrollTo(0, back.y || 0); setTimeout(function () { window.scrollTo(0, back.y || 0); }, 300);
+    try { history.scrollRestoration = 'auto'; } catch (e) {}
+  }
 })();
 </script>
 </body>

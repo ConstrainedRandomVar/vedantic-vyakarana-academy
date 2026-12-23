@@ -49,13 +49,42 @@ h2 .cnt{color:var(--muted);font-weight:400;font-size:13px}
 .hlq{background:#ecfccb;border-radius:6px;padding:4px 8px;box-shadow:inset 0 -1px 0 #4d7c0f}[data-theme=dark] .hlq{background:rgba(163,230,53,.2);box-shadow:inset 0 -1px 0 #a3e635}
 .tagf{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px}.tagf button{font:12.5px system-ui,sans-serif;border:1px solid var(--line);border-radius:999px;padding:2px 9px;background:transparent;color:var(--ink);cursor:pointer}.tagf button.on{border-color:#4d7c0f;background:#ecfccb;color:#1a2e05}
 .warn{color:#b45309;font-size:12.5px}
-.colhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+section.col{scroll-margin-top:120px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 0 12px;overflow:hidden}
+.colhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;margin:0;cursor:pointer;user-select:none}
+section.col:not(.shut) .colhead{border-bottom:1px solid var(--line);background:var(--chip)}
+.colhead .car{border:0;background:transparent;color:var(--muted);font-size:13px;width:1.4em;padding:0;cursor:pointer;transition:transform .15s;flex:none}
+section.col.shut .colhead .car{transform:rotate(-90deg)}
+.colhead .nm{font-weight:700;font-size:15.5px}
 .colhead input{font-weight:600;font-size:15px;max-width:100%}
+.colhead .acts{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+.colbody{padding:10px 12px 4px 34px;position:relative}
+.colbody::before{content:"";position:absolute;left:19px;top:10px;bottom:14px;border-left:2px solid var(--line)}
+.colbody .card{margin-bottom:8px}
+section.col.shut .colbody{display:none}
+@media(max-width:640px){.colbody{padding:8px 8px 2px 20px}.colbody::before{left:9px}.colhead{padding:8px 10px}}
 .order{display:inline-flex;gap:2px}
+.ico{font:14px system-ui,sans-serif;line-height:1;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:6px;padding:3px 6px;cursor:pointer}
+.ico:hover:not([disabled]){border-color:var(--line);color:var(--ink)}.ico[disabled]{opacity:.3;cursor:default}
+.colbody .card{display:flex;gap:6px;align-items:flex-start;padding:9px 10px 9px 4px}.colbody .card>.cb{flex:1;min-width:0}
+.colbody .card .meta{margin-top:4px}
+@media(hover:none){.grip{display:none}}
+.grip{cursor:grab;color:var(--muted);font-size:15px;padding:2px 3px;user-select:none;touch-action:none;opacity:.6}.grip:hover{opacity:1}
+.colbody .card .ctl{display:flex;gap:0;flex:none;align-items:center}
+.card.drag{opacity:.45}.card.dropb{box-shadow:0 -3px 0 var(--brand)}.card.dropa{box-shadow:0 3px 0 var(--brand)}
+.card.flash{animation:fl 1.6s}@keyframes fl{0%,40%{box-shadow:0 0 0 3px var(--brand)}100%{box-shadow:none}}
+a.chip{text-decoration:none}a.chip:hover{box-shadow:inset 0 0 0 1px var(--brand)}
+.colhead .dsc{flex-basis:100%;margin:-2px 0 0 1.9em;color:var(--muted);font-size:13px;font-weight:400;white-space:pre-wrap}
+.coledit{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--chip)}.coledit textarea{min-height:48px;font-family:system-ui,sans-serif;font-size:14px}
+section.col.hit .colbody{display:block}section.col.flashc{animation:fl 1.6s}
+.pop{position:absolute;z-index:50;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:10px 12px;min-width:240px;max-width:min(340px,92vw);font-size:14px}
+.pop .pl{max-height:240px;overflow:auto;margin:0 0 8px}.pop label{display:flex;gap:8px;align-items:center;padding:3px 2px;cursor:pointer}.pop .row{display:flex;gap:6px}.pop .row input{flex:1;min-width:0}
+.pop .hd{font-weight:600;margin:0 0 6px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);border-radius:10px;padding:9px 14px;font-size:14px;display:flex;gap:12px;align-items:center;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+#toast button{font:inherit;font-weight:700;border:0;background:transparent;color:var(--brand);cursor:pointer}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
 .banner{background:var(--chip);border:1px solid var(--brand);border-radius:12px;padding:12px 14px;margin:0 0 14px}
 .search{flex:1;min-width:180px}
-@media print{header,nav.tabs,#hint,.toolbar,.mini,#tog{display:none!important}.card{break-inside:avoid}}
+@media print{header,nav.tabs,#hint,.toolbar,.mini,.ico,.grip,#toast,#tog,.car{display:none!important}.card{break-inside:avoid}section.col.shut .colbody{display:block!important}}
 main a:not([class]){color:var(--acc)}   /* body links: site accent in both themes (was the browser default blue — near-invisible in dark, 2026-10-24) */
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head>
@@ -106,53 +135,199 @@ main a:not([class]){color:var(--acc)}   /* body links: site accent in both theme
   function siteTag(site) { return site && site !== S.SITE ? '<span class="site" title="saved on a sister site — opens there">' + esc(S.SITE_NAMES[site] || site) + '</span>' : ''; }
   function link(rec) { return '<a href="' + esc(rec.url) + '"' + (rec.site && rec.site !== S.SITE ? ' target="_blank" rel="noopener"' : '') + '>' + esc(rec.title || rec.url) + '</a>'; }
 
-  // ---- one bookmark card (inCol = the collection being shown, for reorder/remove-from) ----
-  function bmCard(b, inCol, idx, n, badge) {
-    var cols = S.collections.of(b.id).map(function (c) { return '<span class="chip">' + esc(c.name) + '</span>'; }).join(' ');
-    return '<div class="card" data-b="' + esc(b.id) + '"><div class="t">' + (badge ? '<span class="kind" title="bookmark">★</span>' : '') + link(b) + siteTag(b.site)
+  // ---- cards. o = { badge: show the ★/🖍/📝 kind mark, col: { iid, idx, n } when shown inside a collection, ro: read-only (a shared
+  // snapshot) }. Inside a collection every kind gets the same light controls: ⠿ drag · ↑ ↓ · ✕ out (2026-12-23). ----
+  function colChips(iid) { return S.collections.of(iid).map(function (c) { return '<a class="chip" href="#collections/' + encodeURIComponent(c.id) + '" title="open this collection">🗂 ' + esc(c.name) + '</a>'; }).join(' '); }
+  function wrap(attrs, inner, col) {
+    if (!col) return '<div class="card" ' + attrs + '>' + inner + '</div>';
+    return '<div class="card" ' + attrs + ' data-i="' + esc(col.iid) + '"><span class="grip" title="drag to move">⠿</span><div class="cb">' + inner + '</div><span class="ctl">'
+      + '<button class="ico" data-act="up" title="move up"' + (col.idx === 0 ? ' disabled' : '') + '>↑</button><button class="ico" data-act="down" title="move down"' + (col.idx === col.n - 1 ? ' disabled' : '') + '>↓</button>'
+      + '<button class="ico" data-act="out" title="take out of this collection (it stays in your library)">✕</button></span></div>';
+  }
+  var COLBTN = '<button class="mini" data-act="addto" title="put in / take out of collections">🗂 collections…</button>';
+  function bmCard(b, o) {
+    o = o || {}; var col = o.col;
+    var inner = '<div class="t">' + (o.badge || col ? '<span class="kind" title="bookmark">★</span>' : '') + link(b) + siteTag(b.site)
       + (b.src === 'search' && b.query ? '<span class="chip" title="found by this search">🔎 ' + esc(b.query) + '</span>' : '') + '</div>'
       + (b.excerpt ? '<div class="ex dv">' + esc(b.excerpt) + '</div>' : '')
       + (b.note ? '<div class="ex" style="font-size:14px">✎ ' + esc(b.note) + '</div>' : '')
-      + '<div class="meta">' + day(b.created) + (inCol ? '' : (cols ? ' · ' + cols : '')) + ' '
-      + (inCol ? '<span class="order"><button class="mini" data-act="up" ' + (idx === 0 ? 'disabled' : '') + '>↑</button><button class="mini" data-act="down" ' + (idx === n - 1 ? 'disabled' : '') + '>↓</button></span><button class="mini" data-act="out">remove from collection</button>'
-               : '<button class="mini" data-act="addto">add to collection…</button><button class="mini" data-act="del">delete</button>')
-      + '<button class="mini" data-act="note">' + (b.note ? 'edit note' : 'add note') + '</button></div></div>';
+      + '<div class="meta">' + day(b.created) + (col || o.ro ? '' : ' ' + colChips(b.id)) + ' '
+      + (o.ro ? '' : col ? '<button class="ico" data-act="note">✎ ' + (b.note ? 'edit note' : 'add note') + '</button>'
+        : COLBTN + '<button class="mini" data-act="note">' + (b.note ? 'edit note' : 'add note') + '</button><button class="mini" data-act="del">delete</button>') + '</div>';
+    return wrap('data-b="' + esc(b.id) + '"', inner, col);
   }
 
+  // Bookmarks: the unsorted ones first, then the ones already in a collection (each listed once — 2026-12-23)
   function renderBookmarks() {
-    var all = S.bookmarks.list(), uns = S.collections.unsorted();
+    var all = S.bookmarks.list(), uns = S.collections.unsorted(), un = {}; uns.forEach(function (b) { un[b.id] = 1; });
+    var sorted = all.filter(function (b) { return !un[b.id]; });
     V.innerHTML = '<div class="toolbar"><input type="text" class="search" placeholder="filter bookmarks…" id="flt"></div>'
-      + '<h2>Unsorted <span class="cnt">' + uns.length + ' · not in any collection yet</span></h2>'
-      + (uns.length ? uns.map(function (b) { return bmCard(b); }).join('') : '<div class="empty">Nothing unsorted.</div>')
-      + '<h2>All bookmarks <span class="cnt">' + all.length + '</span></h2>'
-      + (all.length ? all.map(function (b) { return bmCard(b); }).join('') : '<div class="empty">No bookmarks yet — tap a verse number and choose ☆, use ☆ on a selected passage, or on a search hit.</div>');
-    var f = document.getElementById('flt');
-    f.oninput = function () { var q = f.value.trim(); [].forEach.call(V.querySelectorAll('.card'), function (c) { c.style.display = !q || c.textContent.indexOf(q) >= 0 ? '' : 'none'; }); };
+      + (all.length ? '<h2>Unsorted <span class="cnt">' + uns.length + ' · not in any collection yet</span></h2>'
+        + (uns.length ? uns.map(function (b) { return bmCard(b); }).join('') : '<div class="empty">Nothing unsorted.</div>')
+        + (sorted.length ? '<h2>In collections <span class="cnt">' + sorted.length + '</span></h2>' + sorted.map(function (b) { return bmCard(b); }).join('') : '')
+        : '<div class="empty">No bookmarks yet — tap a verse number and choose ☆, use ☆ on a selected passage, or on a search hit.</div>');
+    wireFilter();
+  }
+  function wireFilter() {
+    var f = document.getElementById('flt'); if (!f) return;
+    f.oninput = function () { var q = f.value.trim().toLowerCase(); [].forEach.call(V.querySelectorAll('.card'), function (c) { c.style.display = !q || c.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none'; }); };
   }
 
+  // ---- collections (2026-12-23): each one a folding block — header (▾ name · count · actions, its description under it), its items
+  // (bookmarks, highlights, notes) indented under it. Open/shut is remembered per collection in this browser (prefs 'lib:colshut');
+  // new collections open. #collections/<id> opens one and scrolls to it (the 🗂 chips on cards link there). ----
+  function shutMap() { return S.prefs.get('lib:colshut', {}) || {}; }
+  var colFocus = null, colQ = '';
+  function itemCard(e, i, n) { var o = { col: { iid: e.id, idx: i, n: n } }; return e.kind === 'h' ? hlCard(e.rec, o) : e.kind === 'n' ? noteCard(e.rec, o) : bmCard(e.rec, o); }
   function renderCollections() {
-    var cols = S.collections.list();
-    V.innerHTML = '<div class="toolbar"><input type="text" id="newcol" placeholder="new collection name, e.g. Ananda-vichAra-in-bhAShyam" style="min-width:300px"><button class="mini pri" data-act="newcol">＋ create</button></div>'
+    var cols = S.collections.list(), shut = shutMap();
+    V.innerHTML = '<div class="toolbar"><input type="text" id="newcol" placeholder="new collection name, e.g. Ananda-vichAra-in-bhAShyam" style="min-width:240px"><button class="mini pri" data-act="newcol">＋ create</button>'
+      + (cols.length ? '<input type="text" class="search" id="cflt" placeholder="search in collections…" value="' + esc(colQ) + '">' : '')
+      + (cols.length > 1 ? '<span><button class="mini" data-act="foldall">collapse all</button> <button class="mini" data-act="openall">expand all</button></span>' : '') + '</div>'
       + (cols.length ? cols.map(function (c) {
-          var items = (c.items || []).map(S.bookmarks.get).filter(S.visible);   // a mixed (pre-2026-11-07) collection lists only this copy's items here
-          return '<section class="col" data-c="' + esc(c.id) + '"><h2 class="colhead"><input type="text" value="' + esc(c.name) + '" data-act="rename" size="' + Math.max(12, Math.min(48, c.name.length + 2)) + '"><span class="cnt">' + items.length + ' item' + (items.length === 1 ? '' : 's') + '</span>'
-            + '<button class="mini" data-act="share">🔗 share link</button><button class="mini" data-act="print">🖨 print</button><button class="mini" data-act="delcol">delete collection</button></h2>'
-            + (items.length ? items.map(function (b, i) { return bmCard(b, c.id, i, items.length); }).join('') : '<div class="empty">Empty — add bookmarks from the Bookmarks tab (or from the ☆ popover while reading/searching).</div>')
-            + '</section>';
-        }).join('') : '<div class="empty">No collections yet. Create one above, then add bookmarks to it.</div>');
+          var es = S.collections.entries(c.id);   // a mixed (pre-2026-11-07) collection lists only this copy's items here
+          return '<section class="col' + (shut[c.id] ? ' shut' : '') + '" data-c="' + esc(c.id) + '"><div class="colhead" data-act="fold" title="show / hide this collection">'
+            + '<button class="car" data-act="fold" aria-label="show / hide" aria-expanded="' + (shut[c.id] ? 'false' : 'true') + '">▼</button>'
+            + '<span class="nm dv" data-act="fold">🗂 ' + esc(c.name) + '</span><span class="cnt" data-act="fold">' + es.length + ' item' + (es.length === 1 ? '' : 's') + '</span>'
+            + '<span class="acts"><button class="mini" data-act="editcol" title="rename, or write a line about it">✎ edit</button><button class="mini" data-act="share">🔗 share link</button><button class="mini" data-act="print">🖨 print</button><button class="mini" data-act="delcol">delete</button></span>'
+            + (c.desc ? '<div class="dsc dv" data-act="fold">' + esc(c.desc) + '</div>' : '') + '</div>'
+            + '<div class="colbody">' + (es.length ? es.map(function (e, i) { return itemCard(e, i, es.length); }).join('')
+              : '<div class="empty">Empty — use 🗂 collections… on any bookmark, highlight or note (in the tabs above), or ☆ while reading or searching.</div>')
+            + '</div></section>';
+        }).join('') : '<div class="empty">No collections yet. Create one above, then put bookmarks, highlights or notes in it.</div>');
+    var nc = document.getElementById('newcol');
+    nc.onkeydown = function (e) { if (e.key === 'Enter') V.querySelector('[data-act="newcol"]').click(); };
+    var cf = document.getElementById('cflt');
+    if (cf) { cf.oninput = function () { colQ = cf.value; colFilter(); }; if (colQ) colFilter(); }
+    if (colFocus) {
+      var id = colFocus, sec = V.querySelector('section.col[data-c="' + id + '"]'); colFocus = null;
+      if (sec) { setShut([id], false); sec.scrollIntoView({ block: 'start' }); sec.classList.add('flashc'); }
+    }
+  }
+  // search: a collection whose name/description matches shows all of its items; otherwise only matching items show. Matching
+  // collections open for the search (not remembered); the rest hide.
+  function colFilter() {
+    var q = colQ.trim().toLowerCase();
+    [].forEach.call(V.querySelectorAll('section.col'), function (sec) {
+      var head = ((sec.querySelector('.nm') || {}).textContent || '') + ' ' + ((sec.querySelector('.dsc') || {}).textContent || '');
+      var nameHit = !!q && head.toLowerCase().indexOf(q) >= 0, any = false;
+      [].forEach.call(sec.querySelectorAll('.colbody .card'), function (c) { var on = !q || nameHit || c.textContent.toLowerCase().indexOf(q) >= 0; c.style.display = on ? '' : 'none'; if (on) any = true; });
+      sec.style.display = !q || nameHit || any ? '' : 'none';
+      sec.classList.toggle('hit', !!q && (nameHit || any));
+    });
+  }
+  function setShut(ids, on) {   // toggles the DOM directly (no re-render), then remembers
+    var m = shutMap();
+    ids.forEach(function (id) { var sec = V.querySelector('section.col[data-c="' + id + '"]'); if (sec) { sec.classList.toggle('shut', on); sec.querySelector('.car').setAttribute('aria-expanded', on ? 'false' : 'true'); } if (on) m[id] = 1; else delete m[id]; });
+    quiet(function () { S.prefs.set('lib:colshut', m); });
+  }
+  function editCol(sec, cid) {
+    if (sec.querySelector('.coledit')) return;
+    var c = S.collections.get(cid), f = document.createElement('div'); f.className = 'coledit';
+    f.innerHTML = '<input type="text" class="en" value="' + esc(c.name) + '" placeholder="name">'
+      + '<textarea class="ed" placeholder="a line about this collection (optional) — shown under its name, in its share link and on the printout">' + esc(c.desc || '') + '</textarea>'
+      + '<div><button class="mini pri" data-act="colsave">save</button> <button class="mini" data-act="colcancel">cancel</button></div>';
+    sec.querySelector('.colhead').insertAdjacentElement('afterend', f); setShut([cid], false); f.querySelector('.en').focus();
+  }
+  // ↑/↓ move the item IN PLACE and scroll so the item — and the button under the pointer — stay where they were: pressing ↑ again
+  // moves the same item again (2026-12-23: a re-render used to leave the pointer on the neighbour, so the next press moved IT).
+  function moveItem(card, cid, dir) {
+    var sib = dir < 0 ? card.previousElementSibling : card.nextElementSibling;
+    while (sib && sib.style.display === 'none') sib = dir < 0 ? sib.previousElementSibling : sib.nextElementSibling;   // skip items a search hides
+    if (!sib || !sib.classList.contains('card')) return;
+    var c = S.collections.get(cid), btn = card.querySelector('[data-act="' + (dir < 0 ? 'up' : 'down') + '"]'), y0 = btn.getBoundingClientRect().top;
+    quiet(function () { S.collections.move(cid, card.getAttribute('data-i'), c.items.indexOf(sib.getAttribute('data-i'))); });
+    if (dir < 0) card.parentNode.insertBefore(card, sib); else card.parentNode.insertBefore(card, sib.nextSibling);
+    window.scrollBy(0, btn.getBoundingClientRect().top - y0);
+    refreshOrder(card.parentNode);
+    (btn.disabled ? card.querySelector('[data-act="' + (dir < 0 ? 'down' : 'up') + '"]') : btn).focus({ preventScroll: true });
+  }
+  function refreshOrder(body) {
+    var cs = body.querySelectorAll(':scope > .card');
+    [].forEach.call(cs, function (c, i) { c.querySelector('[data-act="up"]').disabled = i === 0; c.querySelector('[data-act="down"]').disabled = i === cs.length - 1; });
+  }
+  // drag to reorder (mouse; on touch screens ↑ ↓ do it): the ⠿ grip makes its card draggable for that one drag
+  var dragEl = null;
+  V.addEventListener('pointerdown', function (e) { var g = e.target.closest && e.target.closest('.grip'); if (g) g.parentNode.draggable = true; });
+  V.addEventListener('dragstart', function (e) { var c = e.target.closest && e.target.closest('.colbody .card'); if (!c || !c.draggable) return; dragEl = c; c.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', ''); } catch (x) {} });
+  function clearDrop() { [].forEach.call(V.querySelectorAll('.dropb,.dropa'), function (x) { x.classList.remove('dropb', 'dropa'); }); }
+  V.addEventListener('dragover', function (e) {
+    if (!dragEl) return; var t = e.target.closest && e.target.closest('.colbody .card'); if (!t || t === dragEl || t.parentNode !== dragEl.parentNode) return;
+    e.preventDefault(); clearDrop(); var r = t.getBoundingClientRect(); t.classList.add(e.clientY < r.top + r.height / 2 ? 'dropb' : 'dropa');
+  });
+  V.addEventListener('drop', function (e) {
+    if (!dragEl) return; var t = V.querySelector('.dropb,.dropa'); if (!t) return; e.preventDefault();
+    var body = dragEl.parentNode, cid = body.closest('[data-c]').getAttribute('data-c');
+    body.insertBefore(dragEl, t.classList.contains('dropb') ? t : t.nextSibling);
+    var ids = [].map.call(body.querySelectorAll(':scope > .card'), function (c) { return c.getAttribute('data-i'); }), c0 = S.collections.get(cid);
+    quiet(function () { S.collections.update(cid, { items: ids.concat((c0.items || []).filter(function (x) { return ids.indexOf(x) < 0; })) }); });   // items another copy of the site shows stay, at the end
+    refreshOrder(body);
+  });
+  V.addEventListener('dragend', function () { if (dragEl) { dragEl.classList.remove('drag'); dragEl.draggable = false; dragEl = null; } clearDrop(); });
+
+  // ---- 🗂 picker (2026-12-23; was a typed-name prompt where a typo made a new collection): tick the collections an item belongs to,
+  // or name a new one. Works for bookmarks, highlights and notes. ----
+  var pop = null;
+  function outside(e) { if (pop && !pop.contains(e.target)) closePop(); }
+  function closePop() { if (!pop) return; pop.remove(); pop = null; document.removeEventListener('mousedown', outside, true); render(); }
+  function pickCols(btn, iid) {
+    if (pop) closePop();
+    pop = document.createElement('div'); pop.className = 'pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'collections');
+    var paint = function () {
+      var cols = S.collections.list(), mine = {}; S.collections.of(iid).forEach(function (c) { mine[c.id] = 1; });
+      pop.innerHTML = '<div class="hd">Put in collections</div><div class="pl">' + (cols.length ? cols.map(function (c) {
+          return '<label><input type="checkbox" data-c="' + esc(c.id) + '"' + (mine[c.id] ? ' checked' : '') + '> <span class="dv">' + esc(c.name) + '</span></label>'; }).join('')
+        : '<div class="empty" style="padding:0">No collections yet — name one below.</div>') + '</div>'
+        + '<div class="row"><input type="text" placeholder="new collection…" aria-label="new collection name"><button class="mini" data-pa="new">＋ add</button></div>'
+        + '<div style="text-align:right;margin-top:8px"><button class="mini pri" data-pa="done">done</button></div>';
+    };
+    paint(); document.body.appendChild(pop);
+    var r = btn.getBoundingClientRect(), W = document.documentElement.clientWidth;
+    pop.style.top = (r.bottom + window.scrollY + 4) + 'px';
+    pop.style.left = Math.max(8, Math.min(r.left, W - pop.offsetWidth - 8)) + window.scrollX + 'px';
+    var addNew = function () { var inp = pop.querySelector('.row input'), v = inp.value.trim(); if (!v) return; quiet(function () { S.collections.addItem(S.collections.create(v), iid); }); paint(); };
+    pop.addEventListener('change', function (e) { var c = e.target.getAttribute('data-c'); if (!c) return; quiet(function () { if (e.target.checked) S.collections.addItem(c, iid); else S.collections.removeItem(c, iid); }); });
+    pop.addEventListener('click', function (e) { var a = e.target.getAttribute('data-pa'); if (a === 'new') addNew(); else if (a === 'done') { addNew(); closePop(); } });   // a typed name not yet ＋'d is still filed
+    pop.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches('.row input')) addNew(); else if (e.key === 'Escape') closePop(); });
+    setTimeout(function () { document.addEventListener('mousedown', outside, true); }, 0);
+    if (!S.collections.list().length) pop.querySelector('.row input').focus();
   }
 
-  function noteCard(n, badge) {
-    return '<div class="card" data-n="' + esc(n.key) + '"><div class="t">' + (badge ? '<span class="kind" title="note">📝</span>' : '') + link(n) + siteTag(n.site) + '</div><div class="ex" style="white-space:pre-wrap">' + esc(n.text) + '</div>'
-      + '<div class="meta">' + day(n.updated) + ' <button class="mini" data-act="nedit">edit</button><button class="mini" data-act="ndel">delete</button></div></div>';
+  // ---- undo (2026-12-23): deleting a collection happens at once, with Undo for 8 seconds (no confirm box) ----
+  var toastT = null;
+  function toast(html, undo) {
+    var t = document.getElementById('toast'); if (t) t.remove(); clearTimeout(toastT);
+    t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status');
+    t.innerHTML = '<span>' + html + '</span>' + (undo ? '<button type="button">Undo</button>' : '');
+    document.body.appendChild(t);
+    if (undo) t.querySelector('button').onclick = function () { t.remove(); clearTimeout(toastT); undo(); };
+    toastT = setTimeout(function () { t.remove(); }, 8000);
   }
-  function hlCard(h, badge) {
-    return '<div class="card" data-h="' + esc(h.id) + '"><div class="t">' + (badge ? '<span class="kind" title="highlight">🖍</span>' : '') + '<a href="' + esc(hlUrl(h)) + '"' + (h.site && h.site !== S.SITE ? ' target="_blank" rel="noopener"' : '') + '>' + esc(h.title || h.ref) + '</a>' + siteTag(h.site)
+  var busy = 0;   // our own writes re-render explicitly; the store's change event re-renders only for writes from elsewhere (other tab, sync)
+  function quiet(fn) { busy++; try { return fn(); } finally { busy--; } }
+  function cardIid(card) {
+    if (!card) return null;
+    return card.getAttribute('data-i') || card.getAttribute('data-b') || card.getAttribute('data-h') || (card.getAttribute('data-n') ? 'n:' + card.getAttribute('data-n') : null);
+  }
+
+  function noteCard(n, o) {
+    o = o || {}; var col = o.col;
+    var inner = '<div class="t">' + (o.badge || col ? '<span class="kind" title="note">📝</span>' : '') + link(n) + siteTag(n.site) + '</div><div class="ex" style="white-space:pre-wrap">' + esc(n.text) + '</div>'
+      + '<div class="meta">' + day(n.updated) + (col || o.ro ? '' : ' ' + colChips('n:' + n.key)) + ' '
+      + (o.ro ? '' : col ? '<button class="ico" data-act="nedit">✎ edit note</button>' : COLBTN + '<button class="mini" data-act="nedit">edit</button><button class="mini" data-act="ndel">delete</button>') + '</div>';
+    return wrap('data-n="' + esc(n.key) + '"', inner, col);
+  }
+  function hlCard(h, o) {
+    o = o || {}; var col = o.col;
+    var inner = '<div class="t">' + (o.badge || col ? '<span class="kind" title="highlight">🖍</span>' : '') + '<a href="' + esc(hlUrl(h)) + '"' + (h.site && h.site !== S.SITE ? ' target="_blank" rel="noopener"' : '') + '>' + esc(h.title || h.ref) + '</a>' + siteTag(h.site)
       + (h.placed === false ? ' <span class="warn" title="On your last visit the marked words were not found on that verse (the text was edited). The highlight is kept here; it is not painted on a guess.">⚠ not found on your last visit</span>' : '') + '</div>'
       + '<div class="ex dv hlq">' + esc(h.text || '') + '</div>'
       + (h.note ? '<div class="ex" style="white-space:pre-wrap;font-size:14px">✎ ' + esc(h.note) + '</div>' : '')
       + '<div class="meta">' + day(h.created) + ' ' + (h.tags || []).map(function (t) { return '<span class="chip">#' + esc(t) + '</span>'; }).join(' ')
-      + ' <button class="mini" data-act="hnote">' + (h.note ? 'edit note' : 'add note') + '</button><button class="mini" data-act="htags">tags…</button><button class="mini" data-act="hdel">delete</button></div></div>';
+      + (col || o.ro ? '' : ' ' + colChips(h.id)) + ' '
+      + (o.ro ? '' : col ? '<button class="ico" data-act="hnote">✎ ' + (h.note ? 'edit note' : 'add note') + '</button>'
+        : COLBTN + '<button class="mini" data-act="hnote">' + (h.note ? 'edit note' : 'add note') + '</button><button class="mini" data-act="htags">tags…</button><button class="mini" data-act="hdel">delete</button>') + '</div>';
+    return wrap('data-h="' + esc(h.id) + '"', inner, col);
   }
 
   // ---- All (the library's default view, 2026-11-07 — a beta reader missed the tab buttons): everything saved on THIS copy, newest
@@ -163,7 +338,7 @@ main a:not([class]){color:var(--acc)}   /* body links: site accent in both theme
       .concat(S.notes.list().map(function (n) { return { n: n, t: n.updated || '' }; }))
       .sort(function (x, y) { return y.t.localeCompare(x.t); });
     V.innerHTML = '<div class="toolbar"><input type="text" class="search" placeholder="search everything…" id="flt"></div>'
-      + (es.length ? es.map(function (e) { return e.b ? bmCard(e.b, null, 0, 0, true) : e.h ? hlCard(e.h, true) : noteCard(e.n, true); }).join('')
+      + (es.length ? es.map(function (e) { return e.b ? bmCard(e.b, { badge: 1 }) : e.h ? hlCard(e.h, { badge: 1 }) : noteCard(e.n, { badge: 1 }); }).join('')
         : '<div class="empty">Nothing saved on this site yet. On any reading page: tap a verse number to share, bookmark or 🖍 highlight that verse, or ✎ mark a few words; ☆ in the top bar bookmarks the verse you are at; select words to 🖍 highlight them (with a note and tags) or bookmark the passage; 📝 keeps a note for the verse. Everything collects here.</div>');
     var f = document.getElementById('flt');
     f.oninput = function () { var q = f.value.trim(); [].forEach.call(V.querySelectorAll('.card'), function (c) { c.style.display = !q || c.textContent.indexOf(q) >= 0 ? '' : 'none'; }); };
@@ -228,10 +403,12 @@ main a:not([class]){color:var(--acc)}   /* body links: site accent in both theme
     S.decodeShare(code).then(function (snap) {
       var exists = !!S.collections.byName(snap.name);
       V.innerHTML = '<div class="banner"><b>Shared collection: <span class="dv">' + esc(snap.name) + '</span></b> — ' + (snap.items || []).length + ' item(s). This is a snapshot: browse it freely; saving makes your own copy (you can then add notes).'
+        + (snap.desc ? '<div class="ex dv" style="white-space:pre-wrap;margin-top:6px">' + esc(snap.desc) + '</div>' : '')
         + '<div class="meta" style="margin-top:8px">' + (exists
           ? 'You already have a collection with this name: <button class="mini pri" data-act="savemerge">merge into it</button><button class="mini" data-act="savenew">keep both</button>'
           : '<button class="mini pri" data-act="savenew">save to my collections</button>') + '</div></div>'
-        + (snap.items || []).map(function (it) { return bmCard(Object.assign({ id: '' }, it), 'shared', 0, 0).replace(/<span class="order">[\s\S]*?<\/div><\/div>$/, '</div></div>'); }).join('');
+        + (snap.items || []).map(function (it) { var o = { ro: 1, badge: 1 };
+            return it.kind === 'h' ? hlCard(Object.assign({ id: '' }, it), o) : it.kind === 'n' ? noteCard(Object.assign({ key: '' }, it), o) : bmCard(Object.assign({ id: '' }, it), o); }).join('');
       V.onclick = function (e) {
         var act = e.target.getAttribute && e.target.getAttribute('data-act');
         if (act === 'savenew' || act === 'savemerge') { S.importShared(snap, act === 'savemerge' ? 'merge' : 'new'); history.replaceState(null, '', location.pathname + '#collections'); route(); }
@@ -244,30 +421,44 @@ main a:not([class]){color:var(--acc)}   /* body links: site accent in both theme
   }
 
   // ---- actions (one delegated handler) ----
-  function pickCollection(bid, at) {
-    var cols = S.collections.list();
-    var name = prompt('Add to which collection? Type an existing name or a new one.' + (cols.length ? '\n\nExisting: ' + cols.map(function (c) { return c.name; }).join(' · ') : ''));
-    if (name && name.trim()) { S.collections.addItem(S.collections.create(name.trim()), bid); render(); }
-  }
   V.addEventListener('click', function (e) {
-    var act = e.target.getAttribute && e.target.getAttribute('data-act'); if (!act) return;
-    var card = e.target.closest('[data-b]'), bid = card && card.getAttribute('data-b');
-    var sec = e.target.closest('[data-c]'), cid = sec && sec.getAttribute('data-c');
-    var ncard = e.target.closest('[data-n]'), nkey = ncard && ncard.getAttribute('data-n');
+    var tgt = e.target.closest && e.target.closest('[data-act]'); if (!tgt || !V.contains(tgt)) return;
+    var act = tgt.getAttribute('data-act');
+    if (tgt.tagName === 'INPUT' || tgt.tagName === 'TEXTAREA') return;
+    busy++; try { act1(e, tgt, act); } finally { busy--; }
+  });
+  function act1(e, tgt, act) {
+    var card = tgt.closest('.card'), iid = cardIid(card), bid = card && card.getAttribute('data-b');
+    var sec = tgt.closest('[data-c]'), cid = sec && sec.getAttribute('data-c');
+    var ncard = tgt.closest('[data-n]'), nkey = ncard && ncard.getAttribute('data-n');
     if (act === 'del' && confirm('Delete this bookmark (from every collection too)?')) { S.bookmarks.remove(bid); render(); }
-    else if (act === 'addto') pickCollection(bid);
+    else if (act === 'addto') pickCols(tgt, iid);
     else if (act === 'note') { var b = S.bookmarks.get(bid); var v = prompt('Note for this bookmark:', b.note || ''); if (v !== null) { S.bookmarks.update(bid, { note: v.trim() }); render(); } }
-    else if (act === 'out') { S.collections.removeItem(cid, bid); render(); }
-    else if (act === 'up' || act === 'down') { var c = S.collections.get(cid), i = c.items.indexOf(bid); S.collections.move(cid, bid, act === 'up' ? i - 1 : i + 1); render(); }
-    else if (act === 'newcol') { var nm = document.getElementById('newcol').value.trim(); if (nm) { S.collections.create(nm); render(); } }
-    else if (act === 'delcol' && confirm('Delete this collection? (Its bookmarks stay in your library.)')) { S.collections.remove(cid); render(); }
+    else if (act === 'out') { S.collections.removeItem(cid, iid); render(); }
+    else if (act === 'up' || act === 'down') moveItem(card, cid, act === 'up' ? -1 : 1);
+    else if (act === 'newcol') { var nm = document.getElementById('newcol').value.trim(); if (nm) { var nid = S.collections.create(nm); colFocus = nid; render(); } }
+    else if (act === 'fold') setShut([cid], !sec.classList.contains('shut'));
+    else if (act === 'foldall' || act === 'openall') setShut(S.collections.list().map(function (c) { return c.id; }), act === 'foldall');
+    else if (act === 'editcol') editCol(sec, cid);
+    else if (act === 'colcancel') render();
+    else if (act === 'colsave') {
+      var f = sec.querySelector('.coledit'), nn = f.querySelector('.en').value.trim(), dd = f.querySelector('.ed').value.trim(), other = nn && S.collections.byName(nn);
+      if (!nn) { f.querySelector('.en').focus(); return; }
+      if (other && other.id !== cid) { alert('You already have a collection called “' + nn + '”. Pick another name.'); return; }
+      S.collections.update(cid, { name: nn, desc: dd }); render();
+    }
+    else if (act === 'delcol') {
+      var rec = JSON.parse(JSON.stringify(S.collections.get(cid)));
+      S.collections.remove(cid); render();
+      toast('Deleted the collection “' + esc(rec.name) + '” (its items stay in your library).', function () { quiet(function () { S.collections.restore(rec); }); colFocus = rec.id; render(); });
+    }
     else if (act === 'print') { [].forEach.call(document.querySelectorAll('section.col'), function (s) { s.style.display = s === sec ? '' : 'none'; }); window.print(); render(); }
     else if (act === 'share') {
       // Copied as a NAMED link (text/html: the collection's name, the address behind it) + the bare address (text/plain). A mail
       // program wraps a long bare address at ~80 characters and links only the first line (2026-12-20: «#c=yjVbPT1» reached the
       // reader); a named link's address is never wrapped. Apps that take plain text (WhatsApp, SMS) still get the whole address.
       // The ClipboardItem is built inside the click with promised contents — Safari refuses a clipboard write after an await.
-      var btn = e.target, snap0 = S.snapshot(cid), urlP = S.encodeShare(cid).then(function (code) { return location.href.split('#')[0] + '#c=' + code; });
+      var btn = tgt, snap0 = S.snapshot(cid), urlP = S.encodeShare(cid).then(function (code) { return location.href.split('#')[0] + '#c=' + code; });
       var n0 = snap0 ? snap0.items.length : 0, label = '📚 ' + (snap0 ? snap0.name : 'collection') + ' (' + n0 + (n0 === 1 ? ' item' : ' items') + ')';
       var done = function () { btn.textContent = '✓ link copied'; btn.title = 'Pasted into a mail it shows as a clickable title; in a chat app, as the full link'; setTimeout(function () { btn.textContent = '🔗 share link'; }, 2500); };
       var plainOnly = function () { urlP.then(function (url) {
@@ -293,17 +484,14 @@ main a:not([class]){color:var(--acc)}   /* body links: site accent in both theme
     }
     else if (act === 'nedit') { var n = S.notes.get(nkey); var v2 = prompt('Edit note:', n.text); if (v2 !== null) { S.notes.set(nkey, Object.assign({}, n, { text: v2 })); render(); } }
     else if (act === 'ndel' && confirm('Delete this note?')) { S.notes.remove(nkey); render(); }
-    else if (act === 'tag') { tagOn = e.target.closest('[data-tag]').getAttribute('data-tag') || null; render(); }
+    else if (act === 'tag') { tagOn = tgt.closest('[data-tag]').getAttribute('data-tag') || null; render(); }
     else if (act === 'hnote' || act === 'htags' || act === 'hdel') {
-      var hid = e.target.closest('[data-h]').getAttribute('data-h'), h = S.highlights.get(hid); if (!h) return;
+      var hid = tgt.closest('[data-h]').getAttribute('data-h'), h = S.highlights.get(hid); if (!h) return;
       if (act === 'hdel' && confirm('Delete this highlight?')) { S.highlights.remove(hid); render(); }
       else if (act === 'hnote') { var v3 = prompt('Note for this highlight:', h.note || ''); if (v3 !== null) { S.highlights.update(hid, { note: v3.trim() }); render(); } }
       else if (act === 'htags') { var v4 = prompt('Tags (comma-separated):', (h.tags || []).join(', ')); if (v4 !== null) { S.highlights.update(hid, { tags: v4.split(',').map(function (x) { return x.trim().replace(/^#/, ''); }).filter(Boolean).filter(function (x, i, a) { return a.indexOf(x) === i; }) }); render(); } }
     }
-  });
-  V.addEventListener('change', function (e) {
-    if (e.target.getAttribute('data-act') === 'rename') { var sec = e.target.closest('[data-c]'); var v = e.target.value.trim(); if (v) S.collections.rename(sec.getAttribute('data-c'), v); }
-  });
+  }
 
   // 📶 Offline (2026-10-23): texts saved with ☰ → "Save this text for offline" on a reading page (vv-offline.js); each opens
   // offline and can be removed. Saved texts refresh themselves (only changed files) whenever the reader is online.
@@ -337,6 +525,7 @@ main a:not([class]){color:var(--acc)}   /* body links: site accent in both theme
     var h = location.hash.slice(1);
     [].forEach.call(document.querySelectorAll('nav.tabs a'), function (a) { a.classList.remove('on'); });
     if (h.indexOf('c=') === 0) { renderShared(h.slice(2)); return; }
+    if (h.indexOf('collections/') === 0) { colFocus = decodeURIComponent(h.slice(12)); colQ = ''; h = 'collections'; }   // a chip opens its collection even if a search was hiding it
     tab = { all: 1, bookmarks: 1, collections: 1, notes: 1, highlights: 1, offline: 1, backup: 1 }[h] ? h : 'all';
     document.querySelector('nav.tabs a[data-tab="' + tab + '"]').classList.add('on');
     render();
@@ -356,7 +545,7 @@ main a:not([class]){color:var(--acc)}   /* body links: site accent in both theme
     H.querySelector('.x').onclick = function () { S.prefs.set('hint:library-done', true); H.innerHTML = ''; };
   })();
   window.addEventListener('hashchange', route);
-  S.onChange(function () { if (location.hash.indexOf('#c=') !== 0 && !document.activeElement.matches('input,textarea')) render(); });
+  S.onChange(function () { if (!busy && !pop && location.hash.indexOf('#c=') !== 0 && !document.activeElement.matches('input,textarea')) render(); });
   route();
 })();
 </script>

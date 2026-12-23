@@ -130,15 +130,35 @@
     },
     update: function (id, patch) { var d = db(K.bm); if (!d.items[id]) return; Object.assign(d.items[id], patch, { updated: now() }); save(K.bm, d); },
     remove: function (id) {
-      var d = db(K.bm); delete d.items[id]; save(K.bm, d); tomb('bookmarks', id);
-      var c = db(K.col), touched = false;
-      for (var k in c.items) { var it = c.items[k].items || []; var j = it.indexOf(id); if (j >= 0) { it.splice(j, 1); c.items[k].updated = now(); touched = true; } }
-      if (touched) save(K.col, c);
+      var d = db(K.bm); delete d.items[id]; save(K.bm, d); tomb('bookmarks', id); dropFromCols(id);
     },
   };
 
-  // ---- collections: { id, name, items:[bookmarkId…] (ordered), created, updated } — a bookmark may sit in several ----
+  // a deleted bookmark / highlight / note leaves every collection that held it
+  function dropFromCols(id) {
+    var c = db(K.col), touched = false;
+    for (var k in c.items) { var it = c.items[k].items || []; var j = it.indexOf(id); if (j >= 0) { it.splice(j, 1); c.items[k].updated = now(); touched = true; } }
+    if (touched) save(K.col, c);
+  }
+  // ---- collections: { id, name, desc, items:[itemId…] (ordered), created, updated } — an item may sit in several.
+  // itemId (2026-12-23): a bookmark id (b…), a highlight id (h…), or 'n:' + a note key. Copies of the site from before then read
+  // every item as a bookmark id and skip what they can't find, so a mixed collection never breaks them. ----
+  function itemId(kind, rec) { return kind === 'n' ? 'n:' + rec.key : rec.id; }
+  function resolve(id) {
+    if (!id) return null;
+    if (id.slice(0, 2) === 'n:') { var n = notes.get(id.slice(2)); return n ? { kind: 'n', id: id, rec: n } : null; }
+    var b = bookmarks.get(id); if (b) return { kind: 'b', id: id, rec: b };
+    var h = highlights.get(id); return h ? { kind: 'h', id: id, rec: h } : null;
+  }
   var collections = {
+    itemId: itemId,
+    resolve: resolve,
+    entries: function (id) { var c = collections.get(id); return c ? (c.items || []).map(resolve).filter(function (e) { return e && visible(e.rec); }) : []; },
+    update: function (id, patch) { var d = db(K.col); if (!d.items[id]) return; Object.assign(d.items[id], patch, { updated: now() }); save(K.col, d); },
+    restore: function (rec) {   // undo a delete: the same record back, newer than its tombstone (so a sync keeps it), tombstone cleared
+      if (!rec || !rec.id) return; var d = db(K.col); d.items[rec.id] = Object.assign({}, rec, { updated: now() }); save(K.col, d);
+      var t = db(K.tomb); if (t.items['collections:' + rec.id]) { delete t.items['collections:' + rec.id]; save(K.tomb, t); }
+    },
     all: function () { var d = db(K.col), a = []; for (var k in d.items) a.push(d.items[k]); return a.sort(function (x, y) { return (x.name || '').localeCompare(y.name || ''); }); },
     list: function () { return vis(collections.all()); },   // a collection made on one copy shows only there; untagged (pre-2026-11-07) ones show on both
     get: function (id) { return db(K.col).items[id] || null; },
@@ -160,11 +180,11 @@
     get: function (key) { return db(K.notes).items[key] || null; },
     set: function (key, rec) {
       var d = db(K.notes);
-      if (!rec.text || !String(rec.text).trim()) { if (d.items[key]) { delete d.items[key]; save(K.notes, d); tomb('notes', key); } return; }
+      if (!rec.text || !String(rec.text).trim()) { if (d.items[key]) { delete d.items[key]; save(K.notes, d); tomb('notes', key); dropFromCols('n:' + key); } return; }
       d.items[key] = Object.assign({}, d.items[key] || {}, rec, { key: key, site: rec.site || SITE, url: absUrl(rec.url), updated: now() });
       save(K.notes, d);
     },
-    remove: function (key) { var d = db(K.notes); delete d.items[key]; save(K.notes, d); tomb('notes', key); },
+    remove: function (key) { var d = db(K.notes); delete d.items[key]; save(K.notes, d); tomb('notes', key); dropFromCols('n:' + key); },
     all: function () { var d = db(K.notes), a = []; for (var k in d.items) a.push(d.items[k]); return a.sort(function (x, y) { return (y.updated || '').localeCompare(x.updated || ''); }); },
     list: function () { return vis(notes.all()); },
     onPage: function (page) { return notes.list().filter(function (n) { return n.site === SITE && n.page === page; }); },
@@ -186,7 +206,7 @@
     },
     update: function (id, patch) { var d = db(K.hl); if (!d.items[id]) return; Object.assign(d.items[id], patch, { updated: now() }); save(K.hl, d); },
     setPlaced: function (id, ok) { var d = db(K.hl); if (!d.items[id] || d.items[id].placed === ok) return; d.items[id].placed = ok; save(K.hl, d); },   // status only — not an edit
-    remove: function (id) { var d = db(K.hl); delete d.items[id]; save(K.hl, d); tomb('highlights', id); },
+    remove: function (id) { var d = db(K.hl); delete d.items[id]; save(K.hl, d); tomb('highlights', id); dropFromCols(id); },
     tags: function () {   // every tag in use → count, most used first (the tag picker + library filter)
       var c = {}; highlights.list().forEach(function (h) { (h.tags || []).forEach(function (t) { c[t] = (c[t] || 0) + 1; }); });
       return Object.keys(c).sort(function (a, b) { return c[b] - c[a] || a.localeCompare(b); }).map(function (t) { return { tag: t, n: c[t] }; });
@@ -319,9 +339,14 @@
   function pipe(bytes, Stream, mode) { return new Response(new Blob([bytes]).stream().pipeThrough(new Stream(mode))).arrayBuffer().then(function (b) { return new Uint8Array(b); }); }
   function snapshot(id) {
     var c = collections.get(id); if (!c) return null;
-    return { kind: 'vvd-collection', v: 1, name: c.name, items: (c.items || []).map(bookmarks.get).filter(visible).map(function (b) {
-      return { url: b.url, site: b.site, title: b.title, ref: b.ref, excerpt: b.excerpt, note: b.note, src: b.src, query: b.query };
+    var snap = { kind: 'vvd-collection', v: 1, name: c.name, items: collections.entries(id).map(function (e) {
+      var r = e.rec;
+      if (e.kind === 'h') return { kind: 'h', url: r.url, site: r.site, page: r.page, title: r.title, ref: r.ref, text: r.text, quote: r.quote, prefix: r.prefix, suffix: r.suffix, note: r.note, tags: r.tags };
+      if (e.kind === 'n') return { kind: 'n', url: r.url, site: r.site, page: r.page, title: r.title, ref: r.ref, text: r.text };
+      return { url: r.url, site: r.site, title: r.title, ref: r.ref, excerpt: r.excerpt, note: r.note, src: r.src, query: r.query };
     }) };
+    if (c.desc) snap.desc = c.desc;
+    return snap;
   }
   // Short form (code 'y', 2026-12-20): what every item repeats is written once — the site address, the site, the text name — and
   // what the item already carries is rebuilt: the verse anchor (#v-<ref>), the title (<text name> <ref>), and the ?hl= highlight,
@@ -349,7 +374,7 @@
       while (row.length > 4 && (row[row.length - 1] === 0 || row[row.length - 1] === '')) row.pop();
       return row;
     });
-    return { v: 2, n: snap.name, b: b, s: site, t: names, i: rows };
+    var out = { v: 2, n: snap.name, b: b, s: site, t: names, i: rows }; if (snap.desc) out.d = snap.desc; return out;
   }
   function shortRow(r, b, site, names) {
     var page = r[0], ref = r[1] || '', exc = r[2] || '', h = r[3] == null ? -1 : r[3], ti = r[4] == null ? 0 : r[4], tail = r[8] || 0, url;
@@ -363,11 +388,12 @@
   }
   function shortUnpack(p) {
     if (!p || p.v !== 2 || !Array.isArray(p.i)) throw new Error('not a shared collection');
-    return { kind: 'vvd-collection', v: 1, name: p.n, items: p.i.map(function (r) { return shortRow(r, p.b || '', p.s, p.t || []); }) };
+    var o = { kind: 'vvd-collection', v: 1, name: p.n, items: p.i.map(function (r) { return shortRow(r, p.b || '', p.s, p.t || []); }) }; if (p.d) o.desc = p.d; return o;
   }
   function sameSnap(a, c) {   // the fields a shared item carries; '' and missing count as the same
     var f = ['url', 'site', 'title', 'ref', 'excerpt', 'note', 'src', 'query'], n = function (x) { return x == null ? '' : x; };
-    if (a.name !== c.name || a.items.length !== c.items.length) return false;
+    if (a.name !== c.name || (a.desc || '') !== (c.desc || '') || a.items.length !== c.items.length) return false;
+    for (var j = 0; j < c.items.length; j++) if (c.items[j].kind) return false;   // highlights / notes ride only in the full form
     for (var i = 0; i < a.items.length; i++) for (var k = 0; k < f.length; k++) if (n(a.items[i][f[k]]) !== n(c.items[i][f[k]])) return false;
     return true;
   }
@@ -402,7 +428,21 @@
     var id;
     if (mode === 'merge' && collections.byName(name)) id = collections.byName(name).id;
     else { var nm = name, i = 2; while (collections.byName(nm)) nm = name + ' (' + (i++) + ')'; id = collections.create(nm); }
-    (snap.items || []).forEach(function (it) { var bid = bookmarks.add(it); if (it.note && !bookmarks.get(bid).note) bookmarks.update(bid, { note: it.note }); collections.addItem(id, bid); });
+    if (snap.desc && !(collections.get(id) || {}).desc) collections.update(id, { desc: snap.desc });
+    (snap.items || []).forEach(function (it) {
+      if (it.kind === 'h') {   // same page + same words = the reader's own highlight (never duplicated, their note kept)
+        var hs = highlights.all(), ex = null, url = absUrl(it.url);
+        for (var i = 0; i < hs.length; i++) if (hs[i].url === url && (hs[i].quote || hs[i].text) === (it.quote || it.text)) { ex = hs[i]; break; }
+        var c = { url: it.url, site: it.site, page: it.page, title: it.title, ref: it.ref, text: it.text, quote: it.quote, prefix: it.prefix, suffix: it.suffix, note: it.note || '', tags: it.tags || [] };
+        collections.addItem(id, ex ? ex.id : highlights.add(c)); return;
+      }
+      if (it.kind === 'n') {   // a shared note never overwrites one the reader already has for that verse
+        var key = (it.site || SITE) + '|' + it.page + '|' + it.ref;
+        if (!notes.get(key)) notes.set(key, { url: it.url, site: it.site, page: it.page, ref: it.ref, title: it.title, text: it.text });
+        if (notes.get(key)) collections.addItem(id, 'n:' + key); return;
+      }
+      var bid = bookmarks.add(it); if (it.note && !bookmarks.get(bid).note) bookmarks.update(bid, { note: it.note }); collections.addItem(id, bid);
+    });
     return id;
   }
 

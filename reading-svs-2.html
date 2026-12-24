@@ -448,9 +448,9 @@ const touch=('ontouchstart'in window)||navigator.maxTouchPoints>0;
 // (no preventDefault/stopImmediatePropagation → sync.js onWordTap + Esc/click-empty clears still fire).
 let pinned=false;
 function hideTip(force){if(pinned&&!force)return;pinned=false;tip.style.opacity=0;tip.classList.remove('pinned');}
-document.addEventListener('mouseover',e=>{if(touch||pinned)return;const t=e.target.closest('.w,.jw');if(t)show(t);});
+document.addEventListener('mouseover',e=>{if(touch)return;if(pinned){if(!document.body.classList.contains('vvnopeek'))return;pinned=false;tip.classList.remove('pinned');}const t=e.target.closest('.w,.jw');if(t)show(t);});   // Quiet mode: drop a hidden pin (2026-12-24)
 document.addEventListener('mouseout',e=>{if(touch||pinned)return;if(e.target.closest('.w,.jw'))tip.style.opacity=0;});
-document.addEventListener('click',e=>{if(tip.contains(e.target))return;const t=e.target.closest('.w,.jw');if(t){pinned=true;show(t);tip.classList.add('pinned');return;}hideTip(true);});
+document.addEventListener('click',e=>{if(tip.contains(e.target))return;const t=e.target.closest('.w,.jw');if(t){pinned=!document.body.classList.contains('vvnopeek');show(t);if(pinned)tip.classList.add('pinned');return;}hideTip(true);});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Esc')hideTip(true);});
 tip.addEventListener('click',e=>{
   const pc=e.target.closest('.jwpc'),pj=pc&&JWL[+pc.dataset.i];if(pj){window.__vcJumpList=pj.L;window.__vcJumpTo=pj.to;window.__vcJumpIdx=pj.idx;}   // a stacked piece's own jump list

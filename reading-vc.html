@@ -520,10 +520,10 @@ function jrowM(id){return '<div class="jumps"><span class="jrow" data-jt="'+id+'
 function place(x,y){var r=tip.getBoundingClientRect();var px=Math.max(6,Math.min(x+13,window.innerWidth-r.width-8));var py=y+18;if(py+r.height>window.innerHeight-6)py=Math.max(6,y-r.height-14);tip.style.left=px+'px';tip.style.top=py+'px';}
 function show(el,x,y){var h=card(el);if(!h)return;tip.innerHTML=h;tip.style.display='block';place(x,y);}
 function hide(){tip.style.display='none';}
-document.addEventListener('mouseover',function(e){if(pinned)return;var el=e.target.closest('.gw');if(el)show(el,e.clientX,e.clientY);});
+document.addEventListener('mouseover',function(e){if(pinned){if(!document.body.classList.contains('vvnopeek'))return;pinned.classList.remove('pinned');pinned=null;tip.classList.remove('pinned');}var el=e.target.closest('.gw');if(el)show(el,e.clientX,e.clientY);});   // Quiet mode (peek.js): drop a hidden pin, else Cmd on a new word re-shows the old card (2026-12-24)
 document.addEventListener('mousemove',function(e){if(pinned||tip.style.display!=='block')return;var el=e.target.closest('.gw');if(el)place(e.clientX,e.clientY);else hide();});
 document.addEventListener('mouseout',function(e){if(pinned)return;if(e.target.closest('.gw'))hide();});
-document.addEventListener('click',function(e){if(tip.contains(e.target)){var jr=e.target.closest('.jrow');if(jr){e.stopPropagation();var tg=document.getElementById(jr.getAttribute('data-jt'));if(pinned){pinned.classList.remove('pinned');pinned=null;tip.classList.remove('pinned');}hide();if(tg)window.__vcNav(tg);}return;}var el=e.target.closest('.gw');if(!el){if(pinned){pinned.classList.remove('pinned');pinned=null;tip.classList.remove('pinned');hide();}return;}if(!card(el))return;e.stopPropagation();if(pinned===el){pinned.classList.remove('pinned');pinned=null;tip.classList.remove('pinned');hide();return;}if(pinned)pinned.classList.remove('pinned');pinned=el;el.classList.add('pinned');tip.classList.add('pinned');var r=el.getBoundingClientRect();show(el,r.left,r.top+r.height-18);},true);
+document.addEventListener('click',function(e){if(tip.contains(e.target)){var jr=e.target.closest('.jrow');if(jr){e.stopPropagation();var tg=document.getElementById(jr.getAttribute('data-jt'));if(pinned){pinned.classList.remove('pinned');pinned=null;tip.classList.remove('pinned');}hide();if(tg)window.__vcNav(tg);}return;}var el=e.target.closest('.gw');if(!el){if(pinned){pinned.classList.remove('pinned');pinned=null;tip.classList.remove('pinned');hide();}return;}if(!card(el))return;e.stopPropagation();if(document.body.classList.contains('vvnopeek')){show(el,e.clientX,e.clientY);return;}if(pinned===el){pinned.classList.remove('pinned');pinned=null;tip.classList.remove('pinned');hide();return;}if(pinned)pinned.classList.remove('pinned');pinned=el;el.classList.add('pinned');tip.classList.add('pinned');var r=el.getBoundingClientRect();show(el,r.left,r.top+r.height-18);},true);
 })();// व्युत्पत्तिः row (kosha_vyutpatti.js clientJS)
 var KVN=[['c','कौस्तु०','शब्दार्थकौस्तुभः'],['b','वाच०','वाचस्पत्यम्'],['a','शब्दक०','शब्दकल्पद्रुमः']],KVD=null,KVLONG=110;
 window.__kvMerge=function(o){KVD=Object.assign(KVD||{},o);};   // snippets also arrive with a lazy lane / an on-demand gloss file
@@ -563,9 +563,9 @@ const touch=('ontouchstart'in window)||navigator.maxTouchPoints>0;
 // (no preventDefault/stopImmediatePropagation → sync.js onWordTap + Esc/click-empty clears still fire).
 let pinned=false;
 function hideTip(force){if(pinned&&!force)return;pinned=false;tip.style.opacity=0;tip.classList.remove('pinned');}
-document.addEventListener('mouseover',e=>{if(touch||pinned)return;const t=e.target.closest('.w,.jw');if(t)show(t);});
+document.addEventListener('mouseover',e=>{if(touch)return;if(pinned){if(!document.body.classList.contains('vvnopeek'))return;pinned=false;tip.classList.remove('pinned');}const t=e.target.closest('.w,.jw');if(t)show(t);});   // Quiet mode: drop a hidden pin (2026-12-24)
 document.addEventListener('mouseout',e=>{if(touch||pinned)return;if(e.target.closest('.w,.jw'))tip.style.opacity=0;});
-document.addEventListener('click',e=>{if(tip.contains(e.target))return;const t=e.target.closest('.w,.jw');if(t){pinned=true;show(t);tip.classList.add('pinned');return;}hideTip(true);});
+document.addEventListener('click',e=>{if(tip.contains(e.target))return;const t=e.target.closest('.w,.jw');if(t){pinned=!document.body.classList.contains('vvnopeek');show(t);if(pinned)tip.classList.add('pinned');return;}hideTip(true);});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Esc')hideTip(true);});
 tip.addEventListener('click',e=>{
   const pc=e.target.closest('.jwpc'),pj=pc&&JWL[+pc.dataset.i];if(pj){window.__vcJumpList=pj.L;window.__vcJumpTo=pj.to;window.__vcJumpIdx=pj.idx;}   // a stacked piece's own jump list

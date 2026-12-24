@@ -860,12 +860,14 @@ tip.addEventListener('click',function(e){
   var nx=e.target.closest('.jnext');if(nx){e.stopPropagation();var row=nx.closest('.jrn'),L=row.getAttribute('data-jl').split('|'),i=(+row.getAttribute('data-ji')+1)%L.length;
     row.setAttribute('data-ji',i);row.setAttribute('data-jk',L[i]);row.querySelector('.jof').textContent='('+(i+1)+' of '+L.length+')';doJump(row,true);return;}   // next quotation; card stays pinned
   var jr=e.target.closest('.jrow');if(jr){e.stopPropagation();doJump(jr);}});
-document.addEventListener('mouseover',function(e){if(touch||pinned)return;var t=e.target.closest('.w,.jw');if(t)show(t);});
+// Quiet mode (peek.js body.vvnopeek): a card the reader cannot see is never pinned, and a pin left over from a Cmd-click is dropped on the next
+// plain hover — else Cmd on a NEW word re-shows the OLD pinned card until a click on empty space (Harsha, 2026-12-24)
+document.addEventListener('mouseover',function(e){if(touch)return;if(pinned){if(!document.body.classList.contains('vvnopeek'))return;pinned=false;tip.classList.remove('pinned');}var t=e.target.closest('.w,.jw');if(t)show(t);});
 document.addEventListener('mouseout',function(e){if(touch||pinned)return;if(e.target.closest('.w,.jw'))tip.style.opacity=0;});
 document.addEventListener('click',function(e){
   if(tip.contains(e.target))return;                              // selecting inside the tip never dismisses it
   var t=e.target.closest('.w,.jw');
-  if(t){pinned=true;show(t);tip.classList.add('pinned');return;} // click a word → pin (selectable)
+  if(t){pinned=!document.body.classList.contains('vvnopeek');show(t);if(pinned)tip.classList.add('pinned');return;} // click a word → pin (selectable); not while Quiet mode hides it
   hideTip(true);});                                              // click empty → unpin+hide
 window.addEventListener('keydown',function(e){if(e.key==='Escape'||e.key==='Esc')hideTip(true);});
 var root=document.documentElement;

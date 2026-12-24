@@ -508,9 +508,9 @@ function place(el){var r=el.getBoundingClientRect(),tw=tip.offsetWidth||300,th=t
   tip.style.left=left+'px';tip.style.top=top+'px';}
 function show(t){var i=t.getAttribute('data-ti');if(i==null||!TIPS[+i])return;tip.innerHTML=TIPS[+i];var ph=tip.querySelector('.kvph');if(ph){var kv=ph.getAttribute('data-kv').split(';').map(function(x){return x.charAt(0)==='*'?[x.slice(1),1]:x.charAt(0)==='+'?[x.slice(1),2]:[x];});ph.outerHTML=(typeof kvrow==='function')?kvrow(kv):'';}tip.style.opacity=1;if(pinned)tip.classList.add('pinned');place(t);}
 function hideTip(force){if(pinned&&!force)return;pinned=false;tip.style.opacity=0;tip.classList.remove('pinned');}
-document.addEventListener('mouseover',function(e){if(touch||pinned)return;var t=e.target.closest('.w[data-ti]');if(t)show(t);});
+document.addEventListener('mouseover',function(e){if(touch)return;if(pinned){if(!document.body.classList.contains('vvnopeek'))return;pinned=false;tip.classList.remove('pinned');}var t=e.target.closest('.w[data-ti]');if(t)show(t);});   // Quiet mode: drop a hidden pin (2026-12-24)
 document.addEventListener('mouseout',function(e){if(touch||pinned)return;if(e.target.closest('.w[data-ti]'))tip.style.opacity=0;});
-document.addEventListener('click',function(e){if(tip.contains(e.target))return;var t=e.target.closest('.w[data-ti]');if(t){pinned=true;show(t);tip.classList.add('pinned');return;}hideTip(true);});
+document.addEventListener('click',function(e){if(tip.contains(e.target))return;var t=e.target.closest('.w[data-ti]');if(t){pinned=!document.body.classList.contains('vvnopeek');show(t);if(pinned)tip.classList.add('pinned');return;}hideTip(true);});
 addEventListener('keydown',function(e){if(e.key==='Escape'||e.key==='Esc')hideTip(true);});
 (function(){var K='vvMetMode';function set(m){document.body.classList.remove('mode-sandhi','mode-pada');document.body.classList.add('mode-'+m);document.querySelectorAll('.modebar button').forEach(function(b){b.classList.toggle('on',b.dataset.mode===m);b.setAttribute('aria-checked',b.dataset.mode===m);});try{localStorage.setItem(K,m);}catch(e){}}
 document.querySelectorAll('.modebar button').forEach(function(b){b.addEventListener('click',function(){set(b.dataset.mode);});});var m0='sandhi';try{m0=localStorage.getItem(K)==='pada'?'pada':'sandhi';}catch(e){}set(m0);})();

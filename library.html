@@ -415,7 +415,7 @@ main a:not([class]){color:var(--acc)}   /* body links: site accent in both theme
     var on = false; try { on = localStorage.getItem('vvsync:on') === '1'; } catch (e) {}
     if (!on) return;
     var card = document.createElement('div'); card.className = 'card'; card.id = 'restore';
-    card.innerHTML = '<b>Restore from Google Drive</b> — brings back what you deleted, from an earlier version of your ☁ Drive copy. Google keeps the versions of about the last 30 days. Nothing you have now is removed; items come back into the collections they were in.'
+    card.innerHTML = '<b>Restore from Google Drive</b> — brings back what you deleted, from an earlier version of your ☁ Drive copy. Google keeps the versions of about the last 30 days. Nothing you have now is removed or changed; items come back into the collections they were in. <b>Note:</b> it brings back everything deleted since the time you pick, also what you deleted on purpose — pick the latest time before the mistake.'
       + '<div class="meta"><button class="mini" data-rs="list">show earlier versions</button></div><div class="rs-out meta"></div>';
     V.appendChild(card);
     var outEl = card.querySelector('.rs-out'), vers = [], shown = 20;
@@ -424,7 +424,7 @@ main a:not([class]){color:var(--acc)}   /* body links: site accent in both theme
     function listHtml() {
       if (!vers.length) return 'No earlier versions found in your Drive.';
       return 'Pick the time <b>before</b> you deleted things:<div class="rs-list">' + vers.slice(0, shown).map(function (v, i) {
-        return '<div><button class="mini" data-rs="pick" data-i="' + i + '">' + esc(fmtTime(v.time)) + '</button>' + (i === 0 ? ' <span class="cnt">(current)</span>' : '') + '</div>';
+        return '<div><button class="mini" data-rs="pick" data-i="' + i + '" data-t="' + esc(v.time || '') + '">' + esc(fmtTime(v.time)) + '</button>' + (i === 0 ? ' <span class="cnt">(current)</span>' : '') + '</div>';
       }).join('') + '</div>' + (vers.length > shown ? '<button class="mini" data-rs="more">show older</button>' : '');
     }
     var picked = null;

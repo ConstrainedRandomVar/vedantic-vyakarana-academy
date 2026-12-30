@@ -419,8 +419,10 @@
     var snap = { kind: 'vvd-collection', v: 1, name: c.name, items: collections.entries(id).map(function (e) {
       var r = e.rec;
       if (e.kind === 'h') return { kind: 'h', url: r.url, site: r.site, page: r.page, title: r.title, ref: r.ref, text: r.text, quote: r.quote, prefix: r.prefix, suffix: r.suffix, note: r.note, tags: r.tags };
-      if (e.kind === 'n') return { kind: 'n', url: r.url, site: r.site, page: r.page, title: r.title, ref: r.ref, text: r.text };
-      return { url: r.url, site: r.site, title: r.title, ref: r.ref, excerpt: r.excerpt, note: r.note, src: r.src, query: r.query };
+      // tags ride along for every kind (2026-12-30; an older copy of the site ignores the field — the link still opens there)
+      var tg = r.tags && r.tags.length ? r.tags.slice() : undefined;
+      if (e.kind === 'n') return { kind: 'n', url: r.url, site: r.site, page: r.page, title: r.title, ref: r.ref, text: r.text, tags: tg };
+      return { url: r.url, site: r.site, title: r.title, ref: r.ref, excerpt: r.excerpt, note: r.note, src: r.src, query: r.query, tags: tg };
     }) };
     if (c.desc) snap.desc = c.desc;
     return snap;
@@ -428,7 +430,8 @@
   // Short form (code 'y', 2026-12-20): what every item repeats is written once — the site address, the site, the text name — and
   // what the item already carries is rebuilt: the verse anchor (#v-<ref>), the title (<text name> <ref>), and the ?hl= highlight,
   // which for a selected passage is the opening words of its excerpt (stored as a letter count, not ~9 characters per letter).
-  // Row: [page, ref, excerpt, hl, title, src, note, query, tail, site] — trailing defaults dropped. The encoder decodes its own
+  // Row: [page, ref, excerpt, hl, title, src, note, query, tail, site, tags] — trailing defaults dropped. (tags = slot 10, added
+  // 2026-12-30 at the END, so an older copy of the site, which reads slots 0–9 only, still opens the link — just without tags.) The encoder decodes its own
   // output and keeps an item's full address/title when the rebuilt one differs, so nothing is ever lost; whole snapshot differs →
   // the old 'z' form. Halves a typical link (RG 10 verses: 2,513 → 1,343 characters).
   function shortPack(snap) {
@@ -438,14 +441,15 @@
       var ref = it.ref || '', exc = it.excerpt || '', url = it.url || '', row;
       var tn = ref && it.title && it.title.slice(-(ref.length + 1)) === ' ' + ref ? it.title.slice(0, -(ref.length + 1)) : null, ti;
       if (tn !== null) { ti = names.indexOf(tn); if (ti < 0) { ti = names.length; names.push(tn); } } else ti = it.title == null ? '' : String(it.title);
-      var full = function () { return ['!' + url, ref, exc, -1, ti, it.src === 'reading' ? 0 : (it.src || ''), it.note || '', it.query == null ? 0 : it.query, 0, it.site === site ? 0 : (it.site || '')]; };
+      var tg = it.tags && it.tags.length ? it.tags.slice() : 0;
+      var full = function () { return ['!' + url, ref, exc, -1, ti, it.src === 'reading' ? 0 : (it.src || ''), it.note || '', it.query == null ? 0 : it.query, 0, it.site === site ? 0 : (it.site || ''), tg]; };
       if (b && url.indexOf(b) === 0) {
         var rel = url.slice(b.length), pm = /^([^?#]*)(.*)$/.exec(rel), page = pm[1], rest = pm[2], h = -1, hm = /^\?hl=([^&#]*)/.exec(rest);
         if (hm) { var hv = null; try { hv = decodeURIComponent(hm[1]); } catch (e) {}
           if (hv !== null && exc.indexOf(hv) === 0 && encodeURIComponent(hv) === hm[1]) { h = hv.length; rest = rest.slice(hm[0].length); } }
         var tail = rest === (ref ? '#v-' + ref : '') ? 0 : rest;
         if (/^reading-[^/.]*\.html$/.test(page)) page = '~' + page.slice(8, -5);
-        row = [page, ref, exc, h, ti, it.src === 'reading' ? 0 : (it.src || ''), it.note || '', it.query == null ? 0 : it.query, tail, it.site === site ? 0 : (it.site || '')];
+        row = [page, ref, exc, h, ti, it.src === 'reading' ? 0 : (it.src || ''), it.note || '', it.query == null ? 0 : it.query, tail, it.site === site ? 0 : (it.site || ''), tg];
         if (shortRow(row, b, site, names).url !== url) row = full();
       } else row = full();
       while (row.length > 4 && (row[row.length - 1] === 0 || row[row.length - 1] === '')) row.pop();
@@ -461,14 +465,14 @@
       url = b + (page.charAt(0) === '~' ? 'reading-' + page.slice(1) + '.html' : page) + hl + (tail === 0 ? (ref ? '#v-' + ref : '') : tail);
     }
     return { url: url, site: r[9] ? r[9] : site, title: typeof ti === 'number' ? names[ti] + ' ' + ref : ti, ref: r[1], excerpt: r[2],
-      note: r[6] || '', src: r[5] ? r[5] : 'reading', query: r[7] === 0 || r[7] == null ? undefined : r[7] };
+      note: r[6] || '', src: r[5] ? r[5] : 'reading', query: r[7] === 0 || r[7] == null ? undefined : r[7], tags: Array.isArray(r[10]) && r[10].length ? r[10] : undefined };
   }
   function shortUnpack(p) {
     if (!p || p.v !== 2 || !Array.isArray(p.i)) throw new Error('not a shared collection');
     var o = { kind: 'vvd-collection', v: 1, name: p.n, items: p.i.map(function (r) { return shortRow(r, p.b || '', p.s, p.t || []); }) }; if (p.d) o.desc = p.d; return o;
   }
   function sameSnap(a, c) {   // the fields a shared item carries; '' and missing count as the same
-    var f = ['url', 'site', 'title', 'ref', 'excerpt', 'note', 'src', 'query'], n = function (x) { return x == null ? '' : x; };
+    var f = ['url', 'site', 'title', 'ref', 'excerpt', 'note', 'src', 'query', 'tags'], n = function (x) { return x == null ? '' : Array.isArray(x) ? (x.length ? JSON.stringify(x) : '') : x; };
     if (a.name !== c.name || (a.desc || '') !== (c.desc || '') || a.items.length !== c.items.length) return false;
     for (var j = 0; j < c.items.length; j++) if (c.items[j].kind) return false;   // highlights / notes ride only in the full form
     for (var i = 0; i < a.items.length; i++) for (var k = 0; k < f.length; k++) if (n(a.items[i][f[k]]) !== n(c.items[i][f[k]])) return false;
@@ -511,14 +515,18 @@
         var hs = highlights.all(), ex = null, url = absUrl(it.url);
         for (var i = 0; i < hs.length; i++) if (hs[i].url === url && (hs[i].quote || hs[i].text) === (it.quote || it.text)) { ex = hs[i]; break; }
         var c = { url: it.url, site: it.site, page: it.page, title: it.title, ref: it.ref, text: it.text, quote: it.quote, prefix: it.prefix, suffix: it.suffix, note: it.note || '', tags: it.tags || [] };
+        if (ex && !(ex.tags || []).length && c.tags.length) highlights.update(ex.id, { tags: cleanTags(c.tags) });   // the reader's own highlight keeps its tags, unless it had none
         collections.addItem(id, ex ? ex.id : highlights.add(c)); return;
       }
       if (it.kind === 'n') {   // a shared note never overwrites one the reader already has for that verse
         var key = (it.site || SITE) + '|' + it.page + '|' + it.ref;
-        if (!notes.get(key)) notes.set(key, { url: it.url, site: it.site, page: it.page, ref: it.ref, title: it.title, text: it.text });
+        if (!notes.get(key)) notes.set(key, { url: it.url, site: it.site, page: it.page, ref: it.ref, title: it.title, text: it.text, tags: cleanTags(it.tags || []) });
         if (notes.get(key)) collections.addItem(id, 'n:' + key); return;
       }
-      var bid = bookmarks.add(it); if (it.note && !bookmarks.get(bid).note) bookmarks.update(bid, { note: it.note }); collections.addItem(id, bid);
+      var had = bookmarks.find(it.url, it.excerpt), bid = bookmarks.add(Object.assign({}, it, { tags: cleanTags(it.tags || []) }));   // the reader's own bookmark keeps its own tags
+      if (it.note && !bookmarks.get(bid).note) bookmarks.update(bid, { note: it.note });
+      if (had && !(had.tags || []).length && (it.tags || []).length) bookmarks.update(bid, { tags: cleanTags(it.tags) });   // …unless it had none
+      collections.addItem(id, bid);
     });
     return id;
   }

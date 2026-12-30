@@ -207,11 +207,26 @@
     update: function (id, patch) { var d = db(K.hl); if (!d.items[id]) return; Object.assign(d.items[id], patch, { updated: now() }); save(K.hl, d); },
     setPlaced: function (id, ok) { var d = db(K.hl); if (!d.items[id] || d.items[id].placed === ok) return; d.items[id].placed = ok; save(K.hl, d); },   // status only — not an edit
     remove: function (id) { var d = db(K.hl); delete d.items[id]; save(K.hl, d); tomb('highlights', id); dropFromCols(id); },
-    tags: function () {   // every tag in use → count, most used first (the tag picker + library filter)
-      var c = {}; highlights.list().forEach(function (h) { (h.tags || []).forEach(function (t) { c[t] = (c[t] || 0) + 1; }); });
-      return Object.keys(c).sort(function (a, b) { return c[b] - c[a] || a.localeCompare(b); }).map(function (t) { return { tag: t, n: c[t] }; });
-    },
+    tags: function () { return allTags(); },   // the picker suggests every tag in use, on any kind (2026-12-30)
   };
+  // ---- tags (highlights since 2026-10-21; bookmarks + notes too since 2026-12-30, Harsha): `tags:[…]` on any record. One vocabulary:
+  // every tag in use on a bookmark, note or highlight → count, most used first (the tag pickers + the library's tag filter). ----
+  function allTags() {
+    var c = {};
+    [bookmarks.list(), notes.list(), highlights.list()].forEach(function (l) { l.forEach(function (r) { (r.tags || []).forEach(function (t) { c[t] = (c[t] || 0) + 1; }); }); });
+    return Object.keys(c).sort(function (a, b) { return c[b] - c[a] || a.localeCompare(b); }).map(function (t) { return { tag: t, n: c[t] }; });
+  }
+  function cleanTags(v) {   // "a, #b, a" or ['a','#b'] → ['a','b']
+    var l = Array.isArray(v) ? v : String(v || '').split(',');
+    return l.map(function (x) { return String(x).trim().replace(/^#/, ''); }).filter(Boolean).filter(function (x, i, a) { return a.indexOf(x) === i; });
+  }
+  // set the tags of one item, by collection item id: a bookmark id (b…), a highlight id (h…), or 'n:' + a note key
+  function setTags(iid, tags) {
+    tags = cleanTags(tags);
+    if (iid.slice(0, 2) === 'n:') { var n = notes.get(iid.slice(2)); if (n) notes.set(n.key, Object.assign({}, n, { tags: tags })); return; }
+    if (bookmarks.get(iid)) bookmarks.update(iid, { tags: tags }); else if (highlights.get(iid)) highlights.update(iid, { tags: tags });
+  }
+  function tagsOf(iid) { var e = resolve(iid); return (e && e.rec.tags) || []; }
 
   // ---- search history (newest first, max 30, deduped by query+filters) : { q, filters, label, ts } ----
   var history = {
@@ -510,7 +525,7 @@
 
   root.VVStore = {
     NS: NS, SITE: SITE, SITE_NAMES: SITE_NAMES, visible: visible, siteOf: siteOf, siteBase: siteBase, rememberSite: rememberSite, lastSite: lastSite,
-    restoreFrom: restoreFrom, confirmDelete: confirmDelete,
+    restoreFrom: restoreFrom, confirmDelete: confirmDelete, tags: allTags, setTags: setTags, tagsOf: tagsOf, cleanTags: cleanTags,
     bookmarks: bookmarks, collections: collections, notes: notes, highlights: highlights, history: history, prefs: prefs, folds: folds, openTab: openTab, applyChrome: applyChrome, SEARCH_TAB: SEARCH_TAB, KOSHA_TAB: KOSHA_TAB,
     syncSnapshot: syncSnapshot, mergeData: mergeData, applySnapshot: applySnapshot,
     exportAll: exportAll, importAll: importAll, encodeShare: encodeShare, decodeShare: decodeShare, shortPack: shortPack, shortUnpack: shortUnpack, importShared: importShared, snapshot: snapshot,

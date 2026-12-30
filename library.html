@@ -97,7 +97,7 @@ main a:not([class]){color:var(--acc)}   /* body links: site accent in both theme
 </header>
 <main>
   <p class="note-top" id="note-top">Stored in this browser (shared by all our sites on this address) — nothing is sent to any server of ours (<a href="privacy.html">privacy</a>). Clearing browser data deletes it (and Safari clears it by itself after 7 days without a visit). To keep it safe, <a href="#" data-sync-open>☁ sync with your Google Drive</a> — a safe copy even if you use only this device, and on all your devices if you use more — or use <a href="#backup">Backup → Export</a>.</p>
-  <nav class="tabs manage" aria-label="manage"><span class="lab">Manage:</span><a href="#collections" data-tab="collections">🗂 Collections <span class="n"></span></a><a href="#offline" data-tab="offline">📶 Offline</a><a href="#backup" data-tab="backup">⤓ Backup</a></nav>
+  <nav class="tabs manage" aria-label="manage"><span class="lab">Manage:</span><a href="#collections" data-tab="collections">🗂 Collections <span class="n"></span></a><a href="#offline" data-tab="offline">📶 Offline</a><a href="#backup" data-tab="backup">⤓ Backup</a><a href="help-library.html" id="libhelp" title="bookmarks, highlights, notes, tags and collections — how they work">❓ How it works</a></nav>
   <div id="hint"></div>
   <div id="view"></div>
 </main>
@@ -124,6 +124,7 @@ main a:not([class]){color:var(--acc)}   /* body links: site accent in both theme
 (function () {
   'use strict';
   var S = window.VVStore, V = document.getElementById('view');
+  if (S.SITE === 'sahitya') { var lh = document.getElementById('libhelp'); if (lh) lh.remove(); }   // the sister site has no help pages
   var r = document.documentElement;
   document.getElementById('tog').onclick = function () { var c = r.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'); r.setAttribute('data-theme', c === 'dark' ? 'light' : 'dark'); };
   // brand follows the site this copy is served from (academy / public = अध्ययन-सहकारी, sister site = साहित्य-व्याकरणम्)
@@ -144,6 +145,15 @@ main a:not([class]){color:var(--acc)}   /* body links: site accent in both theme
       + '<button class="ico" data-act="up" title="move up"' + (col.idx === 0 ? ' disabled' : '') + '>↑</button><button class="ico" data-act="down" title="move down"' + (col.idx === col.n - 1 ? ' disabled' : '') + '>↓</button>'
       + '<button class="ico" data-act="out" title="take out of this collection (it stays in your library)">✕</button></span></div>';
   }
+  // ---- tags on every kind (2026-12-30): chips on the card; one tag filter (tagOn) shared by the All / Bookmarks / Notes / Highlights tabs ----
+  function tagChips(r) { return (r.tags || []).map(function (t) { return '<span class="chip">#' + esc(t) + '</span>'; }).join(' '); }
+  function tagOk(r) { return !tagOn || (r.tags || []).indexOf(tagOn) >= 0; }
+  function tagBar() {
+    var tags = S.tags(); if (!tags.length) return '';
+    return '<div class="tagf"><button data-act="tag" data-tag=""' + (tagOn ? '' : ' class="on"') + '>all</button>' + tags.map(function (t) { return '<button data-act="tag" data-tag="' + esc(t.tag) + '"' + (tagOn === t.tag ? ' class="on"' : '') + '>#' + esc(t.tag) + ' <span class="cnt">' + t.n + '</span></button>'; }).join('') + '</div>';
+  }
+  function noTag(what) { return '<div class="empty">No ' + what + ' tagged #' + esc(tagOn) + '.</div>'; }
+  var TAGBTN = '<button class="mini" data-act="tags">tags…</button>';
   var COLBTN = '<button class="mini" data-act="addto" title="put in / take out of collections">🗂 collections…</button>';
   function bmCard(b, o) {
     o = o || {}; var col = o.col;
@@ -151,18 +161,18 @@ main a:not([class]){color:var(--acc)}   /* body links: site accent in both theme
       + (b.src === 'search' && b.query ? '<span class="chip" title="found by this search">🔎 ' + esc(b.query) + '</span>' : '') + '</div>'
       + (b.excerpt ? '<div class="ex dv">' + esc(b.excerpt) + '</div>' : '')
       + (b.note ? '<div class="ex" style="font-size:14px">✎ ' + esc(b.note) + '</div>' : '')
-      + '<div class="meta">' + day(b.created) + (col || o.ro ? '' : ' ' + colChips(b.id)) + ' '
+      + '<div class="meta">' + day(b.created) + ' ' + tagChips(b) + (col || o.ro ? '' : ' ' + colChips(b.id)) + ' '
       + (o.ro ? '' : col ? '<button class="ico" data-act="note">✎ ' + (b.note ? 'edit note' : 'add note') + '</button>'
-        : COLBTN + '<button class="mini" data-act="note">' + (b.note ? 'edit note' : 'add note') + '</button><button class="mini" data-act="del">delete</button>') + '</div>';
+        : COLBTN + '<button class="mini" data-act="note">' + (b.note ? 'edit note' : 'add note') + '</button>' + TAGBTN + '<button class="mini" data-act="del">delete</button>') + '</div>';
     return wrap('data-b="' + esc(b.id) + '"', inner, col);
   }
 
   // Bookmarks: the unsorted ones first, then the ones already in a collection (each listed once — 2026-12-23)
   function renderBookmarks() {
-    var all = S.bookmarks.list(), uns = S.collections.unsorted(), un = {}; uns.forEach(function (b) { un[b.id] = 1; });
+    var all = S.bookmarks.list().filter(tagOk), uns = S.collections.unsorted().filter(tagOk), un = {}; uns.forEach(function (b) { un[b.id] = 1; });
     var sorted = all.filter(function (b) { return !un[b.id]; });
-    V.innerHTML = '<div class="toolbar"><input type="text" class="search" placeholder="filter bookmarks…" id="flt"></div>'
-      + (all.length ? '<h2>Unsorted <span class="cnt">' + uns.length + ' · not in any collection yet</span></h2>'
+    V.innerHTML = '<div class="toolbar"><input type="text" class="search" placeholder="filter bookmarks…" id="flt"></div>' + tagBar()
+      + (tagOn && !all.length ? noTag('bookmarks') : all.length ? '<h2>Unsorted <span class="cnt">' + uns.length + ' · not in any collection yet</span></h2>'
         + (uns.length ? uns.map(function (b) { return bmCard(b); }).join('') : '<div class="empty">Nothing unsorted.</div>')
         + (sorted.length ? '<h2>In collections <span class="cnt">' + sorted.length + '</span></h2>' + sorted.map(function (b) { return bmCard(b); }).join('') : '')
         : '<div class="empty">No bookmarks yet — tap a verse number and choose ☆, use ☆ on a selected passage, or on a search hit.</div>');
@@ -313,8 +323,8 @@ main a:not([class]){color:var(--acc)}   /* body links: site accent in both theme
   function noteCard(n, o) {
     o = o || {}; var col = o.col;
     var inner = '<div class="t">' + (o.badge || col ? '<span class="kind" title="note">📝</span>' : '') + link(n) + siteTag(n.site) + '</div><div class="ex" style="white-space:pre-wrap">' + esc(n.text) + '</div>'
-      + '<div class="meta">' + day(n.updated) + (col || o.ro ? '' : ' ' + colChips('n:' + n.key)) + ' '
-      + (o.ro ? '' : col ? '<button class="ico" data-act="nedit">✎ edit note</button>' : COLBTN + '<button class="mini" data-act="nedit">edit</button><button class="mini" data-act="ndel">delete</button>') + '</div>';
+      + '<div class="meta">' + day(n.updated) + ' ' + tagChips(n) + (col || o.ro ? '' : ' ' + colChips('n:' + n.key)) + ' '
+      + (o.ro ? '' : col ? '<button class="ico" data-act="nedit">✎ edit note</button>' : COLBTN + '<button class="mini" data-act="nedit">edit</button>' + TAGBTN + '<button class="mini" data-act="ndel">delete</button>') + '</div>';
     return wrap('data-n="' + esc(n.key) + '"', inner, col);
   }
   function hlCard(h, o) {
@@ -323,22 +333,22 @@ main a:not([class]){color:var(--acc)}   /* body links: site accent in both theme
       + (h.placed === false ? ' <span class="warn" title="On your last visit the marked words were not found on that verse (the text was edited). The highlight is kept here; it is not painted on a guess.">⚠ not found on your last visit</span>' : '') + '</div>'
       + '<div class="ex dv hlq">' + esc(h.text || '') + '</div>'
       + (h.note ? '<div class="ex" style="white-space:pre-wrap;font-size:14px">✎ ' + esc(h.note) + '</div>' : '')
-      + '<div class="meta">' + day(h.created) + ' ' + (h.tags || []).map(function (t) { return '<span class="chip">#' + esc(t) + '</span>'; }).join(' ')
+      + '<div class="meta">' + day(h.created) + ' ' + tagChips(h)
       + (col || o.ro ? '' : ' ' + colChips(h.id)) + ' '
       + (o.ro ? '' : col ? '<button class="ico" data-act="hnote">✎ ' + (h.note ? 'edit note' : 'add note') + '</button>'
-        : COLBTN + '<button class="mini" data-act="hnote">' + (h.note ? 'edit note' : 'add note') + '</button><button class="mini" data-act="htags">tags…</button><button class="mini" data-act="hdel">delete</button>') + '</div>';
+        : COLBTN + '<button class="mini" data-act="hnote">' + (h.note ? 'edit note' : 'add note') + '</button>' + TAGBTN + '<button class="mini" data-act="hdel">delete</button>') + '</div>';
     return wrap('data-h="' + esc(h.id) + '"', inner, col);
   }
 
   // ---- All (the library's default view, 2026-11-07 — a beta reader missed the tab buttons): everything saved on THIS copy, newest
   // first, each marked ★ / 🖍 / 📝, with the same buttons as in its own view. The buttons above filter to one kind. ----
   function renderAll() {
-    var es = S.bookmarks.list().map(function (b) { return { b: b, t: b.created || '' }; })
-      .concat(S.highlights.list().map(function (h) { return { h: h, t: h.created || '' }; }))
-      .concat(S.notes.list().map(function (n) { return { n: n, t: n.updated || '' }; }))
+    var es = S.bookmarks.list().filter(tagOk).map(function (b) { return { b: b, t: b.created || '' }; })
+      .concat(S.highlights.list().filter(tagOk).map(function (h) { return { h: h, t: h.created || '' }; }))
+      .concat(S.notes.list().filter(tagOk).map(function (n) { return { n: n, t: n.updated || '' }; }))
       .sort(function (x, y) { return y.t.localeCompare(x.t); });
-    V.innerHTML = '<div class="toolbar"><input type="text" class="search" placeholder="search everything…" id="flt"></div>'
-      + (es.length ? es.map(function (e) { return e.b ? bmCard(e.b, { badge: 1 }) : e.h ? hlCard(e.h, { badge: 1 }) : noteCard(e.n, { badge: 1 }); }).join('')
+    V.innerHTML = '<div class="toolbar"><input type="text" class="search" placeholder="search everything…" id="flt"></div>' + tagBar()
+      + (tagOn && !es.length ? noTag('items') : es.length ? es.map(function (e) { return e.b ? bmCard(e.b, { badge: 1 }) : e.h ? hlCard(e.h, { badge: 1 }) : noteCard(e.n, { badge: 1 }); }).join('')
         : '<div class="empty">Nothing saved on this site yet. On any reading page: tap a verse number to share, bookmark or 🖍 highlight that verse, or ✎ mark a few words; ☆ in the top bar bookmarks the verse you are at; select words to 🖍 highlight them (with a note and tags) or bookmark the passage; 📝 keeps a note for the verse. Everything collects here.</div>');
     var f = document.getElementById('flt');
     f.oninput = function () { var q = f.value.trim(); [].forEach.call(V.querySelectorAll('.card'), function (c) { c.style.display = !q || c.textContent.indexOf(q) >= 0 ? '' : 'none'; }); };
@@ -347,18 +357,18 @@ main a:not([class]){color:var(--acc)}   /* body links: site accent in both theme
   // 📝 Notes = page notes AND the notes written on 🖍 highlights (reader report 2026-11-07: a highlight's note was looked for here).
   // A highlight entry is read-only here — it opens the passage; edit/delete stay in the 🖍 Highlights tab (one place to manage them).
   function renderNotes() {
-    var es = S.notes.list().map(function (n) { return { n: n, t: n.updated || '' }; })
-      .concat(S.highlights.list().filter(function (h) { return (h.note || '').trim(); }).map(function (h) { return { h: h, t: h.updated || h.created || '' }; }))
+    var es = S.notes.list().filter(tagOk).map(function (n) { return { n: n, t: n.updated || '' }; })
+      .concat(S.highlights.list().filter(function (h) { return (h.note || '').trim() && tagOk(h); }).map(function (h) { return { h: h, t: h.updated || h.created || '' }; }))
       .sort(function (x, y) { return y.t.localeCompare(x.t); });
     var by = {}; es.forEach(function (e) { var r = e.n || e.h, k = (r.title || '').replace(/\s+\S+$/, '') || r.page; (by[k] = by[k] || []).push(e); });
-    V.innerHTML = '<div class="toolbar"><input type="text" class="search" placeholder="search my notes…" id="flt"></div>'
-      + (es.length ? Object.keys(by).map(function (k) {
+    V.innerHTML = '<div class="toolbar"><input type="text" class="search" placeholder="search my notes…" id="flt"></div>' + tagBar()
+      + (tagOn && !es.length ? noTag('notes') : es.length ? Object.keys(by).map(function (k) {
           return '<h2 class="dv">' + esc(k) + ' <span class="cnt">' + by[k].length + '</span></h2>' + by[k].map(function (e) {
             var n = e.n, h = e.h;
             if (h) return '<div class="card" data-hn="' + esc(h.id) + '"><div class="t">🖍 <a href="' + esc(hlUrl(h)) + '"' + (h.site && h.site !== S.SITE ? ' target="_blank" rel="noopener"' : '') + '>' + esc(h.title || h.ref) + '</a>' + siteTag(h.site) + '</div>'
               + '<div class="ex dv hlq">' + esc(h.text || '') + '</div>'
               + '<div class="ex" style="white-space:pre-wrap">' + esc(h.note) + '</div>'
-              + '<div class="meta">' + day(e.t) + ' ' + (h.tags || []).map(function (t) { return '<span class="chip">#' + esc(t) + '</span>'; }).join(' ')
+              + '<div class="meta">' + day(e.t) + ' ' + tagChips(h)
               + ' <a href="#highlights" title="note on a highlight — edit, tag or delete it in the 🖍 Highlights tab">edit in 🖍 Highlights</a></div></div>';
             return noteCard(n);
           }).join('');
@@ -375,10 +385,10 @@ main a:not([class]){color:var(--acc)}   /* body links: site accent in both theme
     return h.url.split('#')[0].split('?')[0] + (q ? '?hl=' + encodeURIComponent(q) + '&hv=1' : '') + (h.ref ? '#v-' + h.ref : '');
   }
   function renderHighlights() {
-    var hs = S.highlights.list().filter(function (h) { return !tagOn || (h.tags || []).indexOf(tagOn) >= 0; }), tags = S.highlights.tags();
+    var hs = S.highlights.list().filter(tagOk);
     var by = {}; hs.forEach(function (h) { var k = (h.title || '').replace(/\s+\S+$/, '') || h.page; (by[k] = by[k] || []).push(h); });
     V.innerHTML = '<div class="toolbar"><input type="text" class="search" placeholder="search highlights, notes, tags…" id="flt"></div>'
-      + (tags.length ? '<div class="tagf"><button data-act="tag" data-tag=""' + (tagOn ? '' : ' class="on"') + '>all</button>' + tags.map(function (t) { return '<button data-act="tag" data-tag="' + esc(t.tag) + '"' + (tagOn === t.tag ? ' class="on"' : '') + '>#' + esc(t.tag) + ' <span class="cnt">' + t.n + '</span></button>'; }).join('') + '</div>' : '')
+      + tagBar()
       + (hs.length ? Object.keys(by).map(function (k) {
           return '<h2 class="dv">' + esc(k) + ' <span class="cnt">' + by[k].length + '</span></h2>' + by[k].map(function (h) { return hlCard(h); }).join('');
         }).join('') : '<div class="empty">' + (tagOn ? 'No highlights tagged #' + esc(tagOn) + '.' : 'No highlights yet — on a reading page tap a verse number (🖍 the verse, or ✎ to mark a few words), or select words and choose 🖍 highlight.') + '</div>');
@@ -534,6 +544,7 @@ main a:not([class]){color:var(--acc)}   /* body links: site accent in both theme
     }
     else if (act === 'nedit') { var n = S.notes.get(nkey); var v2 = prompt('Edit note:', n.text); if (v2 !== null) { S.notes.set(nkey, Object.assign({}, n, { text: v2 })); render(); } }
     else if (act === 'ndel' && S.confirmDelete('n:' + nkey, 'note', true)) { S.notes.remove(nkey); render(); }
+    else if (act === 'tags' && iid) { var v5 = prompt('Tags (comma-separated):', S.tagsOf(iid).join(', ')); if (v5 !== null) { S.setTags(iid, v5); render(); } }
     else if (act === 'tag') { tagOn = tgt.closest('[data-tag]').getAttribute('data-tag') || null; render(); }
     else if (act === 'hnote' || act === 'htags' || act === 'hdel') {
       var hid = tgt.closest('[data-h]').getAttribute('data-h'), h = S.highlights.get(hid); if (!h) return;

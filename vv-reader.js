@@ -192,6 +192,7 @@
     + '.vvr-drawer .ref{padding:8px 14px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}'
     + '.vvr-drawer .ref b{font-family:"Noto Serif Devanagari",serif;font-size:15px}'
     + '.vvr-drawer textarea{margin:8px 14px;flex:1;min-height:180px;resize:none;font:15px/1.55 "Noto Serif Devanagari",system-ui,serif;padding:10px;border:1px solid var(--line,var(--rule,#ccc));border-radius:8px;background:var(--bg,#fffdf8);color:inherit}'
+    + '.vvr-drawer .vvr-ntags{padding:0 14px}.vvr-drawer .vvr-ntags input{width:100%;box-sizing:border-box;font:13px system-ui,sans-serif;padding:4px 6px;border:1px solid var(--line,var(--rule,#ccc));border-radius:6px;background:transparent;color:inherit}'
     + '.vvr-drawer .saved{padding:0 14px;color:var(--muted,#6b6455);font-size:12px;min-height:16px}'
     + '.vvr-drawer .others{padding:6px 14px;max-height:30vh;overflow:auto;border-top:1px solid var(--line,var(--rule,#ddd))}'
     + '.vvr-drawer .others h4{margin:4px 0;font-size:13px;color:var(--muted,#6b6455)}'
@@ -255,13 +256,15 @@
       + (cols.length ? cols.map(function (c) { return '<label><input type="checkbox" data-c="' + esc(c.id) + '"' + (inC[c.id] ? ' checked' : '') + '> ' + esc(c.name) + '</label>'; }).join('') : '<div style="color:var(--muted,#6b6455);font-size:12.5px">no collections yet</div>')
       + '<div class="row"><input type="text" placeholder="new collection…" maxlength="80"><button class="vvr-mini" data-act="new">＋</button></div>'
       + '<div class="row"><input type="text" data-note placeholder="note (optional)" maxlength="300" value="' + esc(b.note || '') + '"></div>'
+      + '<div class="row"><input type="text" data-tagin placeholder="add a tag, then Enter" maxlength="60"></div><div class="vvh-chips"></div>'
       + '<div class="row" style="justify-content:space-between"><button class="vvr-mini" data-act="rm">remove bookmark</button><a href="library.html#bookmarks">★ library</a><button class="vvr-mini" data-act="ok">done</button></div>';
     openPop(anchor, html, function (p) {
       p.addEventListener('change', function (e) {
         var c = e.target.getAttribute && e.target.getAttribute('data-c'); if (!c) return;
         if (e.target.checked) S.collections.addItem(c, bid); else S.collections.removeItem(c, bid);
       });
-      var nm = p.querySelector('input[type=text]:not([data-note])'), note = p.querySelector('input[data-note]');
+      var nm = p.querySelector('input[type=text]:not([data-note]):not([data-tagin])'), note = p.querySelector('input[data-note]');
+      tagPicker(p.querySelector('.vvh-chips'), p.querySelector('input[data-tagin]'), bid);
       function addNew() { var v = nm.value.trim(); if (!v) return; var cid = S.collections.create(v); S.collections.addItem(cid, bid); collectPopover(bid, anchor, isNew); }
       nm.addEventListener('keydown', function (e) { if (e.key === 'Enter') addNew(); });
       note.addEventListener('change', function () { S.bookmarks.update(bid, { note: note.value.trim() }); });
@@ -630,32 +633,39 @@
     });
   }
   document.addEventListener('vv:lane', function () { paintLate(); });
-  function editHighlight(id, anchor) {
-    var h = S.highlights.get(id); if (!h) return;
-    var tagsNow = function () { return (S.highlights.get(id) || {}).tags || []; };
-    var chips = function () {
-      var mine = tagsNow(), sug = S.highlights.tags().map(function (t) { return t.tag; }).filter(function (t) { return mine.indexOf(t) < 0; }).slice(0, 10);
-      return mine.map(function (t) { return '<button class="vvh-chip on" data-t="' + esc(t) + '" title="remove this tag">#' + esc(t) + ' ×</button>'; }).join('')
+  // ---- tag picker (highlights since 2026-10-21; bookmarks + notes since 2026-12-30): your tags as chips (× removes), up to 10
+  // suggestions from the tags you already use anywhere, a box to type a new one. `iid` = collection item id (b… / h… / 'n:'+key). ----
+  function tagPicker(box, inp, iidOrFn) {   // iidOrFn may be a function (the notes drawer moves between verses)
+    var iid = typeof iidOrFn === 'function' ? iidOrFn : function () { return iidOrFn; };
+    var mine = function () { return S.tagsOf(iid()); };
+    var paint = function () {
+      var m = mine(), sug = S.tags().map(function (t) { return t.tag; }).filter(function (t) { return m.indexOf(t) < 0; }).slice(0, 10);
+      box.innerHTML = m.map(function (t) { return '<button class="vvh-chip on" data-t="' + esc(t) + '" title="remove this tag">#' + esc(t) + ' ×</button>'; }).join('')
         + sug.map(function (t) { return '<button class="vvh-chip sug" data-add="' + esc(t) + '" title="add this tag">+ ' + esc(t) + '</button>'; }).join('');
     };
+    inp.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return; e.preventDefault(); e.stopPropagation();
+      var v = S.cleanTags(inp.value); if (!v.length) return;
+      S.setTags(iid(), mine().concat(v)); inp.value = ''; paint();
+    });
+    box.addEventListener('click', function (e) {
+      var d = e.target.getAttribute('data-t'), a = e.target.getAttribute('data-add');
+      if (d != null) S.setTags(iid(), mine().filter(function (x) { return x !== d; }));
+      if (a != null) S.setTags(iid(), mine().concat([a]));
+      paint();
+    });
+    paint();
+    return paint;
+  }
+  function editHighlight(id, anchor) {
+    var h = S.highlights.get(id); if (!h) return;
     openPop(anchor, '<h4>🖍 Highlight · ' + esc(h.title || h.ref) + '</h4><div class="vvh-q">' + esc(h.text || '') + '</div>'
       + '<textarea placeholder="Note (optional) — saved as you type"></textarea>'
       + '<div class="row"><input type="text" placeholder="add a tag, then Enter (e.g. for class)"></div><div class="vvh-chips"></div>'
       + '<div class="row" style="justify-content:space-between"><button class="vvr-mini" data-act="del">remove highlight</button><a href="library.html#highlights">All highlights →</a><button class="vvr-mini" data-act="ok">Done</button></div>', function (p) {
       var ta = p.querySelector('textarea'), inp = p.querySelector('input'), box = p.querySelector('.vvh-chips'), t = null;
-      ta.value = h.note || ''; box.innerHTML = chips();
+      ta.value = h.note || ''; tagPicker(box, inp, id);
       ta.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { S.highlights.update(id, { note: ta.value.trim() }); }, 350); });
-      inp.addEventListener('keydown', function (e) {
-        if (e.key !== 'Enter') return; e.preventDefault();
-        var v = inp.value.trim().replace(/^#/, ''); if (!v) return;
-        var cur = tagsNow(); if (cur.indexOf(v) < 0) S.highlights.update(id, { tags: cur.concat([v]) }); inp.value = ''; box.innerHTML = chips();
-      });
-      box.addEventListener('click', function (e) {
-        var d = e.target.getAttribute('data-t'), a = e.target.getAttribute('data-add');
-        if (d != null) S.highlights.update(id, { tags: tagsNow().filter(function (x) { return x !== d; }) });
-        if (a != null) S.highlights.update(id, { tags: tagsNow().concat([a]) });
-        box.innerHTML = chips();
-      });
       p.addEventListener('click', function (e) {
         var act = e.target.getAttribute && e.target.getAttribute('data-act');
         if (act === 'del') { if (S.confirmDelete && !S.confirmDelete(id, 'highlight')) return; S.highlights.remove(id); closePop(); }   // asks only when it sits in a collection (2026-12-30)
@@ -672,10 +682,12 @@
       '<header><h3>📝 Study notes</h3><button class="vvr-mini" data-act="close" title="Close (Esc)">✕</button></header>'
       + '<div class="ref"><b data-ref></b><button class="vvr-mini" data-act="here" title="Attach the note to the verse you are reading now">↻ verse I\'m at</button></div>'
       + '<textarea placeholder="Your note on this verse — saved automatically in this browser."></textarea>'
+      + '<div class="vvr-ntags"><input type="text" data-tagin maxlength="60"><div class="vvh-chips"></div></div>'
       + '<div class="saved"></div><div class="others"></div>'
       + '<footer>Saved automatically in this browser only (not on any server). Clearing browser data deletes notes — use <a href="library.html#backup">Export</a> to keep a copy. <a href="library.html#notes">All my notes →</a></footer>');
     document.body.appendChild(drawer);
     var ta = drawer.querySelector('textarea');
+    drawer.__tags = tagPicker(drawer.querySelector('.vvr-ntags .vvh-chips'), drawer.querySelector('.vvr-ntags input'), function () { return 'n:' + noteKey(curNoteRef); });
     ta.addEventListener('input', function () { clearTimeout(saveT); drawer.querySelector('.saved').textContent = '…'; saveT = setTimeout(saveNote, 400); });
     drawer.addEventListener('click', function (e) {
       var act = e.target.getAttribute && e.target.getAttribute('data-act');
@@ -690,6 +702,12 @@
     var ta = drawer.querySelector('textarea');
     S.notes.set(noteKey(curNoteRef), { page: PAGE, ref: curNoteRef, url: verseUrl(curNoteRef), title: textName() + (curNoteRef ? ' ' + curNoteRef : ''), text: ta.value });
     drawer.querySelector('.saved').textContent = ta.value.trim() ? 'saved ✓' : '';
+    noteTagsState();
+  }
+  function noteTagsState() {   // a note's tags need the note: an empty note is deleted (and its tags with it)
+    var has = !!S.notes.get(noteKey(curNoteRef)), inp = drawer.querySelector('.vvr-ntags input');
+    inp.disabled = !has; inp.placeholder = has ? 'add a tag, then Enter' : 'write the note first, then add tags';
+    if (drawer.__tags) drawer.__tags();
   }
   function bindNote(ref) {
     curNoteRef = ref || '';
@@ -697,6 +715,7 @@
     drawer.querySelector('[data-ref]').textContent = textName() + (curNoteRef ? ' · ' + curNoteRef : '');
     drawer.querySelector('textarea').value = n ? n.text : '';
     drawer.querySelector('.saved').textContent = n ? 'saved ✓' : '';
+    noteTagsState();
     renderOthers();
   }
   function renderOthers() {

@@ -153,6 +153,21 @@
     var multi = '--' + b + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + meta + '\r\n--' + b + '\r\nContent-Type: application/json\r\n\r\n' + body + '\r\n--' + b + '--';
     return api(UPLOAD + '?uploadType=multipart&fields=id,version', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + b }, body: multi }).then(function (r) { return r.json(); });
   }
+  // ---- earlier versions of the Drive file (2026-12-30, Swamiji: deleted highlights had already synced). Google keeps a file's past
+  // versions ~30 days (fewer once it passes 100; drive.appdata may list/read them). Newest first; the newest = the current copy. ----
+  function versions() {
+    return listFiles().then(function (fs) {
+      if (!fs.length) return [];
+      var f = fs[0];
+      return api(DRIVE + '/' + f.id + '/revisions?pageSize=1000&fields=revisions(id,modifiedTime,size)').then(function (r) { return r.json(); })
+        .then(function (j) { return (j.revisions || []).map(function (v) { return { id: v.id, file: f.id, time: v.modifiedTime, size: +v.size || 0 }; })
+          .sort(function (a, b) { return (b.time || '').localeCompare(a.time || ''); }); });
+    });
+  }
+  function readVersion(v) {
+    return api(DRIVE + '/' + v.file + '/revisions/' + v.id + '?alt=media').then(function (r) { return r.json(); })
+      .then(function (d) { if (!d || d.kind !== 'vvd-sync') throw new Error('that version could not be read'); return d; });
+  }
   function delFile(id) { return api(DRIVE + '/' + id, { method: 'DELETE' }).catch(function (e) { if (e.status !== 404) throw e; }); }
   function whoAmI() {   // best effort, for the "synced as …" line (drive.appdata may read about.user)
     return api('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)').then(function (r) { return r.json(); })
@@ -249,7 +264,7 @@
     return p;
   }
   function enable() { return signIn(); }
-  window.VVSync = { status: status, enable: enable, signIn: signIn, switchAccount: switchAccount, syncNow: function () { return syncNow(false); }, disable: disable, deleteRemote: deleteRemote,
+  window.VVSync = { status: status, enable: enable, signIn: signIn, switchAccount: switchAccount, syncNow: function () { return syncNow(false); }, disable: disable, deleteRemote: deleteRemote, versions: versions, readVersion: readVersion,
     onStatus: function (f) { listeners.push(f); return function () { listeners = listeners.filter(function (x) { return x !== f; }); }; },
     _test: { getToken: getToken, finishPending: finishPending, K: K } };
 })();

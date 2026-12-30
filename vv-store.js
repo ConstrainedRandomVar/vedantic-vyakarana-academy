@@ -297,14 +297,76 @@
   }
   function importAll(o) {
     if (!o || o.kind !== 'vvd-export') throw new Error('not a अध्ययन-सहकारी export file');
-    var n = 0;
-    [['bookmarks', K.bm], ['collections', K.col], ['notes', K.notes], ['highlights', K.hl]].forEach(function (p) {
-      var src = (o[p[0]] || {}).items || {}, d = db(p[1]);
-      for (var k in src) { var a = d.items[k], b = src[k]; if (!a || (b.updated || '') > (a.updated || '')) { d.items[k] = b; n++; } }
-      save(p[1], d);
-    });
+    var r = bringBack(o, true);
     (o.searchHistory || []).slice().reverse().forEach(function (e) { history.push(e); });
-    return n;
+    return r.items + r.links;
+  }
+  // ---- bring records back from an OLDER copy (an export file, or an earlier version of the Drive file — vv-sync.js versions()) ----
+  // (Swamiji's report 2026-12-30: highlights deleted after syncing; the collection that held them emptied too, and neither Import nor
+  // the Drive copy could bring them back.) For each record in `src`:
+  //   • missing here (deleted, or never seen) → added. A record deleted here, or anything when restoring (`restore`), is stamped
+  //     `updated` = now and its tombstone cleared — otherwise the next sync's merge deletes it again (tombstone ≥ updated).
+  //   • present here → kept as it is now; with `newerWins` (Import) the more recently edited copy wins, as before.
+  //   • collections: every item the old copy held that exists now (or comes back) and is no longer in the collection is put back in its
+  //     old place. Nothing present here is ever removed.
+  // `dry` = only count. Returns { items, links } (records brought back · collection entries put back).
+  var BRING = [['bookmarks', K.bm], ['notes', K.notes], ['highlights', K.hl], ['collections', K.col]];
+  function bringBack(src, newerWins, dry, restore) {
+    src = src || {};
+    var T = db(K.tomb), tDirty = false, stamp = now(), out = { items: 0, links: 0 }, dbs = {};
+    BRING.forEach(function (p) {
+      var from = (src[p[0]] || {}).items || {}, d = db(p[1]), changed = false;
+      for (var k in from) {
+        var a = d.items[k], b = from[k], tk = p[0] + ':' + k;
+        if (!b || typeof b !== 'object') continue;
+        if (!a) {
+          var rec = JSON.parse(JSON.stringify(b));
+          if (T.items[tk] || restore) { rec.updated = stamp; if (T.items[tk]) { delete T.items[tk]; tDirty = true; } }
+          d.items[k] = rec; changed = true; out.items++;
+        } else if (newerWins && (b.updated || '') > (a.updated || '')) {
+          var keep = (a.items || []).slice(); d.items[k] = JSON.parse(JSON.stringify(b)); changed = true; out.items++;
+          if (p[0] === 'collections') keep.forEach(function (x) { if (d.items[k].items.indexOf(x) < 0) d.items[k].items.push(x); });   // nothing here removed
+        }
+      }
+      dbs[p[0]] = { d: d, changed: changed };
+    });
+    var has = function (id) {
+      if (id.slice(0, 2) === 'n:') return !!dbs.notes.d.items[id.slice(2)];
+      return !!(dbs.bookmarks.d.items[id] || dbs.highlights.d.items[id]);
+    };
+    var srcCols = (src.collections || {}).items || {}, C = dbs.collections;
+    for (var cid in srcCols) {
+      var c = C.d.items[cid], old = (srcCols[cid] && srcCols[cid].items) || [];
+      if (!c) continue;
+      c.items = c.items || [];
+      var put = false;
+      old.forEach(function (id, i) {
+        if (!id || c.items.indexOf(id) >= 0 || !has(id)) return;
+        var at = 0;   // after the nearest earlier item of the old order that is still here
+        for (var j = i - 1; j >= 0; j--) { var q = c.items.indexOf(old[j]); if (q >= 0) { at = q + 1; break; } }
+        c.items.splice(at, 0, id); put = true; out.links++;
+      });
+      if (put) { c.updated = stamp; C.changed = true; }
+    }
+    if (!dry) {
+      if (tDirty) save(K.tomb, T);   // tombstones first: a sync started by the saves below must not see the old ones
+      BRING.forEach(function (p) { if (dbs[p[0]].changed) save(p[1], dbs[p[0]].d); });
+    }
+    return out;
+  }
+  function restoreFrom(src, dry) { return bringBack(src, false, dry, true); }
+  // ---- delete confirmation (Harsha 2026-12-30): deleting a bookmark / highlight / note also takes it out of every collection that
+  // holds it — so when it sits in one, SAY SO and ask. Returns true to go ahead. `ask` = ask even when it is in no collection. ----
+  function confirmDelete(iid, what, ask) {
+    var cs = collections.all().filter(function (c) { return (c.items || []).indexOf(iid) >= 0; });
+    var cf = root.confirm ? function (m) { return root.confirm(m); } : function () { return true; };
+    if (!cs.length) return ask ? cf('Delete this ' + what + '?') : true;
+    var names = cs.map(function (c) { return '“' + c.name + '”'; }).join(', ');
+    var empty = cs.filter(function (c) { return (c.items || []).length === 1; }).map(function (c) { return '“' + c.name + '”'; });
+    return cf('This ' + what + ' is in the collection' + (cs.length > 1 ? 's ' : ' ') + names + '. Deleting it also takes it out of '
+      + (cs.length > 1 ? 'those collections' : 'that collection') + '.'
+      + (empty.length ? ' ' + empty.join(', ') + ' will then be empty.' : '')
+      + '\n\nDelete it?');
   }
 
   // ---- SYNC MERGE (vv-sync.js; pure — unit-tested in Node). Two snapshots {bookmarks, collections, notes, highlights,
@@ -448,6 +510,7 @@
 
   root.VVStore = {
     NS: NS, SITE: SITE, SITE_NAMES: SITE_NAMES, visible: visible, siteOf: siteOf, siteBase: siteBase, rememberSite: rememberSite, lastSite: lastSite,
+    restoreFrom: restoreFrom, confirmDelete: confirmDelete,
     bookmarks: bookmarks, collections: collections, notes: notes, highlights: highlights, history: history, prefs: prefs, folds: folds, openTab: openTab, applyChrome: applyChrome, SEARCH_TAB: SEARCH_TAB, KOSHA_TAB: KOSHA_TAB,
     syncSnapshot: syncSnapshot, mergeData: mergeData, applySnapshot: applySnapshot,
     exportAll: exportAll, importAll: importAll, encodeShare: encodeShare, decodeShare: decodeShare, shortPack: shortPack, shortUnpack: shortUnpack, importShared: importShared, snapshot: snapshot,

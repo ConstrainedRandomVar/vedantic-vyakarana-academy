@@ -268,7 +268,7 @@
       p.addEventListener('click', function (e) {
         var act = e.target.getAttribute && e.target.getAttribute('data-act');
         if (act === 'new') addNew();
-        else if (act === 'rm') { S.bookmarks.remove(bid); closePop(); refreshStar(); }
+        else if (act === 'rm') { if (S.confirmDelete && !S.confirmDelete(bid, 'bookmark')) return; S.bookmarks.remove(bid); closePop(); refreshStar(); }   // asks only when it sits in a collection (2026-12-30)
         else if (act === 'ok') { S.bookmarks.update(bid, { note: note.value.trim() }); if (nm.value.trim()) { var c2 = S.collections.create(nm.value.trim()); S.collections.addItem(c2, bid); } closePop(); }   // a name typed but not ＋'d is still filed (reader report 2026-11-07: done used to drop it)
       });
       if (!cols.length) nm.focus();
@@ -658,7 +658,7 @@
       });
       p.addEventListener('click', function (e) {
         var act = e.target.getAttribute && e.target.getAttribute('data-act');
-        if (act === 'del') { S.highlights.remove(id); closePop(); }
+        if (act === 'del') { if (S.confirmDelete && !S.confirmDelete(id, 'highlight')) return; S.highlights.remove(id); closePop(); }   // asks only when it sits in a collection (2026-12-30)
         else if (act === 'ok') { clearTimeout(t); S.highlights.update(id, { note: ta.value.trim() }); closePop(); }
       });
     });

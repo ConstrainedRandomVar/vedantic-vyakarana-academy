@@ -395,6 +395,56 @@ main a:not([class]){color:var(--acc)}   /* body links: site accent in both theme
       f.text().then(function (t) { var n = S.importAll(JSON.parse(t)); document.getElementById('impmsg').textContent = 'Imported — ' + n + ' item(s) added or updated.'; })
         .catch(function (err) { document.getElementById('impmsg').textContent = 'Could not import: ' + err.message; });
     };
+    paintRestore();
+  }
+  // ---- restore from an earlier version of the reader's Drive copy (2026-12-30, Swamiji: deleted highlights — and the collection
+  // entries that went with them — had already synced, so the current Drive copy no longer had them). Shown where sync is on. ----
+  function fmtTime(t) { try { return new Date(t).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return t; } }
+  var restoreMsg = '';   // survives the re-render that the sync after a restore causes
+  function paintRestore() {
+    var on = false; try { on = localStorage.getItem('vvsync:on') === '1'; } catch (e) {}
+    if (!on) return;
+    var card = document.createElement('div'); card.className = 'card'; card.id = 'restore';
+    card.innerHTML = '<b>Restore from Google Drive</b> — brings back what you deleted, from an earlier version of your ☁ Drive copy. Google keeps the versions of about the last 30 days. Nothing you have now is removed; items come back into the collections they were in.'
+      + '<div class="meta"><button class="mini" data-rs="list">show earlier versions</button></div><div class="rs-out meta"></div>';
+    V.appendChild(card);
+    var outEl = card.querySelector('.rs-out'), vers = [], shown = 20;
+    if (restoreMsg) outEl.innerHTML = restoreMsg;
+    function say(h) { var o = document.querySelector('#restore .rs-out'); if (o) o.innerHTML = h; }
+    function listHtml() {
+      if (!vers.length) return 'No earlier versions found in your Drive.';
+      return 'Pick the time <b>before</b> you deleted things:<div class="rs-list">' + vers.slice(0, shown).map(function (v, i) {
+        return '<div><button class="mini" data-rs="pick" data-i="' + i + '">' + esc(fmtTime(v.time)) + '</button>' + (i === 0 ? ' <span class="cnt">(current)</span>' : '') + '</div>';
+      }).join('') + '</div>' + (vers.length > shown ? '<button class="mini" data-rs="more">show older</button>' : '');
+    }
+    var picked = null;
+    card.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-rs]'); if (!b) return;
+      var k = b.getAttribute('data-rs');
+      if (!window.VVSync) { say('Sync is still starting — try again in a moment.'); return; }
+      if (k === 'list') {
+        say('Looking in your Drive…');
+        VVSync.versions().then(function (v) { vers = v; say(listHtml()); }, function (err) { say('Could not list the versions: ' + esc(err.message)); });
+      } else if (k === 'more') { shown += 40; say(listHtml()); }
+      else if (k === 'back') say(listHtml());
+      else if (k === 'pick') {
+        var v = vers[+b.getAttribute('data-i')]; say('Reading the version of ' + esc(fmtTime(v.time)) + '…');
+        VVSync.readVersion(v).then(function (d) {
+          picked = d;
+          var cnt = function (x) { return Object.keys((d[x] || {}).items || {}).length; };
+          var r = S.restoreFrom(d, true);
+          say('The version of <b>' + esc(fmtTime(v.time)) + '</b> has ' + cnt('highlights') + ' highlights, ' + cnt('bookmarks') + ' bookmarks, ' + cnt('notes') + ' notes, ' + cnt('collections') + ' collections. '
+            + (r.items || r.links ? 'Restoring brings back <b>' + r.items + '</b> item(s) you no longer have' + (r.links ? ' and puts <b>' + r.links + '</b> back into their collections' : '') + '.'
+              + '<div class="meta"><button class="mini pri" data-rs="go">restore</button> <button class="mini" data-rs="back">pick another time</button></div>'
+              : 'Everything in it is already here.<div class="meta"><button class="mini" data-rs="back">pick another time</button></div>'));
+        }, function (err) { say('Could not read that version: ' + esc(err.message) + ' <button class="mini" data-rs="back">back</button>'); });
+      } else if (k === 'go' && picked) {
+        var r = quiet(function () { return S.restoreFrom(picked); }); picked = null;
+        say(restoreMsg = 'Restored — ' + r.items + ' item(s) back' + (r.links ? ', ' + r.links + ' put back into collections' : '') + '. Syncing to your Drive…');
+        VVSync.syncNow().then(function () { say(restoreMsg = 'Restored — ' + r.items + ' item(s) back' + (r.links ? ', ' + r.links + ' put back into collections' : '') + ', and saved to your Drive.'); });
+        render();
+      }
+    });
   }
 
   // ---- a shared collection arriving via #c=<code> : preview, then save a copy ----
@@ -431,7 +481,7 @@ main a:not([class]){color:var(--acc)}   /* body links: site accent in both theme
     var card = tgt.closest('.card'), iid = cardIid(card), bid = card && card.getAttribute('data-b');
     var sec = tgt.closest('[data-c]'), cid = sec && sec.getAttribute('data-c');
     var ncard = tgt.closest('[data-n]'), nkey = ncard && ncard.getAttribute('data-n');
-    if (act === 'del' && confirm('Delete this bookmark (from every collection too)?')) { S.bookmarks.remove(bid); render(); }
+    if (act === 'del' && S.confirmDelete(bid, 'bookmark', true)) { S.bookmarks.remove(bid); render(); }
     else if (act === 'addto') pickCols(tgt, iid);
     else if (act === 'note') { var b = S.bookmarks.get(bid); var v = prompt('Note for this bookmark:', b.note || ''); if (v !== null) { S.bookmarks.update(bid, { note: v.trim() }); render(); } }
     else if (act === 'out') { S.collections.removeItem(cid, iid); render(); }
@@ -483,11 +533,11 @@ main a:not([class]){color:var(--acc)}   /* body links: site accent in both theme
       else download();
     }
     else if (act === 'nedit') { var n = S.notes.get(nkey); var v2 = prompt('Edit note:', n.text); if (v2 !== null) { S.notes.set(nkey, Object.assign({}, n, { text: v2 })); render(); } }
-    else if (act === 'ndel' && confirm('Delete this note?')) { S.notes.remove(nkey); render(); }
+    else if (act === 'ndel' && S.confirmDelete('n:' + nkey, 'note', true)) { S.notes.remove(nkey); render(); }
     else if (act === 'tag') { tagOn = tgt.closest('[data-tag]').getAttribute('data-tag') || null; render(); }
     else if (act === 'hnote' || act === 'htags' || act === 'hdel') {
       var hid = tgt.closest('[data-h]').getAttribute('data-h'), h = S.highlights.get(hid); if (!h) return;
-      if (act === 'hdel' && confirm('Delete this highlight?')) { S.highlights.remove(hid); render(); }
+      if (act === 'hdel' && S.confirmDelete(hid, 'highlight', true)) { S.highlights.remove(hid); render(); }
       else if (act === 'hnote') { var v3 = prompt('Note for this highlight:', h.note || ''); if (v3 !== null) { S.highlights.update(hid, { note: v3.trim() }); render(); } }
       else if (act === 'htags') { var v4 = prompt('Tags (comma-separated):', (h.tags || []).join(', ')); if (v4 !== null) { S.highlights.update(hid, { tags: v4.split(',').map(function (x) { return x.trim().replace(/^#/, ''); }).filter(Boolean).filter(function (x, i, a) { return a.indexOf(x) === i; }) }); render(); } }
     }

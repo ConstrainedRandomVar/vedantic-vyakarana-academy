@@ -1419,16 +1419,16 @@ function renderDashboard() {
     { dv: 'विवेकचूडामणि', lat: 'Vivekacūḍāmaṇi', file: 'reading-vc.html', group: 'prakarana', offers: ['mula', 'vyakhya'], note: 'व्याख्या: श्रीचन्द्रशेखरभारती' },
     { dv: 'पञ्चदशी', lat: 'Pañcadaśī', file: 'reading-pd.html', group: 'prakarana', offers: ['mula', 'tika'], note: 'टीका: पददीपिका' },
     { dv: 'आत्मबोधः', lat: 'Ātmabodha', file: 'reading-ab.html', group: 'prakarana', offers: ['mula', 'tika'] },
-    { dv: 'उपदेशसारम्', lat: 'Upadeśa Sāram', file: 'reading-ups.html', group: 'prakarana', offers: ['mula', 'tika'], note: 'टीका: श्रीगणपतिमुनिः' },
-    { dv: 'सद्दर्शनम्', lat: 'Sad-darśanam', file: 'reading-sad.html', group: 'prakarana', offers: ['mula', 'tika'], note: 'टीका: श्रीकपालिशास्त्री', tikaHide: 'sad-tika' },
+    { dv: 'उपदेशसारम्', lat: 'Upadeśa Sāram', file: 'reading-ups.html', group: 'prakarana', cluster: 'ramana', offers: ['mula', 'tika'], note: 'टीका: श्रीगणपतिमुनिः' },
+    { dv: 'सद्दर्शनम्', lat: 'Sad-darśanam', file: 'reading-sad.html', group: 'prakarana', cluster: 'ramana', offers: ['mula', 'tika'], note: 'टीका: श्रीकपालिशास्त्री', tikaHide: 'sad-tika' },
     { dv: 'सर्ववेदान्तसिद्धान्तसारसङ्ग्रहः', lat: 'Sarvavedānta-siddhānta-sāra-saṅgraha', file: 'reading-svs.html', group: 'prakarana', offers: ['mula'], note: '१००६ श्लोकाः' },   // 2026-11-05 (word analysis: Tamal Maharaj)
     { dv: 'दृग्दृश्यविवेकः', lat: 'Dṛg-dṛśya-viveka', file: 'reading-ddv.html', group: 'prakarana', offers: ['mula', 'tika'], note: 'टीका: श्रीब्रह्मानन्दभारती' },   // 2026-11-07 (word analysis: Tamal Maharaj; collated with three texts) · वाक्यसुधाटीका lane 2026-11-10
     { dv: 'अद्वैतमकरन्दः', lat: 'Advaita-makaranda', file: 'reading-am.html', group: 'prakarana', offers: ['mula', 'tika'], note: 'टीका: श्रीस्वयंप्रकाशयतिः (रसाभिव्यञ्जिका)' },   // 2026-12-24 (sanskritdocuments e-text collated with the 1873 Pandit print; word analysis: Gemini)
-    { dv: 'श्रीरमणहृदयम्', lat: 'Śrī Ramaṇa-hṛdayam', file: 'reading-rh.html', group: 'prakarana', offers: ['mula'], note: 'श्रीलक्ष्मणशर्मकृतम् · सद्दर्शन-श्लोकसङ्केतसहितम्' },   // 2026-12-24 (sanskritdocuments e-text; word analysis: Gemini; ↔ Saddarśanam verse links)
-    { dv: 'श्रीरमणपरविद्योपनिषत्', lat: 'Śrī Ramaṇa-paravidyopaniṣad', file: 'reading-rpv.html', group: 'prakarana', offers: ['mula'], note: 'श्रीलक्ष्मणशर्मकृता' },   // 2026-12-30 (davidgodman.org PDF collated with the Ramanasramam e-text; word analysis: Gemini)
-    { dv: 'अरुणाचलपञ्चरत्नम्', lat: 'Aruṇācala-pañcaratnam', file: 'reading-ap.html', group: 'prakarana', offers: ['mula', 'tika'], note: 'वार्त्तिकम्: श्रीलक्ष्मणशर्मा' },   // 2026-12-24
+    { dv: 'अरुणाचलपञ्चरत्नम्', lat: 'Aruṇācala-pañcaratnam', file: 'reading-ap.html', group: 'prakarana', cluster: 'ramana', offers: ['mula', 'tika'], note: 'वार्त्तिकम्: श्रीलक्ष्मणशर्मा' },   // 2026-12-24
+    { dv: 'श्रीरमणगीता', lat: 'Śrī Ramaṇa Gītā', file: 'reading-rg.html', group: 'prakarana', cluster: 'ramana', offers: ['mula', 'tika'], note: 'प्रकाशः: श्रीकपालिशास्त्री · १८ अध्यायाः' },   // 2026-11-22 (1946 Ramaṇāśrama print, OCR-proofed; word analysis: Gemini)
+    { dv: 'श्रीरमणहृदयम्', lat: 'Śrī Ramaṇa-hṛdayam', file: 'reading-rh.html', group: 'prakarana', cluster: 'ramana', offers: ['mula'], note: 'श्रीलक्ष्मणशर्मकृतम् · सद्दर्शन-श्लोकसङ्केतसहितम्' },   // 2026-12-24 (sanskritdocuments e-text; word analysis: Gemini; ↔ Saddarśanam verse links)
+    { dv: 'श्रीरमणपरविद्योपनिषत्', lat: 'Śrī Ramaṇa-paravidyopaniṣad', file: 'reading-rpv.html', group: 'prakarana', cluster: 'ramana', offers: ['mula'], note: 'श्रीलक्ष्मणशर्मकृता' },   // 2026-12-30 (davidgodman.org PDF collated with the Ramanasramam e-text; word analysis: Gemini)
     { dv: 'हस्तामलकीयम्', lat: 'Hastāmalakīyam', file: 'reading-hm.html', group: 'prakarana', offers: ['mula', 'tika'], note: 'भाष्यम् (अद्वैतशारदा)' },   // 2026-12-24 (Advaita Śāradā text; word analysis: Gemini)
-    { dv: 'श्रीरमणगीता', lat: 'Śrī Ramaṇa Gītā', file: 'reading-rg.html', group: 'prakarana', offers: ['mula', 'tika'], note: 'प्रकाशः: श्रीकपालिशास्त्री · १८ अध्यायाः' },   // 2026-11-22 (1946 Ramaṇāśrama print, OCR-proofed; word analysis: Gemini)
     { dv: 'विचारसागरः', lat: 'Vicārasāgara', file: 'reading-vicharasagara-1.html', group: 'prakarana', offers: ['mula'], note: '७ तरङ्गाः · गद्यम्' },
     // निबन्धाः · In-depth studies (renamed from "Monographs" 2026-10-21; academy only, not on prod) — modern studies (not prakaraṇa): prose (Tamil / English) with Sanskrit quotations; reading-only (no
     // quiz / node / tutorial fan-out for non-Sanskrit texts — Harsha 2026-10-01). Built outside this repo: Tamil-Texts;
@@ -1461,7 +1461,22 @@ function renderDashboard() {
       + (t.note ? '<span class="rnote' + (extra ? ' xtra' : '') + (t.tikaHide ? ' vv-hide-' + t.tikaHide : '') + '">' + t.note + '</span>' : '') + '</div>';
   };
   const readCard = t => `<a class="rcard" data-reflect="${t.file}"><div class="rtitle">${t.dv}</div><div class="rlat">${t.lat}</div>${readOffers(t)}</a>`;
-  const readGroup = g => READING_TEXTS.filter(t => t.group === g).map(readCard).join('');
+  const readGroup = g => READING_TEXTS.filter(t => t.group === g && !t.cluster).map(readCard).join('');
+  // CLUSTERS (Harsha 2026-12-31): a family of texts inside a group folds into one sub-group, shut by default (remembered per
+  // reader, like निबन्धाः). Shut, its heading row shows the first CHIPS text names as chips — a chip opens that text, a click
+  // anywhere else on the row (or "+N") opens the fold. A text joins with `cluster: '<key>'` next to its `group`; order inside
+  // = READING_TEXTS order. Rendered at the end of its group's grid. Sister-site lists carry no cluster → unchanged.
+  const CLUSTERS = { ramana: { dv: 'श्रीरमण-ग्रन्थाः', lat: 'Śrī Ramaṇa texts' } }, CHIPS = 3;
+  const clusterOpen = k => !!(window.VVStore && VVStore.prefs && VVStore.prefs.get('home:cluster-' + k + '-open', false));
+  const readClusters = g => Object.keys(CLUSTERS).map(k => {
+    const ts = READING_TEXTS.filter(t => t.group === g && t.cluster === k); if (!ts.length) return '';
+    const c = CLUSTERS[k], open = clusterOpen(k), more = ts.length - CHIPS;
+    const chips = ts.slice(0, CHIPS).map(t => `<a class="cl-chip" href="${t.file}" title="${t.lat}">${t.dv}</a>`).join('')
+      + (more > 0 ? `<span class="cl-chip cl-more" title="show all">+${more} …</span>` : '');
+    return `<div class="readgroup fold-group cluster${open ? '' : ' shut'}" id="cl-${k}" data-cluster="${k}">
+        <div class="readgroup-head cl-head"><button class="sec-fold" aria-expanded="${open}" title="show / hide">${open ? '▾' : '▸'}</button><span class="gtitle">${c.dv} <span class="lat">· ${c.lat}</span></span><span class="cl-chips">${chips}</span><span class="gcount">${plural(ts.length, 'text')}</span></div>
+        <div class="readgrid">${ts.map(readCard).join('')}</div>
+      </div>`; }).join('');
   const masteredN = CODES.filter(c => progress[c].mastered).length;
   // Homepage sections (Harsha 2026-10-21 batch 2 #8): the texts open, every other section FOLDED by default; each remembers the
   // reader's choice (vv-store prefs — a choice saved under the older keys is kept); the whole heading row toggles; a folded
@@ -1511,6 +1526,7 @@ function renderDashboard() {
       <div class="readgroup">
         <div class="readgroup-head"><span class="gtitle">प्रकरण-ग्रन्थाः <span class="lat">· Prakaraṇa</span></span><span class="gcount">मूलम् + टीका / व्याख्या</span></div>
         <div class="readgrid">${readGroup('prakarana')}</div>
+        ${readClusters('prakarana')}
       </div>
       ${PROFILE_OMIT.has('nibandha') ? '' /* prod: not offered (Harsha 2026-10-21 #9) */ : `<div class="readgroup fold-group${nibOpen ? '' : ' shut'}" id="nibGroup">
         <div class="readgroup-head"><button class="sec-fold" id="nibFold" aria-expanded="${nibOpen}" title="show / hide">${nibOpen ? '▾' : '▸'}</button><span class="gtitle">निबन्धाः <span class="lat">· In-depth studies</span></span><span class="gcount">${READING_TEXTS.filter(t => t.group === 'nibandha').length} · Tamil / English + Sanskrit</span></div>
@@ -1594,6 +1610,11 @@ function renderDashboard() {
       const g = document.getElementById('nibGroup'), open = g.classList.contains('shut');
       g.classList.toggle('shut', !open); nf.textContent = open ? '▾' : '▸'; nf.setAttribute('aria-expanded', String(open));
       try { VVStore.prefs.set('home:nibandha-open', open); } catch (e) {} }; }
+  app.querySelectorAll('.fold-group[data-cluster] .cl-head').forEach(h => h.onclick = e => {
+    if (e.target.closest('a')) return;   // a chip opens its text
+    const g = h.parentNode, open = g.classList.contains('shut'), b = h.querySelector('.sec-fold');
+    g.classList.toggle('shut', !open); b.textContent = open ? '▾' : '▸'; b.setAttribute('aria-expanded', String(open));
+    try { VVStore.prefs.set('home:cluster-' + g.dataset.cluster + '-open', open); } catch (e2) {} });
   app.querySelectorAll('[data-open-settings]').forEach(a => a.onclick = e => { e.preventDefault(); openSettings(); });
   app.querySelectorAll('[data-more]').forEach(m => m.onclick = e => { e.stopPropagation(); m.closest('.rcard').classList.toggle('allp'); });   // tap "…" → all layers
   app.querySelectorAll('[data-reflect]').forEach(b => b.onclick = () => { location.href = b.dataset.reflect; });
@@ -1639,6 +1660,7 @@ function paintOffline() {
     c.classList.toggle('off-dim', off && !it);
     if (off && !it) c.title = 'not saved on this device — needs the internet'; else if (c.title) c.removeAttribute('title');
   });
+  app.querySelectorAll('a.cl-chip').forEach(c => c.classList.toggle('off-dim', off && !byFile.get(c.getAttribute('href'))));
   let b = document.getElementById('offBanner');
   if (!off) { if (b) b.remove(); return; }
   if (!b) { b = document.createElement('div'); b.id = 'offBanner'; b.className = 'off-banner'; b.setAttribute('role', 'status'); app.prepend(b); }

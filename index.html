@@ -45,6 +45,16 @@
  .home-lead{margin:4px 0 16px} .home-lead .l1{font:600 17px/1.45 system-ui,-apple-system,sans-serif;color:#3d2c12} .home-lead .l2{font-size:13px;line-height:1.5;color:#7a6a55;margin-top:2px} .home-lead .l2 a{color:#b45309}
  .gnote{font-size:12px;color:#7a6a55;margin:-2px 0 8px;font-style:italic}
  .fold-group.shut .readgrid{display:none} .fold-group .readgroup-head .sec-fold{font-size:13px}
+ /* a text family folded inside its group (app.js CLUSTERS, 2026-12-31): chips while shut, tiles when open */
+ .fold-group.cluster{margin:4px 0 6px;padding:7px 10px 4px;border:1px solid #ece3d2;border-radius:9px;background:#fdfaf3}
+ .cl-head{cursor:pointer;user-select:none;margin-bottom:4px} .cl-head:hover .sec-fold{color:#b45309}
+ .cl-chips{display:none;flex-wrap:wrap;gap:5px;align-items:center} .fold-group.cluster.shut .cl-chips{display:inline-flex}
+ .cl-chip{font:500 13px/1.6 "Noto Serif Devanagari","Kohinoor Devanagari","Devanagari MT",serif;padding:0 9px;border-radius:999px;border:1px solid #d8c08a;background:#fff;color:#3a2f2a;text-decoration:none;white-space:nowrap}
+ .cl-chip:hover{border-color:#b45309;color:#b45309} .cl-chip.cl-more{font:11px/1.9 system-ui,-apple-system,sans-serif;color:#7a6a55;border-color:#d6d3d1;cursor:pointer}
+ .cl-chip.off-dim{opacity:.45}
+ :root[data-theme=dark] .fold-group.cluster{background:#16181d;border-color:#2b2f38}
+ :root[data-theme=dark] .cl-chip{background:#26272c;border-color:#5a4c2a;color:#e6e8ec} :root[data-theme=dark] .cl-chip:hover{color:#f5b544;border-color:#f5b544}
+ :root[data-theme=dark] .cl-chip.cl-more{color:#bcc2cb;border-color:#4a4b52}
  .lane-sub a{color:#b45309}
  #myStudy .study-counts{font-size:13px;color:#57534e;margin:0 0 8px} #myStudy .study-counts a{color:#b45309;font-weight:600}
  #myStudy .study-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
@@ -291,8 +301,8 @@
 <script src="samasa-peel.675ab9479e.js"></script>
 <script src="reading-nav.a51f0f366a.js"></script>
 <script src="vv-store.e174210d91.js"></script>
-<script src="vv-settings.a99945accf.js"></script>
-<script src="app.d89fc863ab.js"></script>
+<script src="vv-settings.a9ab03c0b1.js"></script>
+<script src="app.4673dcd4c5.js"></script>
 <script>
 // Freshness during churn: updateViaCache:'none' → the browser always network-fetches sw.js (never
 // its HTTP cache); reg.update() proactively checks on load; and when a NEW sw version takes control

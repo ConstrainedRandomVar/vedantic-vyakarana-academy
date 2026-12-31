@@ -351,6 +351,7 @@
     placeMenu(anchor);
     menuEl.querySelector('[data-m="set"] button').addEventListener('click', function () { closeMenu(); open(); });
     if (readingPage()) offlineItem(menuEl.querySelector('[data-m="off"]'), function () { placeMenu(anchor); });
+    else if (!sister) offlineAllItem(menuEl.querySelector('[data-m="off"]'), function () { placeMenu(anchor); });
     var first = menuEl.querySelector('button,a'); if (first) first.focus();
     menuEl.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeMenu(); anchor.focus(); } });
     setTimeout(function () { document.addEventListener('mousedown', function off(e) { if (!menuEl) { document.removeEventListener('mousedown', off); return; }
@@ -359,6 +360,20 @@
   // "⤓ Save this text for offline…" ⇄ "✓ Saved for offline · change or remove" — only where offline.json lists this page; both open
   // VVOffline.chooser (pick the separate commentaries + search within the text, 2026-10-25)
   function withOffline(cb) { if (window.VVOffline) return cb(); var sc = document.createElement('script'); sc.src = 'vv-offline.js'; sc.onload = function () { if (window.VVOffline) cb(); }; document.head.appendChild(sc); }
+  // homepage / library / other non-reading pages: "⤓ Save texts for offline…" → VVOffline.chooserAll (every text as a tree, 2026-12-31);
+  // only where offline.json exists (academy, public site)
+  function offlineAllItem(slot, onGrow) {
+    withOffline(function () {
+      if (!VVOffline.supported() || !VVOffline.chooserAll) return;
+      VVOffline.manifest().then(function (m) {
+        if (!slot.isConnected || !m || !Object.keys(m.texts || {}).length) return;
+        slot.innerHTML = '<hr>' + item('⤓', 'Save texts for offline…', 'All texts or a choice of them, with their commentaries and search');
+        slot.hidden = false;
+        if (onGrow) onGrow();
+        slot.querySelector('button').addEventListener('click', function () { closeMenu(); VVOffline.chooserAll(); });
+      }).catch(function () {});
+    });
+  }
   function offlineItem(slot, onGrow) {
     withOffline(function () {
       if (!VVOffline.supported()) return;

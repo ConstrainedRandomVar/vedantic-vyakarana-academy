@@ -44,7 +44,7 @@
     return pages.filter(function (f) { return /-1\.html$/.test(f); })[0] || pages[0] || null;
   }
   function sizeOf(files) { return files.reduce(function (n, r) { return n + r[1]; }, 0); }
-  function mb(bytes) { var v = bytes / 1048576; return (v < 10 ? v.toFixed(1) : Math.round(v)) + ' MB'; }
+  function mb(bytes) { var v = bytes / 1048576; return v >= 1000 ? (v / 1024).toFixed(2) + ' GB' : (v < 10 ? v.toFixed(1) : Math.round(v)) + ' MB'; }
   function lanes(m, key) { return (m.texts[key] && m.texts[key].parts) || []; }
   // the parts a saved entry chose; a save made before parts existed had every lane and no search. A lane the dialog never OFFERED
   // (a commentary split out of the page later — the ṭīkā, vārttika … on 2026-10-25 — or newly added) is saved too: it was part of
@@ -73,8 +73,13 @@
   }
   // → { id: 'search', label, files } or null (no search for this text / search site unreachable). Fixed-name files carry hash ''
   // and are fetched again on every refresh (a cheap revalidation); shards + refidx are content-hashed, so their name is the hash.
+  var metaP = null, metaAt = 0;   // search-meta.json, shared for a minute (the all-texts dialog asks once per text)
+  function searchMeta() {
+    if (!metaP || Date.now() - metaAt > 60000) { metaAt = Date.now(); metaP = fetch(SEARCH + 'search-meta.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('search-meta'); return r.json(); }); metaP.catch(function () { metaP = null; }); }
+    return metaP;
+  }
   function searchPart(key) {
-    return Promise.all([svlinks(), fetch(SEARCH + 'search-meta.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('search-meta'); return r.json(); })])
+    return Promise.all([svlinks(), searchMeta()])
       .then(function (res) {
         var ids = res[0].idsFor(key) || [], meta = res[1];
         var shards = meta.shards.filter(function (s) { return ids.indexOf(s.f.replace(/^shards\//, '').replace(/\.[0-9a-f]{10}\.json$/, '')) >= 0; });
@@ -119,7 +124,7 @@
   }
 
   // fetch straight from the network (the x-vv-save header makes the service worker step aside) and store in the saved cache
-  var active = 0;   // fetchInto runs in flight — a save or a refresh; vv-reader.js's auto-reload waits for them (busy())
+  var active = 0, bulk = false;   // fetchInto runs in flight — a save or a refresh; vv-reader.js's auto-reload waits for them (busy())
   function fetchInto(cache, files, onStep) {
     var i = 0, failed = null;
     active++;
@@ -145,13 +150,19 @@
       return partsOf(m, key).then(function (parts) {
         if (!chosen) chosen = parts.map(function (p) { return p.id; });
         var files = need(m, key, parts, chosen), total = sizeOf(files), done = 0;
+        // a file another saved text already holds with the same content (the shared shell…) is in the cache already — don't fetch
+        // it again (2026-12-31: saving all texts would otherwise fetch the shell once per text). Fixed-name files (hash '') always are.
+        var held = {}, idx0 = loadIdx(m);
+        Object.keys(idx0).forEach(function (k) { if (k !== key) Object.keys(idx0[k].files || {}).forEach(function (f) { if (idx0[k].files[f]) held[f] = idx0[k].files[f]; }); });
+        var fetchList = files.filter(function (r) { return !(r[2] && held[r[0]] === r[2]); });
+        total = sizeOf(fetchList);
         return caches.open(m.saved).then(function (cache) {
-          return fetchInto(cache, files, function (r) { done += r[1]; if (onProgress) onProgress(Math.min(done, total), total); }).then(function () {
+          return fetchInto(cache, fetchList, function (r) { done += r[1]; if (onProgress) onProgress(Math.min(done, total), total); }).then(function () {
             var idx = loadIdx(m), h = {}, old = (idx[key] && idx[key].files) || {};
             var offered = parts.map(function (p) { return p.id; });   // + what an earlier dialog offered (search, if unreachable now)
             ((idx[key] && idx[key].offered) || []).forEach(function (x) { if (offered.indexOf(x) < 0) offered.push(x); });
             files.forEach(function (r) { h[r[0]] = r[2]; });
-            idx[key] = { title: m.texts[key].title, bytes: total, at: new Date().toISOString(), files: h, parts: chosen, offered: offered };
+            idx[key] = { title: m.texts[key].title, bytes: sizeOf(files), at: new Date().toISOString(), files: h, parts: chosen, offered: offered };
             saveIdx(m, idx);
             var still = usedElsewhere(idx, key);   // parts the reader just dropped
             return Promise.all(Object.keys(old).filter(function (f) { return !h[f] && !still[f]; }).map(function (f) { return cache.delete(abs(f)); }))
@@ -309,11 +320,183 @@
       });
     }).catch(function () { box.innerHTML = '<div class="msg">Offline reading isn’t available on this site.</div><div class="btns"><button type="button" class="x">Close</button></div>'; box.querySelector('.x').onclick = close; });
   }
+  // ---- SAVE ALL TEXTS (Harsha 2026-12-31): one dialog for every text on the site, as a tree — group (प्रस्थानत्रयी / प्रकरण /
+  // श्रीरमण-ग्रन्थाः / निबन्धाः, from offline.json `groups`, `clusters` and each text's `group`/`cluster`) → text → its separately
+  // loaded commentaries, tri-state checkboxes, sizes, a running total and one "search within the saved texts" box. Everything starts
+  // ticked; if the device reports too little free space (navigator.storage.estimate) the separate commentaries of texts not yet
+  // saved start unticked and the dialog says so. The dialog also CHANGES what is kept: a saved text unticked is removed, a changed
+  // choice is re-saved, an unchanged one skipped. Saves run one text at a time (removals first, to free space); an interruption
+  // keeps every text already finished, so pressing Save again continues. busy() is true for the whole run (auto-reload waits).
+  var ACSS = '.vvoff.all{width:min(560px,96vw)}.vvoff label .sz{flex:none}.vvoff .tree{max-height:52vh;overflow-y:auto;margin:4px 0;border:1px solid var(--line,#e5ded0);border-radius:8px;padding:2px 6px}'
+    + '.vvoff .tr{display:flex;align-items:center;gap:6px;padding:4px 0}.vvoff .tr input{flex:none;margin:0}.vvoff .tr .nm{flex:1;cursor:pointer}'
+    + '.vvoff .tw{flex:none;width:18px;border:0;background:none;padding:0;color:var(--muted,#7a6a55);cursor:pointer;font-size:12px}.vvoff .tw.none{visibility:hidden}'
+    + '.vvoff .kids{margin-left:22px}.vvoff .kids.shut{display:none}.vvoff .lv0>.tr .nm{font-weight:700}.vvoff .lv1>.tr .nm{font-weight:600}'
+    + '.vvoff .ok{color:#166534;font-size:11.5px;white-space:nowrap}.vvoff .warn{color:#b45309;font-size:12.5px;margin:6px 0}'
+    + '.vvoff .bar{height:6px;border-radius:3px;background:var(--line,#eee);overflow:hidden;margin-top:6px;display:none}.vvoff .bar i{display:block;height:100%;width:0;background:#b45309}';
+  function chooserAll(onDone) {
+    if (!supported()) return;
+    if (!document.getElementById('vvoff-css')) { var st = document.createElement('style'); st.id = 'vvoff-css'; st.textContent = DCSS; document.head.appendChild(st); }
+    if (!document.getElementById('vvoff-acss')) { var st2 = document.createElement('style'); st2.id = 'vvoff-acss'; st2.textContent = ACSS; document.head.appendChild(st2); }
+    var bg = document.createElement('div'); bg.className = 'vvoff-bg';
+    bg.innerHTML = '<div class="vvoff all" role="dialog" aria-modal="true"><div class="msg">Loading the list of texts…</div></div>';
+    document.body.appendChild(bg);
+    var box = bg.firstChild, running = false;
+    function onUnload(e) { if (running) { e.preventDefault(); e.returnValue = ''; } }
+    function close() { if (running) return; bg.remove(); document.removeEventListener('keydown', onKey); removeEventListener('beforeunload', onUnload); }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', onKey); addEventListener('beforeunload', onUnload);
+    bg.addEventListener('mousedown', function (e) { if (e.target === bg) close(); });
+    function fail(t) { box.innerHTML = '<div class="msg">' + t + '</div><div class="btns"><button type="button" class="x">Close</button></div>'; box.querySelector('.x').onclick = close; }
+    var est = (navigator.storage && navigator.storage.estimate) ? navigator.storage.estimate().catch(function () { return null; }) : Promise.resolve(null);
+    manifest().then(function (m) {
+      var keys = Object.keys(m.texts);
+      if (!keys.length) return fail('There are no texts to save on this site.');
+      var gOrder = (m.groups || []).map(function (g) { return g.id; });
+      keys.sort(function (a, b) { var ta = m.texts[a], tb = m.texts[b], ga = gOrder.indexOf(ta.group || 'other'), gb = gOrder.indexOf(tb.group || 'other');
+        return (ga < 0 ? 99 : ga) - (gb < 0 ? 99 : gb) || (ta.order == null ? 999 : ta.order) - (tb.order == null ? 999 : tb.order) || a.localeCompare(b); });
+      return Promise.all([Promise.all(keys.map(function (k) { return partsOf(m, k); })), est]).then(function (res) {
+        var P = {}, idx = loadIdx(m), S = {}, searchAvail = false, anySaved = false;
+        keys.forEach(function (k, i) {
+          P[k] = res[0][i]; if (P[k].some(function (p) { return p.id === 'search'; })) searchAvail = true;
+          var rec = idx[k], lanesK = lanes(m, k).map(function (p) { return p.id; });
+          if (rec) { anySaved = true; var ch = chosenOf(m, k, rec);
+            S[k] = { on: true, lanes: lanesK.filter(function (id) { return ch.indexOf(id) >= 0; }), saved: true, was: ch }; }
+          else S[k] = { on: true, lanes: lanesK.slice(), saved: false };
+        });
+        var search = { on: searchAvail };   // ticked like everything else (a saved text without it gets it: a small download)
+        // bytes: the union of every chosen file (shared files once); "to download" leaves out files already saved with the same hash
+        var have = {}; Object.keys(idx).forEach(function (k) { Object.keys(idx[k].files || {}).forEach(function (f) { if (idx[k].files[f]) have[f] = idx[k].files[f]; }); });
+        function chosenIds(k) { return S[k].lanes.concat(search.on ? ['search'] : []); }
+        function filesOf(k) { return need(m, k, P[k], chosenIds(k)); }
+        function totals(ks) {
+          var u = {}; ks.forEach(function (k) { if (S[k].on) filesOf(k).forEach(function (r) { u[r[0]] = r; }); });
+          var all = 0, get = 0; Object.keys(u).forEach(function (f) { all += u[f][1]; if (!(u[f][2] && have[f] === u[f][2])) get += u[f][1]; });
+          return { all: all, get: get };
+        }
+        var free = res[1] && res[1].quota ? res[1].quota - (res[1].usage || 0) : null, squeezed = false;
+        if (free != null && totals(keys).get > free * 0.9) {   // too little room: start with the separate commentaries of unsaved texts unticked
+          keys.forEach(function (k) { if (!S[k].saved) S[k].lanes = []; }); squeezed = true;
+        }
+        var G = (m.groups || [{ id: 'other', dv: 'अन्ये', lat: 'Other' }]), C = m.clusters || {};
+        function laneRow(k, p) { return '<div class="tr"><span class="tw none"></span><input type="checkbox" data-l="' + esc(k) + '|' + esc(p.id) + '"><span class="nm dev">' + esc(p.label) + '</span><span class="sz">' + mb(sizeOf(p.files)) + '</span></div>'; }
+        function textRow(k) {
+          var t = m.texts[k], ls = lanes(m, k);
+          return '<div class="lv2" data-tk="' + esc(k) + '"><div class="tr"><button type="button" class="tw' + (ls.length ? '' : ' none') + '" aria-label="show commentaries">▸</button><input type="checkbox" data-t="' + esc(k) + '"><span class="nm"><span class="dev">' + esc(t.dv || t.title) + '</span>'
+            + (t.dv && t.title && t.title !== t.dv ? ' <span class="sz">' + esc(t.title) + '</span>' : '') + (S[k].saved ? ' <span class="ok">✓ saved</span>' : '') + '</span><span class="sz" data-zs="' + esc(k) + '"></span></div>'
+            + (ls.length ? '<div class="kids shut"><div class="tr"><span class="tw none"></span><input type="checkbox" checked disabled data-fixed><span class="nm">The text itself' + ' (with any commentary not listed)</span><span class="sz">' + mb(sizeOf(t.files)) + '</span></div>' + ls.map(function (p) { return laneRow(k, p); }).join('') + '</div>' : '') + '</div>';
+        }
+        function groupRow(id, dv, lat, ks, lv, inner) {
+          return '<div class="lv' + lv + '" data-g="' + esc(id) + '"><div class="tr"><button type="button" class="tw" aria-label="show texts">▸</button><input type="checkbox" data-gk="' + esc(ks.join(' ')) + '"><span class="nm"><span class="dev">' + esc(dv) + '</span> <span class="sz">· ' + esc(lat) + ' · ' + ks.length + '</span></span><span class="sz" data-zg="' + esc(ks.join(' ')) + '"></span></div><div class="kids shut">' + inner + '</div></div>';
+        }
+        var tree = G.map(function (g) {
+          var gks = keys.filter(function (k) { return (m.texts[k].group || 'other') === g.id; }); if (!gks.length) return '';
+          var plain = gks.filter(function (k) { return !m.texts[k].cluster || !C[m.texts[k].cluster]; }).map(textRow).join('');
+          var cl = Object.keys(C).map(function (c) { var cks = gks.filter(function (k) { return m.texts[k].cluster === c; }); return cks.length ? groupRow(g.id + ':' + c, C[c].dv, C[c].lat, cks, 1, cks.map(textRow).join('')) : ''; }).join('');
+          return groupRow(g.id, g.dv, g.lat, gks, 0, plain + cl);
+        }).join('');
+        box.innerHTML = '<h3>Save texts for offline</h3><div class="sub">Everything is ticked — untick what you don’t need. Texts already saved show ✓; unticking one removes it from this device.</div>'
+          + (squeezed ? '<div class="warn">This device reports room for about ' + mb(free) + ', so the separate commentaries start unticked. Tick what you want, within that.</div>' : '')
+          + '<div class="tr lv0"><span class="tw none"></span><input type="checkbox" data-gk="' + esc(keys.join(' ')) + '"><span class="nm"><b>Everything</b></span><span class="sz" data-zg="' + esc(keys.join(' ')) + '"></span></div>'
+          + '<div class="tree">' + tree + '</div>'
+          + (searchAvail ? '<label><input type="checkbox" data-s><span>Search within the saved texts</span><span class="sz" data-zsr></span></label>' : (navigator.onLine ? '' : '<div class="msg">Search can be added when you are online.</div>'))
+          + '<div class="tot">About <span class="sum"></span> on this device · <span class="get"></span> to download</div>'
+          + '<div class="msg wf">' + (/Android|iPhone|iPad|Mobile/.test(navigator.userAgent) ? 'A large download — Wi-Fi recommended. ' : '') + 'Keep this page open while it saves; if it stops, press Save again to continue.</div>'
+          + '<div class="bar"><i></i></div><div class="msg st"></div>'
+          + '<div class="btns"><button type="button" class="x">Cancel</button><button type="button" class="go">Save</button></div>';
+        var go = box.querySelector('.go'), msg = box.querySelector('.st'), bar = box.querySelector('.bar'), sbox = box.querySelector('[data-s]');
+        if (sbox) sbox.checked = search.on;
+        function full(k) { return S[k].on && S[k].lanes.length === lanes(m, k).length; }
+        function paint() {
+          [].forEach.call(box.querySelectorAll('input[data-t]'), function (b) { var k = b.getAttribute('data-t'); b.checked = S[k].on; b.indeterminate = S[k].on && !full(k); });
+          [].forEach.call(box.querySelectorAll('input[data-l]'), function (b) { var a = b.getAttribute('data-l').split('|'); b.checked = S[a[0]].on && S[a[0]].lanes.indexOf(a[1]) >= 0; });
+          [].forEach.call(box.querySelectorAll('input[data-gk]'), function (b) { var ks = b.getAttribute('data-gk').split(' '), nf = ks.filter(full).length, non = ks.filter(function (k) { return S[k].on; }).length;
+            b.checked = non > 0 && nf === ks.length; b.indeterminate = non > 0 && nf < ks.length; });
+          [].forEach.call(box.querySelectorAll('[data-zs]'), function (e) { var k = e.getAttribute('data-zs'); e.textContent = S[k].on ? mb(totals([k]).all) : '—'; });
+          [].forEach.call(box.querySelectorAll('[data-zg]'), function (e) { e.textContent = mb(totals(e.getAttribute('data-zg').split(' ')).all); });
+          var sz = box.querySelector('[data-zsr]'); if (sz) { var on = keys.filter(function (k) { return S[k].on; }), t = 0;
+            on.forEach(function (k) { var sp = P[k].filter(function (p) { return p.id === 'search'; })[0]; if (sp) sp.files.forEach(function (r) { t += r[1]; }); }); sz.textContent = mb(t); }
+          var tt = totals(keys), pl = plan(); box.querySelector('.sum').textContent = mb(tt.all); box.querySelector('.get').textContent = pl.some(function (w) { return w.op === 'save'; }) ? mb(tt.get) : 'nothing';
+          var over = free != null && tt.get > free * 0.95;
+          msg.textContent = over ? 'That is more than this device reports free (about ' + mb(free) + ') — untick some commentaries or texts.' : '';
+          go.textContent = pl.length ? (anySaved ? 'Save changes' : 'Save') : 'Nothing to change';
+          go.disabled = !pl.length;
+        }
+        // the work: removals first (they free space), then saves; an unchanged saved text is skipped
+        function same(a, b) { return a.length === b.length && a.every(function (x) { return b.indexOf(x) >= 0; }); }
+        function plan() {
+          var rm = [], sv = [];
+          keys.forEach(function (k) { var s = S[k], want = chosenIds(k);
+            if (s.saved && !s.on) { rm.push({ k: k, op: 'rm' }); return; }
+            if (!s.on) return;
+            // search saved earlier but unreachable now: keep it (as the one-text dialog does) rather than drop it
+            if (s.saved && !searchAvail && s.was.indexOf('search') >= 0) want = want.concat(['search']);
+            if (!s.saved || !same(s.was, want)) sv.push({ k: k, op: 'save', parts: want }); });
+          return rm.concat(sv);
+        }
+        box.addEventListener('click', function (e) {
+          var tw = e.target.closest('.tw'); if (tw && !tw.classList.contains('none')) { var kids = tw.parentNode.nextElementSibling; if (kids) { var sh = kids.classList.toggle('shut'); tw.textContent = sh ? '▸' : '▾'; } return; }
+          var nm = e.target.closest('.nm'); if (nm && !running) { var cb = nm.parentNode.querySelector('input'); if (cb && !cb.disabled) { cb.click(); } }
+        });
+        box.addEventListener('change', function (e) {
+          var b = e.target; if (running) return;
+          if (b.hasAttribute('data-t')) { var k = b.getAttribute('data-t'); if (full(k)) S[k].on = false; else { S[k].on = true; S[k].lanes = lanes(m, k).map(function (p) { return p.id; }); } }
+          else if (b.hasAttribute('data-l')) { var a = b.getAttribute('data-l').split('|'), s = S[a[0]], i = s.lanes.indexOf(a[1]);
+            if (!s.on) { s.on = true; s.lanes = [a[1]]; } else if (i >= 0) s.lanes.splice(i, 1); else s.lanes.push(a[1]); }
+          else if (b.hasAttribute('data-gk')) { var ks = b.getAttribute('data-gk').split(' '), allFull = ks.every(full);
+            ks.forEach(function (k) { if (allFull) S[k].on = false; else { S[k].on = true; S[k].lanes = lanes(m, k).map(function (p) { return p.id; }); } }); }
+          else if (b.hasAttribute('data-s')) search.on = b.checked;
+          paint();
+        });
+        box.querySelector('.x').onclick = close;
+        go.onclick = function () {
+          if (!navigator.onLine) { msg.textContent = 'You are offline — connect to the internet to save.'; return; }
+          var work = plan(); if (!work.length) return;
+          running = true; bulk = true; go.disabled = true; box.querySelector('.x').disabled = true;
+          [].forEach.call(box.querySelectorAll('input'), function (b) { b.disabled = true; });
+          bar.style.display = 'block';
+          try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e0) {}
+          var saves = work.filter(function (w) { return w.op === 'save'; }), n = 0, i = 0;
+          function name(k) { return m.texts[k].dv || m.texts[k].title; }
+          function step() {
+            if (i >= work.length) return Promise.resolve();
+            var w = work[i++];
+            if (w.op === 'rm') { msg.textContent = 'Removing ' + name(w.k) + '…'; return remove(w.k).then(step); }
+            n++;
+            return save(w.k, w.parts, function (d, t) {
+              var f = t ? d / t : 1; bar.firstChild.style.width = Math.floor(100 * (n - 1 + f) / saves.length) + '%';
+              msg.textContent = 'Saving ' + n + ' of ' + saves.length + ' · ' + name(w.k) + ' · ' + Math.floor(100 * f) + '%';
+            }).then(step);
+          }
+          step().then(function () {
+            running = false; bulk = false; changed();
+            var nr = work.length - saves.length, pl_ = function (n) { return n + ' text' + (n === 1 ? '' : 's'); };
+            msg.textContent = 'Done — ' + [saves.length ? pl_(saves.length) + ' saved' : '', nr ? pl_(nr) + ' removed' : ''].filter(Boolean).join(', ') + '.';
+            bar.firstChild.style.width = '100%';
+            box.querySelector('.btns').innerHTML = '<button type="button" class="go x">Close</button>'; box.querySelector('.x').onclick = close;
+            if (onDone) onDone('saved');
+          }, function (err) {
+            running = false; bulk = false; changed();
+            var full_ = err && (err.name === 'QuotaExceededError' || /quota/i.test(err.message || ''));
+            msg.textContent = (full_ ? 'This device ran out of space' : 'Stopped (' + ((err && err.message) || 'network error') + ')')
+              + ' after ' + (n - 1) + ' of ' + saves.length + ' texts. The finished ones are saved. ' + (full_ ? 'Untick some commentaries or texts, then press Save.' : 'Press Save to continue.');
+            box.querySelector('.x').disabled = false;
+            // refresh the saved marks, then let the reader adjust and continue
+            idx = loadIdx(m); have = {}; Object.keys(idx).forEach(function (k) { Object.keys(idx[k].files || {}).forEach(function (f) { if (idx[k].files[f]) have[f] = idx[k].files[f]; }); });
+            keys.forEach(function (k) { if (idx[k]) { S[k].saved = true; S[k].was = chosenOf(m, k, idx[k]); anySaved = true; } else S[k].saved = false; });
+            [].forEach.call(box.querySelectorAll('input:not([data-fixed])'), function (b) { b.disabled = false; });
+            var errMsg = msg.textContent; paint(); msg.textContent = errMsg;
+            if (onDone) onDone('partial');
+          });
+        };
+        paint(); go.focus();
+      });
+    }).catch(function () { fail('Offline reading isn’t available on this site.'); });
+  }
   // reading pages register the service worker too (it used to be registered only by the homepage) — so a reader who arrives
   // straight on a reading page, e.g. from a shared link, still gets offline copies. No auto-reload here (index.html does that).
   function register() {
     if (!supported()) return;
     try { navigator.serviceWorker.register(BASE + 'sw.js', { updateViaCache: 'none' }).catch(function () {}); } catch (e) {}   // (storage.persist: vv-store.js)
   }
-  window.VVOffline = { lsPrefix: 'vv_offline:', busy: function () { return active > 0; }, supported: supported, manifest: manifest, info: info, save: save, remove: remove, list: list, refresh: refresh, register: register, chooser: chooser, mb: mb };
+  window.VVOffline = { lsPrefix: 'vv_offline:', busy: function () { return active > 0 || bulk; }, supported: supported, manifest: manifest, info: info, save: save, remove: remove, list: list, refresh: refresh, register: register, chooser: chooser, chooserAll: chooserAll, mb: mb };
 })();

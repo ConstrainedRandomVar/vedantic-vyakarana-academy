@@ -1400,7 +1400,8 @@ function renderDashboard() {
   // pada + vākya bhāṣya are merged into reading-kena.html by the unified builder.
   // A sister site (साहित्य-व्याकरणम्, build_sahitya_site.js) supplies its own list via window.SITE_CONFIG; the academy
   // has no SITE_CONFIG, so this academy list applies unchanged.
-  const READING_TEXTS = (window.SITE_CONFIG && window.SITE_CONFIG.readingTexts) || [
+  // an entry with academyOnly:true is left out on prod (site-profiles public.omit 'academy-only'; its page is in public.exclude too)
+  const READING_TEXTS = ((window.SITE_CONFIG && window.SITE_CONFIG.readingTexts) || [
     { dv: 'भगवद्गीता', lat: 'Bhagavad-gītā', file: 'reading-gita.html', group: 'prasthana', offers: ['mula', 'bhasya', 'tika', 'bharka', 'dhanapati', 'sridhari', 'nilakanthi', 'madhusudani', 'shankaranandi'] },
     { dv: 'ईशा', lat: 'Īśā', file: 'reading-isha.html', group: 'prasthana', offers: ['mula', 'bhasya', 'tika', 'tippani', 'mrifn', 'maniprabha'] },
     { dv: 'केन', lat: 'Kena', file: 'reading-kena.html', group: 'prasthana', offers: ['mula', 'bhasya', 'tika', 'tippani', 'mrifn', 'anubhuti', 'maniprabha'], note: 'भाष्यम्: pada + vākya · अनुभूतिप्रकाशः + मितप्रकाशविवृतिः' },
@@ -1430,6 +1431,7 @@ function renderDashboard() {
     { dv: 'श्रीरमणपरविद्योपनिषत्', lat: 'Śrī Ramaṇa-paravidyopaniṣad', file: 'reading-rpv.html', group: 'prakarana', cluster: 'ramana', offers: ['mula'], note: 'श्रीलक्ष्मणशर्मकृता' },   // 2026-12-30 (davidgodman.org PDF collated with the Ramanasramam e-text; word analysis: Gemini)
     { dv: 'देवीकालोत्तरम्', lat: 'Devīkālottaram', file: 'reading-dko.html', group: 'prakarana', cluster: 'ramana', offers: ['mula'], note: 'ज्ञानाचारविचारपटलः' },   // 2026-12-31 (GRETIL e-text checked with vmlt.in; word analysis: Gemini)
     { dv: 'आत्मसाक्षात्कारप्रकरणम्', lat: 'Ātma-sākṣātkāra-prakaraṇam', file: 'reading-ask.html', group: 'prakarana', cluster: 'ramana', offers: ['mula'], note: 'सर्वज्ञानोत्तरागमात्' },   // 2026-12-31 (Sri Ramanasramam 1999 booklet; word analysis: Gemini)
+    { dv: 'अद्वैतबोधदीपिका', lat: 'Advaita Bodha Dīpikā', file: 'reading-abd.html', group: 'prakarana', cluster: 'ramana', offers: [], note: 'English · Sri Ramanasramam 1960', academyOnly: true },   // 2026-12-31 (English only — no Sanskrit edition in print; ACADEMY ONLY)
     { dv: 'हस्तामलकीयम्', lat: 'Hastāmalakīyam', file: 'reading-hm.html', group: 'prakarana', offers: ['mula', 'tika'], note: 'भाष्यम् (अद्वैतशारदा)' },   // 2026-12-24 (Advaita Śāradā text; word analysis: Gemini)
     { dv: 'विचारसागरः', lat: 'Vicārasāgara', file: 'reading-vicharasagara-1.html', group: 'prakarana', offers: ['mula'], note: '७ तरङ्गाः · गद्यम्' },
     // निबन्धाः · In-depth studies (renamed from "Monographs" 2026-10-21; academy only, not on prod) — modern studies (not prakaraṇa): prose (Tamil / English) with Sanskrit quotations; reading-only (no
@@ -1437,7 +1439,7 @@ function renderDashboard() {
     // sanskrit-texts/monograph/vrk-gita-upanishads (DATA-PROVENANCE §12, §14).
     { dv: 'ब्रह्मसूत्रे प्रपञ्चमिथ्यात्वम्', lat: 'Brahma-sūtre prapañca-mithyātvam', file: 'reading-prapancha-mithyatva.html', group: 'nibandha', offers: [], note: 'தமிழ் · Brahmasri S. R. Krishnamurthi Sastrigal · English (draft)' },
     { dv: 'गीता उपनिषदश्च', lat: 'Gita and Upanishads', file: 'reading-vrk-gita-upanishads.html', group: 'nibandha', offers: [], note: 'English · V. R. Kalyanasundara Sastrigal · 20 doctrines, Upaniṣad ‖ Gītā passages' },
-  ];
+  ]).filter(t => !(t.academyOnly && PROFILE_OMIT.has('academy-only')));
   // the layers a reading page carries, as pills (Harsha 2026-10-13: every commentary the page has, text names only).
   // prakaraṇa commentaries are टीका (PD/US/SD/AB); VC's Candraśekhara-Bhāratī commentary is a व्याख्या (2026-09-27).
   // tikaHide: the public profile hides this text's ṭīkā (site-profiles.json `hide`) — its pill + note carry the same

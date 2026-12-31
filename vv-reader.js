@@ -788,6 +788,7 @@
     var n = +S.prefs.get('hint:grammar-n', 0) || 0;
     if (n >= 5) { hintUsed(); return; }
     var h1 = document.querySelector('h1'); if (!h1) return;
+    if (!document.querySelector('#tip,.gtip')) return;   // a page with no word cards (the English-only Advaita Bodha Dīpikā) has no grammar to peek
     S.prefs.set('hint:grammar-n', n + 1);
     hintEl = el('div', { class: 'vvr-hint' }, (touch ? 'Tap a word to see its grammar · long-press to select and 🖍 highlight' : 'Hold <b>Cmd/Ctrl</b> (or <b>Alt</b>) over a word to see its grammar · select words and <b>right-click</b> to 🖍 highlight')
       + ' · <a href="#" class="vvr-hint-set">☰ ⚙ Settings for reading options</a> <button class="vvr-hint-x" type="button" aria-label="Dismiss">✕</button>');
